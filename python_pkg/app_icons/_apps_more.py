@@ -52,4 +52,14 @@ MORE_APPS: Final[tuple[AppIcon, ...]] = (
         # Android only: no linux/ target and no desktop entry.
         linux=False,
     ),
+    AppIcon(
+        key="kartka",
+        repo=_HOME / "src/kartka",
+        accent="#B8862E",
+        glyph="comic-page",
+        icon_name="kartka",
+        # Desktop is the web build behind a local wrapper in a Chrome --app
+        # window (--class=kartka), as for todo and tunedeck.
+        linux=True,
+    ),
 )

@@ -159,3 +159,38 @@ class TestCameraGlyph:
         gaps = _centre_column_gaps("camera", tmp_path)
         assert len(gaps) == 3
         assert min(gaps) >= style.MIN_NEGATIVE_SPACE
+
+
+class TestComicPageGlyph:
+    def test_kartka_uses_it(self) -> None:
+        app = apps.get_app("kartka")
+        assert app.glyph == "comic-page"
+        assert app.linux
+
+    def test_fold_is_filled_in_the_accent(self) -> None:
+        """The folded flap is solid on purpose (see _glyph_art_page)."""
+        body = glyphs.get_glyph("comic-page").body
+        assert f'fill="{style.ACCENT_MARKER}"' in body
+
+    def test_negative_space_at_final_scale(self, tmp_path: Path) -> None:
+        """Down the centre: top panel, then the bottom-right panel. Across the
+        bottom row: the narrow bottom-left panel, then the bottom-right one.
+        All measured after the fit shrinks the glyph.
+        """
+        column = _centre_column_gaps("comic-page", tmp_path)
+        assert len(column) == 2
+        assert min(column) >= style.MIN_NEGATIVE_SPACE
+        glyph = glyphs.get_glyph("comic-page")
+        placement = fit.placement(glyph, "#FFFFFF")
+        png = tmp_path / "comic-page-row.png"
+        svg = render.build_svg(glyph, "#FFFFFF", with_background=False, offset=placement)
+        render.rasterise(svg, png, style.CANVAS)
+        with Image.open(png) as image:
+            alpha = np.asarray(image.convert("RGBA"))[:, :, 3]
+        ink_rows = np.flatnonzero((alpha > 127).any(axis=1))
+        # Three quarters of the way down the ink: inside the bottom panels.
+        row = alpha[int(ink_rows[0] + 0.8 * (ink_rows[-1] - ink_rows[0]))] > 127
+        edges = np.flatnonzero(np.diff(row.astype(np.int8)))
+        gaps = [int(b - a) for a, b in zip(edges[1::2], edges[2::2], strict=False)]
+        assert len(gaps) == 2
+        assert min(gaps) >= style.MIN_NEGATIVE_SPACE

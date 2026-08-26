@@ -35,6 +35,7 @@ from python_pkg.app_icons._glyph_art_extra import (
     _LIGHTBULB,
     _PROMPT_BUBBLE,
 )
+from python_pkg.app_icons._glyph_art_page import _COMIC_PAGE
 from python_pkg.app_icons._glyph_art_more import (
     _BOWL_STAR,
     _HOURGLASS,
@@ -112,6 +113,11 @@ GLYPHS: Final[dict[str, Glyph]] = {
             _PROMPT_BUBBLE,
         ),
         Glyph("camera", "Camera body with a viewfinder hump and a lens", _CAMERA),
+        Glyph(
+            "comic-page",
+            "Dog-eared page divided into three comic panels",
+            _COMIC_PAGE,
+        ),
     )
 }
 
