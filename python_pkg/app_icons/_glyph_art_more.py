@@ -164,16 +164,15 @@ M 512 640 A 40 40 0 0 0 512 720 A 40 40 0 0 0 512 640 Z"/>"""
 # than a broom or sparkle -- a broom reads as a paintbrush at 48dp, and the
 # family already leans on "check" for done-ness (see checklist).
 #
-# Geometry, all inside SAFE_BOX (232..792) and clear of MIN_NEGATIVE_SPACE=36:
-#   house   apex (512,280), eaves y=480 at x=272/752, walls down to y=752.
-#           Apex ink with the round join reaches ~y=244, inside the box.
-#   tick    (400,560)-(480,640)-(630,500). Bottom ink 676 vs floor ink 716
-#           -> 40 gap; right ink 666 vs wall ink 716 -> 50; left ink 364 vs
-#           wall ink 308 -> 56; top ink 464 vs the roof line at x=630
-#           (y=363, ink to 399) -> 65.
+# Geometry: house apex (512,280), eaves y=480 at x=272/752, walls down to
+# y=800 (ink to 836, past SAFE_BOX; fit.py rescales anyway). The tick is
+# (420,560)-(490,630)-(600,520), ink 384..636 x 484..666, so every gap to the
+# house ink is >= 76 at authoring scale: left 76, right 80, floor 98, roof ~84.
+# The first draft (right gap 50) merged tick and wall at 48 px (icon_qa px48,
+# 2026-11-19), because fit.py shrinks this glyph and its gaps with it.
 _HOUSE_TICK = """\
-    <path d="M 272 752 L 272 480 L 512 280 L 752 480 L 752 752 Z"/>
-    <path d="M 400 560 L 480 640 L 630 500"/>"""
+    <path d="M 272 800 L 272 480 L 512 280 L 752 480 L 752 800 Z"/>
+    <path d="M 420 560 L 490 630 L 600 520"/>"""
 
 
 # Umbrella: a filled canopy with a scalloped hem over a stroked J-handle -- the

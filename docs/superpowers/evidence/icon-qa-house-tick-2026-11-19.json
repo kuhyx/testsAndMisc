@@ -1,0 +1,22 @@
+{
+  "intent": "home_guard_app's launcher icon keeps the tick separate from the house wall at 48 px.",
+  "scope": ["python_pkg/app_icons/_glyph_art_more.py (house-tick fragment only)", "No style.py or accent change"],
+  "changes": [
+    "Walls extended from y=752 to y=800",
+    "Tick moved to (420,560)-(490,630)-(600,520) so every gap to the house ink is >= 76 authoring px"
+  ],
+  "verification": [
+    {
+      "command": "icon_qa.py <home_guard render> --check px48",
+      "result": "pass",
+      "evidence": "before: 1024px 2 blobs/1 holes, 48px 1/1 (FAIL); after: 2/1 at both sizes, all six checks PASS"
+    },
+    {
+      "command": "pytest python_pkg/app_icons",
+      "result": "pass",
+      "evidence": "126 passed, app_icons fully covered"
+    }
+  ],
+  "risks": ["Glyph is slightly taller, so fit.py scales it a little smaller"],
+  "rollback": ["git revert the commit and regenerate home_guard_app", "Rerun icon_qa px48 (expected FAIL again)"]
+}
