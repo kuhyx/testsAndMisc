@@ -21,15 +21,15 @@
 # suite itself fails loudly here on a missing import.
 # ==============================================================================
 
-anthropic==2.14.0
+anthropic==2.17.0
 beautifulsoup4==4.15.0
-coverage==7.17.5
+coverage==7.18.0
 defusedxml==0.7.1
 fastmcp==4.2.6
 genanki==0.13.1
-hypothesis==6.170.23
+hypothesis==6.170.28
 jeepney==0.9.0
-kuhy-credit @ git+https://github.com/kuhyx/utils@kuhy-credit-v0.3.2#subdirectory=kuhy_credit
+kuhy-credit @ git+https://github.com/kuhyx/utils@kuhy-credit-v0.3.3#subdirectory=kuhy_credit
 markdownify==1.2.4
 numpy==2.5.5
 pillow==13.0.0
