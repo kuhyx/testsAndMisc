@@ -1,0 +1,14 @@
+{
+  "title": "Swap mypy for ty",
+  "objective": "All python projects in the repo are type checked with Astral's ty 1.x instead of mypy. Success means ty check passes on the whole repo, mypy is no longer a dependency or hook, and the docs and CI describe ty.",
+  "acceptance_criteria": [
+    "ty check --project . passes on the whole repo",
+    "mypy is removed from requirements, pre-commit hooks and lint_python.sh",
+    "dependency-freshness gate passes"
+  ],
+  "out_of_scope": [
+    "Changing runtime behavior of python_pkg modules",
+    "Typechecking non-Python projects"
+  ],
+  "verifier": "uvx ty@1.2.0 check --project . and pre-commit run --all-files"
+}

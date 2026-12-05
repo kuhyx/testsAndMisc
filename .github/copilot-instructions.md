@@ -73,14 +73,14 @@ pre-commit run --all-files  # Full check
 pre-commit run --files <file1> <file2>  # Specific files
 ```
 
-**Hook order**: ruff (lint+fix) → ruff-format → mypy → pylint → bandit
+**Hook order**: ruff (lint+fix) → ruff-format → ty → pylint → bandit
 
 **CRITICAL: NEVER use `--no-verify`** on `git commit` or `git push`, even when pre-commit failures are pre-existing and unrelated to your changes. Fix the failures or ask the user how to proceed — never bypass hooks.
 
 ### Linting Tools Configured in `pyproject.toml`
 
 - **ruff**: `select = ["ALL"]` - all rules enabled, Google docstrings
-- **mypy**: `strict = true` with full type checking
+- **ty**: strict type checking across Python code
 - **pylint**: all checks enabled
 - **coverage**: `fail_under = 100`, branch coverage required
 
@@ -97,7 +97,7 @@ pre-commit run --files <file1> <file2>  # Specific files
 ### Test Patterns (`python_pkg/lichess_bot/tests/`)
 
 ```python
-# Type aliases for test dicts (keeps mypy happy)
+# Type aliases for test dicts (keeps ty happy)
 Event = dict[str, Any]
 GameThreads = dict[str, threading.Thread]
 
@@ -116,7 +116,7 @@ type(mock_obj).property_name = PropertyMock(side_effect=TypeError())
 
 ## Key Files
 
-- `pyproject.toml` - All tool configs (ruff, mypy, pylint, pytest, coverage)
+- `pyproject.toml` - All tool configs (ruff, ty, pylint, pytest, coverage)
 - `.pre-commit-config.yaml` - Pre-commit hook definitions
 - `requirements.txt` - Runtime dependencies
 - `.github/workflows/python-tests.yml` - CI pipeline

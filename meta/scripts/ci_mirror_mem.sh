@@ -5,7 +5,7 @@
 # Memory probe for ci_mirror.sh.
 #
 # The gate runs `pre-commit run --all-files` and the pytest suite at the same
-# time. Measured peaks: the pre-commit tree reaches ~1.75 GiB (mypy and pylint
+# time. Measured peaks: the pre-commit tree reaches ~1.75 GiB (ty and pylint
 # over the whole repo) and the pytest scope ~0.29 GiB, so the pair needs
 # ~2 GiB simultaneously. The pytest scope runs under MemoryMax=2G with
 # MemorySwapMax=0, which means that on a machine already under pressure it is

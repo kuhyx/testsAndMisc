@@ -22,7 +22,7 @@ description: "Mandatory code quality, linting, and test coverage rules for ALL l
 | Tool            | Config                              | Key Settings                                                          |
 | --------------- | ----------------------------------- | --------------------------------------------------------------------- |
 | **ruff**        | `pyproject.toml [tool.ruff]`        | `select = ["ALL"]`, Google docstrings, `ban-relative-imports = "all"` |
-| **mypy**        | `pyproject.toml [tool.mypy]`        | `strict = true`, all `disallow_*` and `warn_*` flags enabled          |
+| **ty**          | `pyproject.toml [tool.ty]`          | environment python-version 3.14, rules + overrides                    |
 | **pylint**      | `pyproject.toml [tool.pylint]`      | `enable = "all"`, `disable = []`, `fail-under = 8.0`                  |
 | **bandit**      | `pyproject.toml [tool.bandit]`      | Security scanner, high severity, medium confidence                    |
 | **ruff-format** | `pyproject.toml [tool.ruff.format]` | Double quotes, spaces, auto line endings                              |
@@ -37,13 +37,11 @@ description: "Mandatory code quality, linting, and test coverage rules for ALL l
 - Per-file ignores exist ONLY for test files and a handful of files with documented technical justifications (lazy imports, camelCase overrides, thesis scripts). Check `[tool.ruff.lint.per-file-ignores]` before adding any new ones.
 - `fixable = ["ALL"]` — auto-fix is enabled for all rules.
 
-### Mypy Rules
+### Ty Rules
 
-- `strict = true` mode with additional flags:
-  - `disallow_untyped_defs`, `disallow_incomplete_defs`, `disallow_untyped_decorators`
-  - `disallow_any_unimported`, `disallow_any_generics`, `disallow_subclassing_any`
-  - `warn_return_any`, `warn_redundant_casts`, `warn_unused_ignores`, `warn_unreachable`
-  - `strict_equality`, `extra_checks`, `no_implicit_optional`
+- environment `python-version = "3.14"` plus src excludes for build/tools.
+- `[tool.ty.rules]` sets `import-not-found = "ignore"` (mirrors mypy's ignore_missing_imports); all other rules default to error.
+- `[[tool.ty.overrides]]` for `linux_configuration/**` ignores all rules for standalone scripts.
 - Type hints required on ALL functions.
 
 ### Pylint Rules
@@ -199,7 +197,7 @@ The `analysis_options.yaml` enables **strict everything**:
 
 | Hook                       | Scope                          |
 | -------------------------- | ------------------------------ |
-| **mypy**                   | Python (strict type checking)  |
+| **ty**                     | Python (strict type checking)  |
 | **pylint**                 | Python (comprehensive linting) |
 | **bandit**                 | Python (security scanning)     |
 | **pytest + 100% coverage** | Python (changed subpackages)   |

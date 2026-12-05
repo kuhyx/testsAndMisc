@@ -109,61 +109,55 @@ line-ending = "auto"
 docstring-code-format = true
 
 # ============================================================================
-# MYPY - Static type checker (most aggressive settings)
+# TY - Astral's Python type checker (replaces mypy)
 # ============================================================================
-[tool.mypy]
-python_version = "3.14"
-# Strict mode enables most checks
-strict = true
-# Additional aggressive settings
-warn_return_any = true
-warn_unused_configs = true
-disallow_untyped_defs = true
-disallow_incomplete_defs = true
-check_untyped_defs = true
-disallow_untyped_decorators = true
-no_implicit_optional = true
-warn_redundant_casts = true
-warn_unused_ignores = true
-warn_no_return = true
-warn_unreachable = true
-# Extra strict settings
-disallow_any_unimported = true
-disallow_any_explicit = false  # Too aggressive for practical use
-disallow_any_generics = true
-disallow_subclassing_any = true
-strict_equality = true
-extra_checks = true
-# Allow missing imports for third-party packages
-ignore_missing_imports = true
-# Show error codes
-show_error_codes = true
-# Enable colored output
-color_output = true
-# Exclude vendored directories
-exclude = [
-    "Bash/ffmpeg-build/",
-    ".venv/",
-    "linux_configuration/misc/tools/",  # Avoid duplicate module named 'tools'
-]
+# Ty's config surface is small: environment, src, rules, overrides.
+# Known mypy-style keys (strict, warn-return-any, disallow-untyped-defs, ...) do
+# NOT exist in ty and would make `ty check` fail to parse the config.
+[tool.ty.environment]
+python-version = "3.14"
 
-# Standalone tool scripts outside python_pkg/ are not held to strict mypy rules
-[[tool.mypy.overrides]]
-module = "linux_configuration.*"
-ignore_errors = true
+[tool.ty.src]
+# Directories that are not part of the checked package tree:
+#   Bash/ffmpeg-build/  - vendored ffmpeg build (pre-built binaries)
+#   .venv/              - virtualenv
+#   linux_configuration/misc/tools/  # Avoid duplicate module named 'tools'
+exclude = ["Bash/ffmpeg-build/", ".venv/", "linux_configuration/misc/tools/"]
 
-# External libraries without bundled stubs - suppress import-untyped errors
-[[tool.mypy.overrides]]
-module = ["requests.*", "rich.*", "anthropic.*", "typer.*"]
-ignore_missing_imports = true
+# Standalone tool scripts outside python_pkg/ are not held to strict type rules.
+# All rules ignored for those one-off scripts (mirrors mypy's ignore_errors).
+[[tool.ty.overrides]]
+include = ["linux_configuration/**"]
+[tool.ty.overrides.rules]
+all = "ignore"
 
-# code_tutor uses TYPE_CHECKING-only imports for rich/typer; types propagate as
-# Any at call sites because those libs lack complete stubs in this env.
-# untyped-decorator fires for @app.command() which is a Typer pattern.
-[[tool.mypy.overrides]]
-module = "python_pkg.code_tutor.*"
-disallow_any_unimported = false
-disallow_untyped_decorators = false
+# Test suites substitute stubs, MagicMocks and plain dicts for typed collaborators
+# (TypedDict payloads, Protocol clients, patched modules), which ty reports as
+# argument/attribute mismatches. Those are intentional in tests, so the
+# stub-related rules are off there; source files keep every rule.
+[[tool.ty.overrides]]
+include = ["**/tests/**", "**/conftest.py"]
+[tool.ty.overrides.rules]
+invalid-argument-type = "ignore"
+invalid-assignment = "ignore"
+invalid-generator-return-type = "ignore"
+missing-attribute = "ignore"
+lost-keyword-for-regular-parameter = "ignore"
+
+# Mapping of the old `mypy --strict` flags onto ty rules. ty has no
+# disallow_untyped_defs-style switches (annotations are not mandated, and ruff's
+# ANN rules enforce them instead); what it can express is escalated to errors.
+[tool.ty.rules]
+# mypy ignore_missing_imports: third-party packages without stubs/installs.
+import-not-found = "ignore"
+# mypy warn_unused_ignores
+unused-ignore-comment = "error"
+# mypy warn_redundant_casts
+redundant-cast = "error"
+# mypy warn_unreachable / warn_no_return
+possibly-unresolved-reference = "error"
+# deprecated APIs are errors, not warnings
+deprecated = "error"
 
 # ============================================================================
 # PYLINT - Comprehensive Python linter

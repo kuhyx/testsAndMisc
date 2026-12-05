@@ -9,7 +9,7 @@ execute arbitrary code. CPU and wall-clock time are capped so that a runaway
 expression typed live (for example ``9**9**9``) cannot freeze the shell.
 
 Used by ``calc-live.zsh``; kept as a standalone module so the repository's
-Python tooling (ruff, mypy, pylint, bandit) applies to it.
+Python tooling (ruff, ty, pylint, bandit) applies to it.
 """
 
 from __future__ import annotations

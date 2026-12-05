@@ -6,7 +6,7 @@
 #   ./lint_python.sh              # Lint all Python files
 #   ./lint_python.sh --fix        # Lint and auto-fix where possible
 #   ./lint_python.sh <file.py>    # Lint specific file
-#   ./lint_python.sh --quick      # Quick lint (ruff + mypy only)
+#   ./lint_python.sh --quick      # Quick lint (ruff + ty only)
 #   ./lint_python.sh --report     # Generate detailed reports
 # ==============================================================================
 
@@ -93,7 +93,9 @@ while [[ $# -gt 0 ]]; do
 done
 
 # If no target specified, use default paths
+USER_TARGETS=true
 if [[ -z "${TARGET_FILES}" ]]; then
+	USER_TARGETS=false
 	TARGET_FILES="${PYTHON_PATHS[*]}"
 	TARGET_FILES_ARR=("${PYTHON_PATHS[@]}")
 fi
@@ -134,10 +136,19 @@ if check_tool ruff; then
 fi
 
 # ==============================================================================
-# MYPY - Static type checking
+# TY - Static type checking (Astral's ty, replaces mypy)
 # ==============================================================================
-if check_tool mypy; then
-	run_tool "mypy" "mypy --strict --ignore-missing-imports ${TARGET_FILES}" || OVERALL_STATUS=1
+if check_tool ty; then
+	# --project points ty at the repo root (parent of meta/): pyproject.toml is
+	# reached through a symlink, and with meta/ as the project root the
+	# [[tool.ty.overrides]] globs ("**/tests/**", "linux_configuration/**")
+	# would not match the ../python_pkg paths. With no explicit target, check
+	# the whole project instead of the ruff-style PYTHON_PATHS defaults.
+	TY_TARGETS="${TARGET_FILES}"
+	if [[ "${USER_TARGETS}" == false ]]; then
+		TY_TARGETS=""
+	fi
+	run_tool "ty" "ty check --project '${PROJECT_ROOT}/..' ${TY_TARGETS}" || OVERALL_STATUS=1
 fi
 
 # Quick mode exits here

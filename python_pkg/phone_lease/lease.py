@@ -17,7 +17,7 @@ file under ``flock`` and runs cleanup commands outside the lock.
 
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 import fcntl
 import json
 import os
@@ -85,7 +85,7 @@ def _parse(raw: object) -> Lease | None:
         lease = Lease(**raw)
     except TypeError:
         return None
-    return Lease(**{**asdict(lease), "cleanup": tuple(lease.cleanup)})
+    return replace(lease, cleanup=tuple(lease.cleanup))
 
 
 def _ticket(raw: object) -> Ticket | None:

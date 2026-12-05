@@ -1,6 +1,6 @@
 ---
 name: oom-prevention
-description: "Prevent OOM freezes from pre-commit and pre-push hooks. Apply when modifying .git/hooks/, scripts/pytest_changed_packages.py, or any hook that runs pytest, mypy, or Node.js tools. The system has zram swap (4 GB compressed, stored IN RAM) — without MemorySwapMax=0 a memory-limited cgroup thrashes zram instead of dying cleanly, freezing the machine."
+description: "Prevent OOM freezes from pre-commit and pre-push hooks. Apply when modifying .git/hooks/, scripts/pytest_changed_packages.py, or any hook that runs pytest, ty, or Node.js tools. The system has zram swap (4 GB compressed, stored IN RAM) — without MemorySwapMax=0 a memory-limited cgroup thrashes zram instead of dying cleanly, freezing the machine."
 ---
 
 # OOM Prevention in Git Hooks
@@ -17,7 +17,7 @@ minutes.
 
 ## The Fix: `MemorySwapMax=0`
 
-Every hook invocation that runs memory-heavy tools (pytest, mypy, pylint, Node.js/TS)
+Every hook invocation that runs memory-heavy tools (pytest, ty, pylint, Node.js/TS)
 **must** be wrapped in a systemd scope with _both_ `MemoryMax` and `MemorySwapMax=0`:
 
 ```bash
@@ -112,7 +112,7 @@ isolated DB, never seeing the prior run's file.
 If you add a new pre-commit or pre-push hook that runs:
 
 - `pytest` with coverage
-- `mypy` or `pylint`
+- `ty` or `pylint`
 - `node` / `eslint` / TypeScript compilation
 
 **Always wrap it in `run_capped()`** (in the shell hook) or the `systemd-run`

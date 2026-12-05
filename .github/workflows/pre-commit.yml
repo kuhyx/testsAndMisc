@@ -11,7 +11,7 @@ on:
   workflow_dispatch: {}
 
 jobs:
-  # mypy (~24 s), shellcheck (~24 s) and pylint (~18 s) each walk the whole
+  # ty (~24 s), shellcheck (~24 s) and pylint (~18 s) each walk the whole
   # repo and made up most of a single ~82 s hook step; every other hook
   # together is ~15 s. Each heavy hook gets its own runner and the rest share a
   # fourth, so the workflow takes as long as the slowest group rather than the
@@ -38,7 +38,7 @@ jobs:
       # workflow is ever removed, drop this.
       # `rest` also skips the three hooks that run in their own group above.
       # dependency-freshness runs locally only (see .dep-freshness-no-workflow).
-      SKIP: ${{ matrix.group == 'rest' && 'pytest-coverage,mypy,pylint,shellcheck,dependency-freshness' || 'pytest-coverage' }}
+      SKIP: ${{ matrix.group == 'rest' && 'pytest-coverage,pylint,shellcheck,dependency-freshness' || 'pytest-coverage' }}
     steps:
       - uses: actions/checkout@v4
 

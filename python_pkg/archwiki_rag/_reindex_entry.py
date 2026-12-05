@@ -6,14 +6,14 @@ testsAndMisc one, so :mod:`python_pkg.archwiki_rag.reindex` runs this file with
 that other interpreter.
 
 It exists as a real file rather than a ``python -c`` string so the repo's ruff,
-mypy and pytest still apply to it.
+ty and pytest still apply to it.
 """
 
 from __future__ import annotations
 
 import importlib
 import sys
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -21,7 +21,7 @@ if TYPE_CHECKING:
 _SERVER_MODULE = "mcp_server.server"
 
 
-def _load_get_orchestrator() -> Callable[[], object]:
+def _load_get_orchestrator() -> Callable[[], Any]:
     """Resolve ``mcp_server.server.get_orchestrator`` at call time.
 
     The import has to be deferred: ``mcp_server`` lives in the knowledge-rag
@@ -31,7 +31,7 @@ def _load_get_orchestrator() -> Callable[[], object]:
     oversight and trips the lint that forbids one.
 
     Returns:
-    Callable[[], object]: The orchestrator factory.
+    Callable[[], Any]: The orchestrator factory.
 
     Raises:
     ImportError: If knowledge-rag is not importable from this interpreter.

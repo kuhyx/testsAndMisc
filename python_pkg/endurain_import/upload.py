@@ -51,7 +51,7 @@ class SupportsUpload(Protocol):
     """The upload surface :func:`_process` needs.
 
     Declared structurally so tests can substitute a stub without subclassing
-    the real client (and without mypy complaining about the swap).
+    the real client (and without ty complaining about the swap).
     """
 
     def upload(self, path: Path) -> Result:

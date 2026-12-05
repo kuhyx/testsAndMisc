@@ -16,7 +16,7 @@ usage() {
 	echo ""
 	echo "Options:"
 	echo "  --fix, -f      Auto-fix issues where possible"
-	echo "  --quick, -q    Quick mode (ruff + mypy only)"
+	echo "  --quick, -q    Quick mode (ruff + ty only)"
 	echo "  --report, -r   Generate detailed reports to ./lint-reports/"
 	echo "  --help, -h     Show this help message"
 	echo ""

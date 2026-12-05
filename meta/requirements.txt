@@ -21,7 +21,7 @@ darglint==1.8.1
 dead==2.1.0
 defusedxml==0.7.1
 docformatter==1.7.8
-fastmcp==4.2.6
+fastmcp==4.2.7
 fixit==2.2.1
 flake8==7.5.0
 flake8-annotations==3.3.1
@@ -53,7 +53,6 @@ lxml==6.2.1
 markdownify==1.2.4
 matplotlib==3.11.2
 mccabe==0.7.0
-mypy==2.4.1
 numpy==2.5.5
 opencv-python==5.1.0.95
 pillow==13.0.0
@@ -87,6 +86,7 @@ ruff==0.17.6
 secretstorage==3.5.0
 selenium==4.54.0
 sql_drills @ git+https://github.com/kuhyx/utils@sql-drills-v0.2.2#subdirectory=sql_drills
+ty==1.2.0
 typer==0.29.3
 types-python-dateutil==2.9.0.20261122
 types-PyYAML==6.0.12.20261122

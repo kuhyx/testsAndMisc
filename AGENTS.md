@@ -151,9 +151,8 @@ complete list. What follows is what a linter cannot check.
   covering, and mock threads/subprocesses to keep tests fast.
 
 Full linting/coverage configuration lives in `meta/pyproject.toml`
-(ruff `select = ["ALL"]`, mypy, pylint `enable = "all"`, coverage
-`fail_under = 100` with branch coverage). Note the mypy **hook** disables a
-number of error codes, so it is weaker than the `strict = true` in the config.
+(ruff `select = ["ALL"]`, ty, pylint `enable = "all"`, coverage
+`fail_under = 100` with branch coverage).
 
 ### Shell
 

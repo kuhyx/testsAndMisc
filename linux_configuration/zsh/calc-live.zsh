@@ -53,7 +53,7 @@ fi
 typeset -g _CALC_TIMEOUT_BIN=${commands[timeout]:-}
 
 # The safe AST evaluator lives under python_pkg/ so the repository's Python
-# tooling (ruff, mypy, pylint, bandit, 100%-coverage tests) applies to it.
+# tooling (ruff, ty, pylint, bandit, 100%-coverage tests) applies to it.
 # Resolve it at source time: ${0:A} follows the oh-my-zsh symlink back to the
 # real file in the repo; :h:h:h walks zsh/ -> linux_configuration/ -> repo root.
 # ($0 inside a function would name the function, so capture it here.)

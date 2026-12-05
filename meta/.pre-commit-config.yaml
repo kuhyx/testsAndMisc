@@ -224,7 +224,7 @@ repos:
         name: prettier (capped scope)
         # Wrapper runs prettier inside its own systemd-run scope so its
         # memory budget is independent of the outer pre-push cgroup that
-        # has already accumulated page cache from pytest/mypy/pylint.
+        # has already accumulated page cache from pytest/ty/pylint.
         entry: scripts/run_prettier_capped.sh
         language: system
         types_or: [yaml, json, markdown]

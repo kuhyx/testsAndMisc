@@ -1,0 +1,36 @@
+{
+  "intent": "Python type checking uses Astral's ty instead of mypy, for faster checks across every python project in the repo.",
+  "scope": [
+    "meta/lint_python.sh, meta/pyproject.toml ([tool.ty] replaces [tool.mypy]), meta/requirements.txt (ty==1.2.0, mypy removed)",
+    "pre-commit configs, CI workflow, AGENTS.md/copilot docs and helper scripts that referenced mypy",
+    "a few python_pkg files adjusted for ty diagnostics",
+    "dependency pins refreshed to newest stable (fastmcp 4.2.7, flutter 3.50.2) so the freshness gate passes",
+    "non-goal: changing runtime behavior of any python_pkg module"
+  ],
+  "changes": [
+    "Replaced mypy with ty in lint_python.sh (ty check --project <repo root>) and the pre-commit hooks",
+    "Mapped the old mypy --strict settings onto [tool.ty] rules and overrides in pyproject.toml",
+    "Updated docs and scripts that mentioned mypy",
+    "Bumped ty to 1.2.0, fastmcp to 4.2.7 and flutter to 3.50.2"
+  ],
+  "verification": [
+    {
+      "command": "uvx ty@1.2.0 check --project .",
+      "result": "pass",
+      "evidence": "All checks passed!"
+    },
+    {
+      "command": "pre-commit run dependency-freshness --all-files",
+      "result": "pass",
+      "evidence": "dependencies on newest stable: Passed"
+    }
+  ],
+  "risks": [
+    "ty is newer and stricter or looser than mypy in places, so some previously caught issues may go unreported",
+    "Newest-stable pins drift, so the freshness gate can flag new bumps later"
+  ],
+  "rollback": [
+    "git revert the commit to restore mypy and the old pins",
+    "Run meta/lint_python.sh afterwards to confirm the old toolchain is green"
+  ]
+}

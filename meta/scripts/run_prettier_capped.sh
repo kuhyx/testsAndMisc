@@ -7,7 +7,7 @@
 #
 # 1. Memory. Prettier runs inside its own systemd-run scope so its budget is
 #    independent of the outer pre-push cgroup, which has already accumulated
-#    page cache from pytest/mypy/pylint.
+#    page cache from pytest/ty/pylint.
 #
 # 2. Latency. Prettier is a pre-push hook precisely because Node's startup
 #    dominates its runtime, and pre-commit chunks a large file list into

@@ -126,7 +126,7 @@ fi
 printf '  ✓ Duplication check passed (under 2%% threshold)\n'
 
 # Run pre-commit framework hooks (.pre-commit-config.yaml)
-# This covers: Python (ruff, mypy, pylint, bandit, flake8, autoflake),
+# This covers: Python (ruff, ty, pylint, bandit, flake8, autoflake),
 # C/C++ (clang-format, cppcheck, flawfinder), TypeScript (eslint),
 # shell (shellcheck), and general checks (trailing-whitespace, etc.)
 printf '\nRunning pre-commit framework hooks...\n'

@@ -14,7 +14,7 @@ never committed: the repo's binary gate forbids it, and the source is enough.
 
 from __future__ import annotations
 
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Generator
 import contextlib
 import fcntl
 import hashlib
@@ -211,7 +211,7 @@ def parse_result(output: str) -> str:
 
 
 @contextlib.contextmanager
-def _one_at_a_time(phone: str) -> Iterator[None]:
+def _one_at_a_time(phone: str) -> Generator[None]:
     """Hold this host's lock on the helper for one phone.
 
     Android runs one instrumentation per package: a second ``am instrument``
