@@ -1,0 +1,4 @@
+# Check pinned monitor EDIDs when the nouveau card appears and whenever a screen on it is
+# plugged or unplugged. See /usr/local/bin/nouveau-edid-pin. (Claude for kuhy, 2026-12-06)
+ACTION=="add", SUBSYSTEM=="drm", KERNEL=="card[0-9]", DRIVERS=="nouveau", TAG+="systemd", ENV{SYSTEMD_WANTS}+="nouveau-edid-pin.service"
+ACTION=="change", SUBSYSTEM=="drm", KERNEL=="card[0-9]", ENV{HOTPLUG}=="1", DRIVERS=="nouveau", TAG+="systemd", ENV{SYSTEMD_WANTS}+="nouveau-edid-pin.service"

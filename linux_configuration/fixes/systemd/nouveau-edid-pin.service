@@ -1,0 +1,16 @@
+# Pins known monitors' EDIDs on nouveau DisplayPort outputs, to stop the GSP
+# "invalid native reply 0x03" log noise. See /usr/local/bin/nouveau-edid-pin.
+# (Claude for kuhy, 2026-12-06)
+[Unit]
+Description=Pin known monitor EDIDs on nouveau DisplayPort outputs
+After=sys-kernel-debug.mount systemd-modules-load.service
+Wants=sys-kernel-debug.mount
+Before=display-manager.service
+ConditionPathExistsGlob=/etc/nouveau-edid/*.bin
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/nouveau-edid-pin
+
+[Install]
+WantedBy=multi-user.target

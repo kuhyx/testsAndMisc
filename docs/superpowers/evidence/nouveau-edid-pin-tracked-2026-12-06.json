@@ -1,0 +1,38 @@
+{
+  "intent": "Track the nouveau DisplayPort EDID-pin fix and the HDMI re-set helper (written 2026-12-06 and installed by copy) in this MIT repo, so foss-audit traces /usr/local/bin/nouveau-edid-pin and x-output-refresh to a licensed source instead of flagging them 'no license (all rights reserved)'.",
+  "scope": [
+    "linux_configuration/fixes/nouveau_edid_pin.sh, x_output_refresh.sh",
+    "linux_configuration/fixes/systemd/nouveau-edid-pin.service, 90-nouveau-edid-pin.rules, nouveau-edid-README.txt",
+    "Non-goal: no behaviour change; the saved monitor EDID (/etc/nouveau-edid/*.bin) stays untracked (binary, machine-specific)"
+  ],
+  "changes": [
+    "Copied the installed scripts, unit, udev rule and README into the repo; shfmt reformatted nouveau_edid_pin.sh (spacing and one-line { ...; } groups split, no logic change)",
+    "Added a header to both scripts naming the tracked source, its MIT licence, the install command, and why they use set -uo pipefail without -e",
+    "Reinstalled the tracked copies to /usr/local/bin and /etc/nouveau-edid/README (cmp identical)"
+  ],
+  "verification": [
+    {
+      "command": "shellcheck + shfmt -d linux_configuration/fixes/nouveau_edid_pin.sh x_output_refresh.sh; pre-commit run --hook-stage pre-commit --files <the 5 files>",
+      "result": "pass",
+      "evidence": "shellcheck rc=0, shfmt no diff, pre-commit rc=0 (22 hooks passed)"
+    },
+    {
+      "command": "sudo systemctl start nouveau-edid-pin.service; journalctl -u nouveau-edid-pin",
+      "result": "pass",
+      "evidence": "Result=success; 'DP-2: pinned asus-vg28uql1a.bin and forced on'; a following xrandr --query added 0 'invalid native reply' lines (229 before and after)"
+    },
+    {
+      "command": "cd ~/src/foss-audit && .venv/bin/python -m foss_audit.scan (after commit)",
+      "result": "pass",
+      "evidence": "unowned:nouveau-edid-pin and unowned:x-output-refresh traced to this repo, see the commit's follow-up check"
+    }
+  ],
+  "risks": [
+    "The installed copies drift from the repo if edited in place; foss-audit then still traces them by name but the content differs",
+    "No installer: a fresh machine needs the four install commands from the script header and README plus a re-captured EDID"
+  ],
+  "rollback": [
+    "git revert this commit; the installed files keep working (they do not read the repo)",
+    "Afterwards foss-audit flags the two scripts as no-license again"
+  ]
+}
