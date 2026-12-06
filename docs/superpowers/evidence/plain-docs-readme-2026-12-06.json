@@ -1,0 +1,32 @@
+{
+  "intent": "Rewrite README.md to the plain rules (plain-docs) and turn on the plain-docs pre-commit gate.",
+  "scope": [
+    "README.md, .plain-docs.yaml, scripts/check_plain_docs.sh, .pre-commit-config.yaml",
+    "non-goal: any code change; the shim only calls utils/scripts/check_plain_docs.sh"
+  ],
+  "changes": [
+    "README.md rewritten to plain English (1-syllable top-10k words, short active S-V-O lines); every fact kept",
+    "Add .plain-docs.yaml with repo terms",
+    "Add scripts/check_plain_docs.sh shim (copied from utils/repo_contract/templates/check_plain_docs.shim.sh)",
+    "Add the plain-docs hook to the local hooks in .pre-commit-config.yaml"
+  ],
+  "verification": [
+    {
+      "command": "plain-docs README.md",
+      "result": "pass",
+      "evidence": "README.md: 64/64 units pass"
+    },
+    {
+      "command": "shellcheck scripts/check_plain_docs.sh; bash -n scripts/check_plain_docs.sh",
+      "result": "pass",
+      "evidence": "no output"
+    }
+  ],
+  "risks": [
+    "The gate needs ~/src/utils/plain_docs/.venv; the shim prints an install hint if it is missing and skips in CI"
+  ],
+  "rollback": [
+    "git revert the commit",
+    "Validate pre-commit run --files README.md no longer lists plain-docs"
+  ]
+}

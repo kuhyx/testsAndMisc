@@ -63,6 +63,11 @@ repos:
   # ===========================================================================
   - repo: local
     hooks:
+      - id: plain-docs
+        name: plain docs (short words, short lines, active voice, S-V-O)
+        entry: scripts/check_plain_docs.sh
+        language: system
+        files: \.(md|markdown|mdx|rst)$
       - id: no-binaries
         name: Block binary/image files
         entry: meta/scripts/check_no_binaries.sh
@@ -214,95 +219,6 @@ repos:
         files: ^(CLAUDE\.md|AGENTS\.md|scripts/test_changed\.sh)$
 
   # ===========================================================================
-  # VULTURE - Dead code detection (disabled - doesn't work well with pre-commit)
-  # ===========================================================================
-  # - repo: https://github.com/jendrikseipp/vulture
-  #   rev: v2.13
-  #   hooks:
-  #     - id: vulture
-  #       args:
-  #         - --min-confidence=80
-  #         - --exclude=.venv,Bash,__pycache__
-  #       exclude: ^(Bash/|\.venv/)
-
-  # ===========================================================================
-  # PYUPGRADE - Upgrade Python syntax (disabled - incompatible with Python 3.14)
-  # ===========================================================================
-  # - repo: https://github.com/asottile/pyupgrade
-  #   rev: v3.19.0
-  #   hooks:
-  #     - id: pyupgrade
-  #       args:
-  #         - --py310-plus
-
-  # ===========================================================================
-  # DOCFORMATTER - Format docstrings (disabled - causes recursion errors)
-  # ===========================================================================
-  # - repo: local
-  #   hooks:
-  #     - id: docformatter
-  #       name: docformatter
-  #       entry: docformatter
-  #       language: system
-  #       types: [python]
-  #       args:
-  #         - --in-place
-  #         - --wrap-summaries=88
-  #         - --wrap-descriptions=88
-
-  # ===========================================================================
-  # INTERROGATE - Docstring coverage (disabled - causes recursion on large files)
-  # ===========================================================================
-  # - repo: https://github.com/econchick/interrogate
-  #   rev: 1.7.0
-  #   hooks:
-  #     - id: interrogate
-  #       args:
-  #         - --fail-under=0
-  #         - --verbose
-  #         - --ignore-init-method
-  #         - --ignore-init-module
-  #         - --ignore-magic
-  #         - --ignore-private
-  #         - --ignore-semiprivate
-  #         - --exclude=Bash,.venv,__pycache__
-  #       pass_filenames: false
-
-  # ===========================================================================
-  # AUTOFLAKE - Remove unused imports/variables
-  # Disabled: fully redundant with ruff (F401, F841, F811) + --fix
-  # ===========================================================================
-  # - repo: https://github.com/PyCQA/autoflake
-  #   rev: v2.3.1
-  #   hooks:
-  #     - id: autoflake
-  #       args:
-  #         - --in-place
-  #         - --remove-all-unused-imports
-  #         - --remove-unused-variables
-  #         - --remove-duplicate-keys
-  #         - --expand-star-imports
-
-  # ===========================================================================
-  # SAFETY - Check for security vulnerabilities in dependencies
-  # ===========================================================================
-  # Note: Safety requires API key for full functionality, disabled by default
-  # - repo: https://github.com/Lucas-C/pre-commit-hooks-safety
-  #   rev: v1.3.2
-  #   hooks:
-  #     - id: python-safety-dependencies-check
-  #       files: requirements.*\.txt$
-
-  # ===========================================================================
-  # PYRIGHT - Microsoft's type checker (very strict, optional)
-  # ===========================================================================
-  # Uncomment to enable - can be slow and very strict
-  # - repo: https://github.com/RobertCraiworthy/pyright-action
-  #   rev: v1.1.350
-  #   hooks:
-  #     - id: pyright
-
-  # ===========================================================================
   # CHECK JSON/YAML/TOML formatting (runs on push only — slow Node.js startup)
   # ===========================================================================
   - repo: local
@@ -378,16 +294,6 @@ repos:
         language: script
         always_run: true
         pass_filenames: false
-
-      # ===========================================================================
-      # COMMITIZEN - Conventional commits (optional)
-      # ===========================================================================
-      # - repo: https://github.com/commitizen-tools/commitizen
-      #   rev: v3.13.0
-      #   hooks:
-      #     - id: commitizen
-      #     - id: commitizen-branch
-      #       stages: [push]
 
       # Four markdown namespaces (README / CLAUDE* / DOCS* / TODO*), plus the
       # rule that a TODO carries "REMOVE ME AFTER FINISH" and nothing else may.

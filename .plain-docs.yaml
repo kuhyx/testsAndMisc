@@ -1,0 +1,24 @@
+lang: en
+terms:
+  focus:
+    means: Focus mode hides the apps that pull you off your work.
+  hysteresis:
+    means: Hysteresis sets two lines, so a state won't flip back and forth.
+  owner:
+    means: A Device Owner app has full rights on an Android phone.
+names:
+  GPS: GPS tells a phone where it sits.
+  ADB: ADB lets a PC drive an Android phone.
+  Magisk: Magisk gives an Android phone root.
+  Haversine: The Haversine math finds the length of a path on the globe.
+  i3: The i3 app lays out each window in a grid.
+  LaTeX: LaTeX turns marked text into a neat page.
+  Kotlin: Kotlin code drives Android apps.
+  TypeScript: TypeScript adds types to web code.
+  React: React builds web views out of small parts.
+  Vite: Vite builds and serves web code.
+  Reverse: Reverse Survivors names a game in this repo.
+  Survivors: Reverse Survivors names a game in this repo.
+  Ruff: Ruff checks the style of Python code.
+  Pytest: Pytest runs the tests for Python code.
+  Actions: GitHub Actions runs the CI jobs.
