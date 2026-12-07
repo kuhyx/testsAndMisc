@@ -98,6 +98,8 @@ verify_files() {
 		"$TEMPLATE_AUTO_UPDATE_TIMER" \
 		"$BIN_TEMPLATES/gpu-hang-recover.sh" \
 		"$BIN_TEMPLATES/x-guard.sh" \
+		"$BIN_TEMPLATES/boot-tries-reset.sh" \
+		"$TEMPLATES_BASE/pacman-hooks/linux-mainline-boot-tries.hook" \
 		"$SYSTEMD_TEMPLATES/x-guard.service" \
 		"$BIN_TEMPLATES/session_resume.py" \
 		"$BIN_TEMPLATES/_session_resume_core.py" \

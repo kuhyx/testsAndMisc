@@ -1,0 +1,36 @@
+{
+  "intent": "kuhy boots linux-mainline (newest kernel) by default with linux as fallback; every new linux-mainline must get 3 boot tries again so a broken kernel update falls back to linux by itself.",
+  "scope": [
+    "linux_configuration/periodic_background/lib/periodic_gpu_recover.sh (installs boot-tries-reset.sh + the pacman hook)",
+    "linux_configuration/periodic_background/setup_periodic_system.sh (verify_files list)",
+    "Non-goal: the script and hook live in system-maintenance (a987811); the boot entry itself is set up by hand in /boot/loader/entries"
+  ],
+  "changes": [
+    "install_gpu_hang_recover also installs /usr/local/bin/boot-tries-reset.sh and /etc/pacman.d/hooks/linux-mainline-boot-tries.hook (PostTransaction on linux-mainline install/upgrade: rename its entry to linux-mainline+3.conf)"
+  ],
+  "verification": [
+    {
+      "command": "sudo install of both files; sudo boot-tries-reset.sh linux-mainline",
+      "result": "pass",
+      "evidence": "with no entry yet it prints 'nothing to do' and exits 0, so the hook cannot fail the pacman transaction"
+    },
+    {
+      "command": "system-maintenance tests/test_boot_tries_reset.sh + tests/test_deploy.sh; lib/tests/run_all.sh; shellcheck -x",
+      "result": "pass",
+      "evidence": "test_boot_tries_reset: ok (5 mutations caught); test_deploy: ok; all check_and_enable_services tests passed"
+    },
+    {
+      "command": "bootctl list on a tmpfs copy of /boot/loader with linux-mainline+3 (sort-key 01-mainline), linux (sort-key 02-linux), no default line",
+      "result": "pass",
+      "evidence": "+3 and +1-2: linux-mainline is default; +0-3: linux is default and mainline is last"
+    }
+  ],
+  "risks": [
+    "A kernel that boots to boot-complete.target but breaks later (e.g. X) is still marked good; x-guard and gpu-hang-recover cover the display side",
+    "Upgrading linux-mainline while booted from a +N-M entry: bless-boot can no longer find its file, so that boot is not marked good and the new kernel gets 3 fresh tries (harmless)"
+  ],
+  "rollback": [
+    "rm /etc/pacman.d/hooks/linux-mainline-boot-tries.hook /usr/local/bin/boot-tries-reset.sh; git revert this commit",
+    "Check: ls /etc/pacman.d/hooks shows no linux-mainline-boot-tries.hook"
+  ]
+}
