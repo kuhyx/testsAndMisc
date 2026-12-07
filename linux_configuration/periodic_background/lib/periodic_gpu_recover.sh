@@ -4,7 +4,8 @@
 # (save the open windows, reopen them after that restart) and x-guard (undo
 # a Mesa change that broke X, else open Claude on tty9), the
 # linux-mainline boot-tries hook, x-boot-check (a boot is good only once X
-# works), planned-reboot (reboot on purpose, session comes back) and the
+# works), planned-reboot (reboot on purpose, session comes back),
+# session-resume-boot-restore (an unplanned boot: session comes back) and the
 # hardware watchdog drop-in from system-maintenance. Needs
 # TEMPLATES_BASE, BIN_TEMPLATES, SYSTEMD_TEMPLATES.
 
@@ -37,9 +38,11 @@ install_gpu_hang_recover() {
 		/etc/systemd/system/session-resume-after-reboot.service
 	install -m 0644 "$SYSTEMD_TEMPLATES/session-resume-snapshot.service" \
 		/etc/systemd/user/session-resume-snapshot.service
+	install -m 0644 "$SYSTEMD_TEMPLATES/session-resume-boot-restore.service" \
+		/etc/systemd/user/session-resume-boot-restore.service
 	systemctl daemon-reload
 	systemctl enable gpu-hang-recover.service >/dev/null 2>&1
-	systemctl --global enable session-resume-snapshot.service >/dev/null 2>&1
+	systemctl --global enable session-resume-snapshot.service session-resume-boot-restore.service >/dev/null 2>&1
 	systemctl enable x-guard.service >/dev/null 2>&1
 	systemctl enable x-boot-check.service session-resume-after-reboot.service >/dev/null 2>&1
 	# Feed the watchdog now, not only after the next boot.
@@ -51,5 +54,5 @@ install_gpu_hang_recover() {
 	else
 		systemctl start gpu-hang-recover.service
 	fi
-	echo "✓ gpu-hang-recover, x-guard, x-boot-check, session-resume-after-reboot enabled; watchdog on; session-resume-snapshot enabled for every user"
+	echo "✓ gpu-hang-recover, x-guard, x-boot-check, session-resume-after-reboot enabled; watchdog on; session-resume-snapshot and -boot-restore enabled for every user"
 }

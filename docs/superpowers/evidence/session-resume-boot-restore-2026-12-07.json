@@ -1,0 +1,32 @@
+{
+  "intent": "After a boot nobody planned (power cut, crash, curfew shutdown) the windows and Claude sessions from before the boot come back by themselves, and busy sessions are told to continue; kuhy typed 'pc got shut down, continue' into ~22 sessions.",
+  "scope": [
+    "linux_configuration/periodic_background/lib/periodic_gpu_recover.sh (installs and globally enables the new user unit)",
+    "linux_configuration/periodic_background/setup_periodic_system.sh (verify_files list)",
+    "Non-goal: the logic and unit live in system-maintenance (f282a46)"
+  ],
+  "changes": [
+    "install session-resume-boot-restore.service to /etc/systemd/user and systemctl --global enable it next to session-resume-snapshot.service",
+    "add the unit to the template check of setup_periodic_system.sh"
+  ],
+  "verification": [
+    {
+      "command": "system-maintenance: python -m pytest tests -q; tests/test_deploy.sh; tests/test_planned_reboot.sh",
+      "result": "pass",
+      "evidence": "298 passed (6 new boot-restore tests: once per boot, planned reboot left alone, snapshot from this boot ignored, loop claims the pre-boot snapshot); test_deploy ok; planned-reboot ok"
+    },
+    {
+      "command": "lib/tests/run_all.sh; shellcheck -x lib/periodic_gpu_recover.sh setup_periodic_system.sh",
+      "result": "pass",
+      "evidence": "all test files passed; no shellcheck findings"
+    }
+  ],
+  "risks": [
+    "After a shutdown kuhy meant (e.g. at night), the next login within a day reopens the old windows and busy Claude sessions continue (intended: that is the 'pc got shut down, continue' case)",
+    "Runs once per boot (boot_id marker), so a later login in the same boot never reopens anything twice"
+  ],
+  "rollback": [
+    "systemctl --global disable session-resume-boot-restore.service; rm /etc/systemd/user/session-resume-boot-restore.service; git revert this commit",
+    "Check: systemctl --user is-enabled session-resume-boot-restore.service prints disabled or not-found"
+  ]
+}

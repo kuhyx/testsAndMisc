@@ -110,6 +110,7 @@ verify_files() {
 		"$BIN_TEMPLATES/_session_resume_core.py" \
 		"$SYSTEMD_TEMPLATES/gpu-hang-recover.service" \
 		"$SYSTEMD_TEMPLATES/session-resume-snapshot.service" \
+		"$SYSTEMD_TEMPLATES/session-resume-boot-restore.service" \
 		"$TEMPLATE_LOGROTATE"; do
 		if [[ ! -f $tmpl ]]; then
 			missing_files+=("$tmpl")
