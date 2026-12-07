@@ -1,0 +1,31 @@
+{
+  "intent": "Before kuhy moves to mesa-git: if a Mesa change breaks X, undo it by itself; if that does not help, open Claude on tty9 to fix it.",
+  "scope": [
+    "linux_configuration/periodic_background/lib/periodic_gpu_recover.sh (installs x-guard.sh + x-guard.service)",
+    "linux_configuration/periodic_background/setup_periodic_system.sh (verify_files list, status hint)",
+    "Non-goal: the guard itself lives in system-maintenance (bin/x-guard.sh, c198411)"
+  ],
+  "changes": [
+    "install_gpu_hang_recover also installs /usr/local/bin/x-guard.sh and x-guard.service (WantedBy=display-manager.service), enables it, and runs the first check when no good Mesa set is saved yet"
+  ],
+  "verification": [
+    {
+      "command": "install_gpu_hang_recover (real, as root)",
+      "result": "pass",
+      "evidence": "x-guard saved the 6 repo Mesa packages as good in /var/lib/x-guard; systemctl list-dependencies lightdm.service shows x-guard.service"
+    },
+    {
+      "command": "system-maintenance tests/test_x_guard.sh + tests/test_deploy.sh; shellcheck -x",
+      "result": "pass",
+      "evidence": "test_x_guard: ok (4 mutations caught); test_deploy: ok; tty9 launch probe ran as kuhy with the claude wrapper"
+    }
+  ],
+  "risks": [
+    "A non-Mesa X failure right after a Mesa change makes x-guard roll Mesa back needlessly",
+    "Claude on tty9 gives a logged-in shell on that console without a password while X is broken"
+  ],
+  "rollback": [
+    "systemctl disable --now x-guard.service; git revert this commit",
+    "Check: systemctl list-dependencies lightdm.service no longer lists x-guard"
+  ]
+}

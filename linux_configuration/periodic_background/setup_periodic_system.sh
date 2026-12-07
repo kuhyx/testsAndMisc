@@ -97,6 +97,8 @@ verify_files() {
 		"$TEMPLATE_AUTO_UPDATE_SVC" \
 		"$TEMPLATE_AUTO_UPDATE_TIMER" \
 		"$BIN_TEMPLATES/gpu-hang-recover.sh" \
+		"$BIN_TEMPLATES/x-guard.sh" \
+		"$SYSTEMD_TEMPLATES/x-guard.service" \
 		"$BIN_TEMPLATES/session_resume.py" \
 		"$BIN_TEMPLATES/_session_resume_core.py" \
 		"$SYSTEMD_TEMPLATES/gpu-hang-recover.service" \
@@ -236,7 +238,7 @@ echo "To check status:"
 echo "  systemctl status periodic-system-maintenance.timer"
 echo "  systemctl status auto-system-update.timer"
 echo "  systemctl list-timers periodic-system-maintenance.timer auto-system-update.timer"
-echo "  systemctl status hosts-file-monitor.service gpu-hang-recover.service"
+echo "  systemctl status hosts-file-monitor.service gpu-hang-recover.service x-guard.service"
 echo ""
 echo "To view logs:"
 echo "  tail -f /var/log/periodic-system-maintenance.log"
