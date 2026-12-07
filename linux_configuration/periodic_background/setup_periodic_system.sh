@@ -96,6 +96,11 @@ verify_files() {
 		"$TEMPLATE_AUTO_UPDATE" \
 		"$TEMPLATE_AUTO_UPDATE_SVC" \
 		"$TEMPLATE_AUTO_UPDATE_TIMER" \
+		"$BIN_TEMPLATES/gpu-hang-recover.sh" \
+		"$BIN_TEMPLATES/session_resume.py" \
+		"$BIN_TEMPLATES/_session_resume_core.py" \
+		"$SYSTEMD_TEMPLATES/gpu-hang-recover.service" \
+		"$SYSTEMD_TEMPLATES/session-resume-snapshot.service" \
 		"$TEMPLATE_LOGROTATE"; do
 		if [[ ! -f $tmpl ]]; then
 			missing_files+=("$tmpl")
@@ -191,6 +196,8 @@ create_hosts_monitor_service() {
 source "$SCRIPT_DIR/lib/atomic_install.sh"
 # shellcheck source=lib/periodic_browser.sh
 source "$SCRIPT_DIR/lib/periodic_browser.sh"
+# shellcheck source=lib/periodic_gpu_recover.sh
+source "$SCRIPT_DIR/lib/periodic_gpu_recover.sh"
 
 verify_files
 create_execution_script
@@ -200,6 +207,7 @@ create_startup_service
 create_hosts_monitor_service
 install_browser_preexec_wrapper
 install_auto_update
+install_gpu_hang_recover
 enable_services
 create_log_rotation
 run_initial_execution
@@ -228,7 +236,7 @@ echo "To check status:"
 echo "  systemctl status periodic-system-maintenance.timer"
 echo "  systemctl status auto-system-update.timer"
 echo "  systemctl list-timers periodic-system-maintenance.timer auto-system-update.timer"
-echo "  systemctl status hosts-file-monitor.service"
+echo "  systemctl status hosts-file-monitor.service gpu-hang-recover.service"
 echo ""
 echo "To view logs:"
 echo "  tail -f /var/log/periodic-system-maintenance.log"

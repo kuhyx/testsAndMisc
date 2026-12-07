@@ -1,0 +1,32 @@
+{
+  "intent": "setup_periodic_system.sh installs gpu-hang-recover (restart the display manager when nouveau kills Xorg's GPU channel) and session-resume (save the windows, reopen them after that restart), plus a per-minute snapshot user unit, from system-maintenance.",
+  "scope": [
+    "linux_configuration/periodic_background/lib/periodic_gpu_recover.sh (new, sourced)",
+    "linux_configuration/periodic_background/setup_periodic_system.sh (source + call + verify_files list)",
+    "Non-goal: the scripts themselves live in system-maintenance (3f1f216)"
+  ],
+  "changes": [
+    "install_gpu_hang_recover installs gpu-hang-recover.sh, session_resume.py, _session_resume_core.py, gpu-hang-recover.service and the global user unit session-resume-snapshot.service, enables and (re)starts them",
+    "verify_files fails the setup when any of those templates is missing"
+  ],
+  "verification": [
+    {
+      "command": "sudo bash -c 'BIN_TEMPLATES=... SYSTEMD_TEMPLATES=...; source lib/periodic_gpu_recover.sh; install_gpu_hang_recover'",
+      "result": "pass",
+      "evidence": "gpu-hang-recover.service active; session-resume-snapshot.service enabled+active for kuhy; ~/.local/state/session-resume/snapshot.json written"
+    },
+    {
+      "command": "shellcheck -x setup_periodic_system.sh lib/periodic_gpu_recover.sh; system-maintenance scripts/deploy.sh --check",
+      "result": "pass",
+      "evidence": "shellcheck rc=0; deploy: all units current and active"
+    }
+  ],
+  "risks": [
+    "The full DM-restart + restore path was only tested in parts (snapshot, restore of a terminator), not through a real GPU fault",
+    "systemctl --global enable turns the snapshot unit on for every user"
+  ],
+  "rollback": [
+    "git revert this commit; systemctl disable --now gpu-hang-recover; systemctl --global disable session-resume-snapshot",
+    "Check that the display manager no longer restarts on a fault"
+  ]
+}
