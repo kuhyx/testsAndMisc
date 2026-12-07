@@ -1,0 +1,33 @@
+{
+  "intent": "Before the first boot into linux-mainline + mesa-git kuhy wants a safe fallback chain (a boot that never shows X, panics or hangs moves on to the next boot try) and a planned reboot that tells every Claude session, stops them and brings the whole session back after the reboot.",
+  "scope": [
+    "linux_configuration/periodic_background/lib/periodic_gpu_recover.sh (installs the new files, enables the units, re-execs systemd for the watchdog)",
+    "linux_configuration/periodic_background/setup_periodic_system.sh (verify_files list)",
+    "Non-goal: the scripts and units live in system-maintenance (4a0a5f1); the boot entries are set up by hand in /boot/loader/entries"
+  ],
+  "changes": [
+    "install x-boot-check.sh + x-boot-check.service (before boot-complete.target, only on a boot with tries left, FailureAction=reboot)",
+    "install planned-reboot.sh + session-resume-after-reboot.service",
+    "install /etc/systemd/system.conf.d/90-watchdog.conf (RuntimeWatchdogSec=2min, SP5100 TCO) and daemon-reexec so it takes effect now"
+  ],
+  "verification": [
+    {
+      "command": "system-maintenance tests/test_planned_reboot.sh, test_x_boot_check.sh, test_x_guard.sh, test_session_resume.py, test_deploy.sh",
+      "result": "pass",
+      "evidence": "all ok; mutations (any user's login counts as the autologin; autologin file kept) are caught"
+    },
+    {
+      "command": "lib/tests/run_all.sh; shellcheck -x lib/periodic_gpu_recover.sh setup_periodic_system.sh",
+      "result": "pass",
+      "evidence": "no shellcheck findings; service tests pass"
+    }
+  ],
+  "risks": [
+    "The SP5100 TCO watchdog resets the board if systemd stops feeding it for 2 min; a long hard hang now reboots instead of freezing (intended)",
+    "x-boot-check reboots a boot try where X never works within 8 min; it only runs while the booted entry has tries left, so it cannot loop"
+  ],
+  "rollback": [
+    "systemctl disable x-boot-check.service session-resume-after-reboot.service; rm /etc/systemd/system.conf.d/90-watchdog.conf; systemctl daemon-reexec; git revert this commit",
+    "Check: systemctl show -p RuntimeWatchdogUSec prints 0"
+  ]
+}

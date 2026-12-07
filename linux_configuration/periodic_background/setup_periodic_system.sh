@@ -101,6 +101,11 @@ verify_files() {
 		"$BIN_TEMPLATES/boot-tries-reset.sh" \
 		"$TEMPLATES_BASE/pacman-hooks/linux-mainline-boot-tries.hook" \
 		"$SYSTEMD_TEMPLATES/x-guard.service" \
+		"$BIN_TEMPLATES/x-boot-check.sh" \
+		"$BIN_TEMPLATES/planned-reboot.sh" \
+		"$SYSTEMD_TEMPLATES/x-boot-check.service" \
+		"$SYSTEMD_TEMPLATES/session-resume-after-reboot.service" \
+		"$SYSTEMD_TEMPLATES/system.conf.d/90-watchdog.conf" \
 		"$BIN_TEMPLATES/session_resume.py" \
 		"$BIN_TEMPLATES/_session_resume_core.py" \
 		"$SYSTEMD_TEMPLATES/gpu-hang-recover.service" \
