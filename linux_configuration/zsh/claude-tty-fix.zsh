@@ -26,12 +26,11 @@
 #   2. SELF-HEAL — on exit (however claude ended), disable the terminal modes it
 #      may have left on and reset the line discipline, so a garble never persists.
 #
-# Opt-out: `export CLAUDE_TTY_FIX_OFF=1` (falls back to the bare binary).
-# Usage limit spent: when the statusLine cache says the 5-hour or 7-day window
-# is at 100 % and has not reset yet, every claude / claude-* call below runs on
-# the free models via `claude-free` instead (only where `free-llm-check-dir`
-# allows it: public repos, /tmp, /var/log). `CLAUDE_USE_FREE=1` forces the free
-# models; `CLAUDE_USE_FREE=0` keeps the real binary even with the limit spent.
+# Opt-out: `export CLAUDE_TTY_FIX_OFF=1` (skips only the terminal handling).
+#
+# This function is the ONE way to run Claude Code interactively. Every run gets
+# the same lean config (see claude() below); every API request of every Claude
+# Code process goes through cc_strip_proxy, set in ~/.claude/settings.json env.
 # ============================================================================
 
 # ----------------------------------------------------------------------------
@@ -48,43 +47,66 @@ _claude_mouse_heal() {
 }
 autoload -Uz add-zsh-hook 2>/dev/null && add-zsh-hook precmd _claude_mouse_heal
 
-# True when the newest limit-state shard (written by ~/.claude/scripts/statusline.sh;
-# the limits are account-wide, so one file is enough) shows a window at 100 %
-# whose reset time is still ahead. The `om[1]` glob qualifier picks the newest
-# file without a fork; jq is the one fork, paid once per claude launch.
-_claude_limit_spent() {
-    local -a newest=("${LIMIT_STATE_DIR:-$HOME/.claude/cache/limit-state}"/*.json(N.om[1]))
-    (( ${#newest} )) || return 1
-    jq -e --argjson now "${EPOCHSECONDS:-$(date +%s)}" '
-        def spent(p; r): ((.[p] // 0) >= 100) and ((.[r] // 0) > $now);
-        spent("five_hour_pct"; "five_hour_resets_at")
-        or spent("seven_day_pct"; "seven_day_resets_at")' -- "${newest[1]}" >/dev/null 2>&1
+# cc_strip_proxy (systemd user service cc-strip-proxy, Restart=always + watchdog)
+# must answer before claude starts, because settings.json sends ALL Claude Code
+# API traffic to it. If it doesn't, (re)start the service and wait up to ~3 s.
+_claude_strip_proxy_up() {
+    local url="https://127.0.0.1:47823/__cc_strip_health" i
+    local -a c=(curl -sf --max-time 0.5 --cacert ~/.claude/cc_strip_proxy/trust.pem "$url")
+    "${c[@]}" >/dev/null 2>&1 && return 0
+    print -ru2 -- "claude: cc_strip_proxy not answering, restarting the cc-strip-proxy service"
+    systemctl --user restart cc-strip-proxy.service 2>/dev/null
+    for i in {1..30}; do
+        "${c[@]}" >/dev/null 2>&1 && return 0
+        sleep 0.1
+    done
+    # Show why, inline: the unit's last error lines this boot. Failure path only, capped at
+    # 0.2 s (journalctl itself takes ~0.01-0.1 s); the success path above never gets here.
+    local out st
+    out=$(timeout 0.2 journalctl --user -u cc-strip-proxy.service -b -p err -n 5 \
+        --no-pager --no-hostname -q 2>/dev/null)
+    st=$?
+    local -a errs=(${(f)out})
+    print -ru2 -- "claude: cc_strip_proxy is down."
+    if (( $#errs )); then
+        print -ru2 -- "claude: last errors of cc-strip-proxy.service (journalctl --user -u cc-strip-proxy -p err):"
+        print -rlu2 -- "  "${^errs}
+    elif (( st == 124 )); then
+        print -ru2 -- "claude: journalctl did not answer within 0.2 s."
+    else
+        print -ru2 -- "claude: no error lines from cc-strip-proxy.service in the journal this boot."
+    fi
+    print -ru2 -- "claude: check: python3 ~/.claude/scripts/cc_strip_ctl.py doctor; full log: journalctl --user -u cc-strip-proxy -e"
+    return 1
 }
 
-# Pick the binary: real claude, or claude-free once the usage limit is spent.
-_claude_pick_cmd() {
-    case "${CLAUDE_USE_FREE:-}" in
-        0) reply=(command claude); return ;;
-        ?*) reply=(claude-free); return ;;
-    esac
-    reply=(command claude)
-    _claude_limit_spent || return 0
-    free-llm-check-dir . 2>/dev/null || return 0
-    print -ru2 -- "claude: usage limit spent, running claude-free (CLAUDE_USE_FREE=0 to skip)"
-    reply=(claude-free)
-}
+# Subcommands of claude 2.1.332 (`claude --help`); the lean flags are not added to these.
+typeset -g _claude_subcmds="agents attach auth auto-mode doctor gateway import install kill logs mcp plugin plugins purge respawn rm setup-token stop ultrareview update upgrade"
 
 claude() {
+    # Claude Code's shell snapshot (the `!` prompt, the Bash tool) keeps this
+    # function but drops the helper and $_claude_subcmds: run the plain binary there.
+    if (( ! ${+functions[_claude_strip_proxy_up]} )); then
+        command claude "$@"
+        return $?
+    fi
+
     # Escape sequences that undo the terminal state Claude may leave enabled if it
     # is stopped/killed before its own teardown runs:
     #   1000/1002/1003/1006 mouse tracking, 1004 focus reporting,
     #   2004 bracketed paste, 25 cursor visibility.
     local -r _claude_tty_reset=$'\e[?1000l\e[?1002l\e[?1003l\e[?1006l\e[?1004l\e[?2004l\e[?25h'
 
-    # Route to the free models when the Claude usage limit is spent.
-    local -a reply
-    _claude_pick_cmd
-    local -a _claude_cmd=("${reply[@]}")
+    local -a _claude_cmd=(command claude)
+
+    # Lean config, always: replace the default system prompt with
+    # ~/.claude/min-system-prompt.txt and skip MCP servers from ~/.claude.json
+    # (only --mcp-config ones load, so the claude-rag/... wrappers below still
+    # work but never add the global `peer`). Not for subcommands (`claude mcp ...`).
+    if (( ! ${${(s: :)_claude_subcmds}[(Ie)${1:-}]} )); then
+        _claude_cmd+=(--system-prompt-file ~/.claude/min-system-prompt.txt --strict-mcp-config)
+        _claude_strip_proxy_up || return 1
+    fi
 
     if [[ -n "${CLAUDE_TTY_FIX_OFF:-}" ]]; then
         "${_claude_cmd[@]}" "$@"
@@ -142,24 +164,3 @@ claude-travel() { claude --mcp-config ~/.claude/mcp-optional/travel.json "$@"; }
 claude-sports() { claude --mcp-config ~/.claude/mcp-optional/sports.json "$@"; }
 claude-media()  { claude --mcp-config ~/.claude/mcp-optional/media.json "$@"; }
 claude-extras() { claude --mcp-config ~/.claude/mcp-optional/*.json "$@"; }
-
-# ============================================================================
-# claude-debug — RAW-binary A/B probe for the startup-interaction failure.
-# ----------------------------------------------------------------------------
-# Runs the real binary via `command` (bypassing the claude() wrapper, so NO
-# nomonitor) in your real interactive shell, with --debug-file capturing Claude's
-# timestamped startup trace to a file (off-screen). This tests whether the
-# failure needs the wrapper's nomonitor or happens on the bare binary too.
-# NOTE: do NOT wrap this in script(1) — script runs Claude without zsh job
-# control, which MASKS the SIGTTIN suspend we are hunting.
-# Usage: run `claude-debug`, TYPE during startup to trigger it, then IMMEDIATELY
-# run `jobs -l` and tell me the exact text the shell printed, plus paste the log.
-# ============================================================================
-claude-debug() {
-    mkdir -p ~/.claude/logs
-    local dbg=~/.claude/logs/claude-RAW-$(date +%Y%m%d-%H%M%S)-$$.log
-    print -r -- "→ RAW binary (no nomonitor), trace: $dbg"
-    print -r -- "→ TYPE during startup to trigger it, then run: jobs -l"
-    command claude --debug-file "$dbg" "$@"
-    print -r -- "captured: $dbg  (exit=$?)"
-}
