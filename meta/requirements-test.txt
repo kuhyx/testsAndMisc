@@ -27,7 +27,7 @@ coverage==7.18.0
 defusedxml==0.7.1
 fastmcp==4.2.8
 genanki==0.13.1
-hypothesis==6.170.40
+hypothesis==6.171.0
 jeepney==0.9.0
 kuhy-credit @ git+https://github.com/kuhyx/utils@kuhy-credit-v0.3.4#subdirectory=kuhy_credit
 markdownify==1.2.4
