@@ -179,7 +179,7 @@ else
 fi
 
 cd ~/src/testsAndMisc/linux_configuration
-sudo "$HOME/src/hosts-blocker/install.sh"
+sudo "$HOME/src/digital-wellbeing/hosts-blocker/install.sh"
 i3/install.sh
 "$HOME/src/digital-wellbeing/pacman/install_pacman_wrapper.sh"
 fixes/nvidia_troubleshoot.sh

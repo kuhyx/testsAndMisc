@@ -1,0 +1,38 @@
+{
+  "intent": "Scripts find hosts-blocker, control-panel and daily-limits at ~/src/digital-wellbeing/<name> (and the CV at ~/src/personal-website/CV) without the ~/src/<name> symlinks the merge left, which home-tidy flags as non-repos in src/.",
+  "scope": [
+    "linux_configuration/lib/extracted_repos.sh (+ tests/test_extracted_repos.sh)",
+    "check_and_enable_services.sh, setup_personal_website.sh, fresh-install/main.sh, install_core_system.sh, python_pkg/app_icons/apps.py, AGENTS.md",
+    "Non-goal: dated history and plan docs (DOCS-05-llm-readmes.md, DOCS-installer-fix.md, DOCS-restructure-handoff.md) keep the paths they recorded"
+  ],
+  "changes": [
+    "extracted_repo_subpath maps the three merged repos to digital-wellbeing/<name>; extracted_repo_dir uses it",
+    "extracted_repo_clone_target: a missing merged repo is cloned as kuhyx/digital-wellbeing into ~/src/digital-wellbeing (its own GitHub repo is deleted); the require_extracted_repo error names the same command",
+    "hard-coded ~/src/<name> paths updated; setup_personal_website.sh line 97 grep reads a process substitution (SC2337, surfaced by touching the file)"
+  ],
+  "verification": [
+    {
+      "command": "bash linux_configuration/tests/test_extracted_repos.sh",
+      "result": "pass",
+      "evidence": "PASS, incl. new cases 5 (merged repos resolve under digital-wellbeing) and 6 (clone target)"
+    },
+    {
+      "command": "periodic_background/lib/tests/test_services_hosts_fix.sh, test_services_hosts_resolved.sh, test_services_common.sh; pytest python_pkg/app_icons",
+      "result": "pass",
+      "evidence": "10, 8, 27 passed; 159 passed"
+    },
+    {
+      "command": "bash linux_configuration/tests/test_security_hardening.sh",
+      "result": "fail (pre-existing)",
+      "evidence": "the same 3 failures (auto-close timer, launch_with_timer, workout reflection) on a clean HEAD worktree"
+    }
+  ],
+  "risks": [
+    "A caller that sets HOSTS_BLOCKER_DIR etc. still wins, unchanged",
+    "A machine with a stray real ~/hosts-blocker checkout and no digital-wellbeing keeps using the legacy path, as before"
+  ],
+  "rollback": [
+    "git revert this commit and recreate the symlinks: ln -s digital-wellbeing/<name> ~/src/<name>; ln -s personal-website/CV ~/src/CV",
+    "Check: bash linux_configuration/tests/test_extracted_repos.sh"
+  ]
+}

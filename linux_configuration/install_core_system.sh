@@ -8,7 +8,7 @@
 # CORE modules (always installed):
 #   0. Guard library (guardctl) – github.com/kuhyx/utils (~/src/utils/guard-lib)
 #   1. Workout screen locker    – github.com/kuhyx/screen-locker (~/src/screen-locker)
-#   2. Hosts blocking setup     – github.com/kuhyx/hosts-blocker (~/src/hosts-blocker)
+#   2. Hosts blocking setup     – github.com/kuhyx/digital-wellbeing (~/src/digital-wellbeing/hosts-blocker)
 #   3. Midnight shutdown timer  – github.com/kuhyx/digital-wellbeing
 #
 # SECONDARY modules (prompted unless --all / --none given):

@@ -43,8 +43,8 @@ Extracted to their own repos: [`vapor`](https://github.com/kuhyx/vapor),
 `python_pkg/focus_policy`),
 [`wsg-grabber`](https://github.com/kuhyx/wsg-grabber) (private; lives at
 `~/src/wsg-grabber`),
-[`hosts-blocker`](https://github.com/kuhyx/hosts-blocker) (lives at
-`~/src/hosts-blocker`),
+[`hosts-blocker`](https://github.com/kuhyx/digital-wellbeing/tree/main/hosts-blocker) (lives at
+`~/src/digital-wellbeing/hosts-blocker`),
 [`digital-wellbeing`](https://github.com/kuhyx/digital-wellbeing) (lives at
 `~/src/digital-wellbeing`; carries the six suites that used to sit in
 `linux_configuration/tests/`). Monorepo callers resolve both via

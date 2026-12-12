@@ -43,16 +43,31 @@ extracted_repo_home() {
 	printf '%s' "$real_home"
 }
 
+# extracted_repo_subpath <repo-name>
+# Prints where <repo-name> sits under ~/src. Most repos are their own
+# checkout (<name>). Some were later MERGED into a monorepo and live at
+# <monorepo>/<name>; their own GitHub repos were deleted, so the
+# ~/src/<name> symlinks the merge left behind were removed too (2026-12-12).
+extracted_repo_subpath() {
+	case "$1" in
+	control-panel | daily-limits | hosts-blocker)
+		printf 'digital-wellbeing/%s' "$1"
+		;;
+	*) printf '%s' "$1" ;;
+	esac
+}
+
 # extracted_repo_dir <repo-name>
 # Prints the expected checkout path. An override env var (e.g.
 # HOSTS_BLOCKER_DIR for hosts-blocker) wins, so a non-standard checkout does
 # not require editing these scripts.
 #
-# Repos live in ~/src/<name> since the 2026-09-11 home tidy. A checkout still
-# at the legacy ~/<name> is honoured only when ~/src/<name> is absent; a repo
-# found in neither place resolves to ~/src/<name>, where the clone lands.
+# Repos live in ~/src/<subpath> since the 2026-09-11 home tidy (see
+# extracted_repo_subpath). A checkout still at the legacy ~/<name> is honoured
+# only when ~/src/<subpath> is absent; a repo found in neither place resolves
+# to ~/src/<subpath>, where the clone lands.
 extracted_repo_dir() {
-	local name="$1" var override home
+	local name="$1" var override home sub
 	var="$(printf '%s' "$name" | tr '[:lower:]-' '[:upper:]_')_DIR"
 	override="${!var:-}"
 	if [[ -n $override ]]; then
@@ -60,11 +75,27 @@ extracted_repo_dir() {
 		return 0
 	fi
 	home="$(extracted_repo_home)"
-	if [[ ! -d $home/src/$name && -d $home/$name ]]; then
+	sub="$(extracted_repo_subpath "$name")"
+	if [[ ! -d $home/src/$sub && -d $home/$name ]]; then
 		printf '%s/%s' "$home" "$name"
 		return 0
 	fi
-	printf '%s/src/%s' "$home" "$name"
+	printf '%s/src/%s' "$home" "$sub"
+}
+
+# extracted_repo_clone_target <repo-name>
+# Prints "<github-repo> <clone-dir>": what to clone and where, so that
+# extracted_repo_dir exists afterwards. A merged repo is cloned as its
+# monorepo, one level up; everything else is cloned as itself.
+extracted_repo_clone_target() {
+	local name="$1" dir sub
+	dir="$(extracted_repo_dir "$name")"
+	sub="$(extracted_repo_subpath "$name")"
+	if [[ $sub == */* && $dir == */src/"$sub" ]]; then
+		printf '%s %s' "${sub%%/*}" "${dir%/"${sub#*/}"}"
+		return 0
+	fi
+	printf '%s %s' "$name" "$dir"
 }
 
 # extracted_repo_clone <repo-name>
@@ -80,16 +111,17 @@ extracted_repo_dir() {
 # A failure here is loud and fatal to the caller: a repo that cannot be fetched
 # must never degrade into a silently skipped module.
 extracted_repo_clone() {
-	local name="$1" dir url real_user
+	local name="$1" dir repo target url real_user
 	dir="$(extracted_repo_dir "$name")"
-	url="https://github.com/kuhyx/$name.git"
+	read -r repo target <<<"$(extracted_repo_clone_target "$name")"
+	url="https://github.com/kuhyx/$repo.git"
 	real_user="${SUDO_USER:-${USER:-$(id -un)}}"
 
-	printf 'Cloning missing repo "%s" -> %s\n' "$name" "$dir" >&2
+	printf 'Cloning missing repo "%s" -> %s\n' "$repo" "$target" >&2
 	if [[ $EUID -eq 0 && $real_user != "root" ]]; then
-		sudo -u "$real_user" git clone --quiet "$url" "$dir" >&2 || return 1
+		sudo -u "$real_user" git clone --quiet "$url" "$target" >&2 || return 1
 	else
-		git clone --quiet "$url" "$dir" >&2 || return 1
+		git clone --quiet "$url" "$target" >&2 || return 1
 	fi
 	printf '%s' "$dir"
 }
@@ -99,7 +131,7 @@ extracted_repo_clone() {
 # that clone fails does it explain how to get it and return 1 -- callers decide
 # whether that is fatal, but none of them may treat it as "nothing to do".
 require_extracted_repo() {
-	local name="$1" what="${2:-this script}" dir
+	local name="$1" what="${2:-this script}" dir repo target
 	dir="$(extracted_repo_dir "$name")"
 	if [[ ! -d $dir ]]; then
 		# Try to fetch it before giving up: on a fresh machine the repo is
@@ -114,9 +146,10 @@ require_extracted_repo() {
 		printf 'ERROR: %s needs the extracted "%s" repo. It is not checked out,\n' \
 			"$what" "$name" >&2
 		printf '       and cloning it automatically FAILED (no network? bad URL?).\n' >&2
+		read -r repo target <<<"$(extracted_repo_clone_target "$name")"
 		printf '  expected at: %s\n' "$dir" >&2
 		printf '  clone it:    git clone https://github.com/kuhyx/%s %s\n' \
-			"$name" "$dir" >&2
+			"$repo" "$target" >&2
 		printf '  or set:      %s_DIR=/path/to/%s\n' \
 			"$(printf '%s' "$name" | tr '[:lower:]-' '[:upper:]_')" "$name" >&2
 		printf '\n' >&2

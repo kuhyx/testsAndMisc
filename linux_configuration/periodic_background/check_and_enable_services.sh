@@ -65,7 +65,7 @@ REAL_HOME="$(getent passwd "$REAL_USER" 2>/dev/null | cut -d: -f6)"
 # The extracted repos live under ~/src since the home-tidy reorganisation.
 # These defaults still said ~/<repo> after it, so every "fix" below that runs
 # an installer from them pointed at a directory that no longer existed.
-HOSTS_BLOCKER_REPO="${HOSTS_BLOCKER_DIR:-$REAL_HOME/src/hosts-blocker}"
+HOSTS_BLOCKER_REPO="${HOSTS_BLOCKER_DIR:-$REAL_HOME/src/digital-wellbeing/hosts-blocker}"
 # digital-wellbeing was EXTRACTED too (github.com/kuhyx/digital-wellbeing).
 DW_REPO="${DIGITAL_WELLBEING_DIR:-$REAL_HOME/src/digital-wellbeing}"
 

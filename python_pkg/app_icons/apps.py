@@ -210,7 +210,7 @@ APPS: Final[dict[str, AppIcon]] = {
         ),
         AppIcon(
             key="daily_limits",
-            repo=_HOME / "src/daily-limits/app",
+            repo=_HOME / "src/digital-wellbeing/daily-limits/app",
             accent="#B8862E",
             glyph="hourglass",
             icon_name="daily-limits",

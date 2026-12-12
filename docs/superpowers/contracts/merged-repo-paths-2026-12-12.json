@@ -1,0 +1,15 @@
+{
+  "title": "Resolve repos merged into digital-wellbeing at their real path",
+  "objective": "hosts-blocker, control-panel and daily-limits were merged into ~/src/digital-wellbeing/<name>, their GitHub repos deleted, and the ~/src/<name> symlinks removed (home-tidy git-only lint). Success means every caller in this repo finds them at the real path without the symlinks, and a missing one is cloned as the monorepo instead of from a deleted repo. ~/src/CV likewise becomes ~/src/personal-website/CV.",
+  "acceptance_criteria": [
+    "extracted_repo_dir hosts-blocker|control-panel|daily-limits prints ~/src/digital-wellbeing/<name>",
+    "extracted_repo_clone_target of a merged repo names digital-wellbeing and ~/src/digital-wellbeing",
+    "No live script in the repo references ~/src/{hosts-blocker,control-panel,daily-limits,CV}",
+    "tests/test_extracted_repos.sh and the periodic_background hosts service tests pass"
+  ],
+  "out_of_scope": [
+    "Dated history and plan docs (DOCS-05-llm-readmes.md, DOCS-installer-fix.md, DOCS-restructure-handoff.md)",
+    "Pre-existing test_security_hardening.sh failures (fail on HEAD too)"
+  ],
+  "verifier": "bash linux_configuration/tests/test_extracted_repos.sh; bash linux_configuration/periodic_background/lib/tests/test_services_hosts_fix.sh"
+}

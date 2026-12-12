@@ -63,8 +63,8 @@ readonly GITEA_SCRIPT="${SCRIPT_DIR}/setup_gitea.sh"
 readonly WG_SCRIPT="${SCRIPT_DIR}/setup_wireguard_ssh.sh"
 # Canonical CV data (rendered by the CV repo's build_cv.py); copied into the
 # website build. A committed copy in the repo keeps the build standalone.
-readonly CV_JSON_SRC="${HOME}/src/CV/generic/cv.json"
-readonly CV_PDF_SRC="${HOME}/src/CV/generic/cv-en.pdf"
+readonly CV_JSON_SRC="${HOME}/src/personal-website/CV/generic/cv.json"
+readonly CV_PDF_SRC="${HOME}/src/personal-website/CV/generic/cv-en.pdf"
 
 die() {
 	log_error "$1"
@@ -94,7 +94,7 @@ preflight() {
 
 	[[ -f $CADDYFILE ]] ||
 		die "Shared Caddyfile ${CADDYFILE} missing — run setup_gitea.sh first."
-	if ! docker ps --format '{{.Names}}' | grep -qx "$CADDY_CONTAINER"; then
+	if ! grep -qx "$CADDY_CONTAINER" < <(docker ps --format '{{.Names}}'); then
 		die "Container ${CADDY_CONTAINER} is not running — run setup_gitea.sh first."
 	fi
 	log_ok "Preflight checks passed."
