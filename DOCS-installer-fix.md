@@ -58,12 +58,11 @@ So the CORE module "Midnight shutdown timer" always fails on a fresh machine.
 
 ## Defect 3 — the hosts file-guards are installed only by a one-shot script
 
-`install.sh` in the extracted `hosts-blocker` repo
-(github.com/kuhyx/hosts-blocker, checked out at `~/src/hosts-blocker`; it was
-`scripts/periodic_background/hosts/install.sh` when this was written)
-never installs the
-hosts/nsswitch/resolved file-guards. Its own comment block around **line 109**
-claims otherwise:
+The `install.sh` script of `hosts-blocker` skips the file guards for
+`hosts`, `nsswitch` and `resolved`.
+`~/src/digital-wellbeing/hosts-blocker` now holds that code.
+Back then, `scripts/periodic_background/hosts/` held it.
+Yet its notes near **line 109** say the script sets them up:
 
 > Enforcement does not depend on these sources being immutable: /etc/hosts
 > itself is chattr +i, guard-lib's "hosts" file-guard instance (`guardctl

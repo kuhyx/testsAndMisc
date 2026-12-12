@@ -28,8 +28,8 @@ Verify any of it:
 
 ## What landed this session
 
-**`hosts-blocker`** — [github.com/kuhyx/hosts-blocker](https://github.com/kuhyx/hosts-blocker),
-cloned at `~/src/hosts-blocker`. 52 commits.
+**`hosts-blocker`** got 52 commits.
+`~/src/digital-wellbeing/hosts-blocker` now holds it.
 
 **`digital-wellbeing`** — [github.com/kuhyx/digital-wellbeing](https://github.com/kuhyx/digital-wellbeing),
 cloned at `~/src/digital-wellbeing`. 89 commits, and it carries the six suites that

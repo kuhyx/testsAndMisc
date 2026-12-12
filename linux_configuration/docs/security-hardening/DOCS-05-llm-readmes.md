@@ -39,8 +39,8 @@ systemctl status hosts-guard.path hosts-bind-mount.service
 sudo /usr/local/sbin/unlock-hosts
 
 # Reinstall/repair
-sudo ~/src/hosts-blocker/install.sh
-sudo ~/src/hosts-blocker/guard/setup_hosts_guard.sh
+sudo ~/src/digital-wellbeing/hosts-blocker/install.sh
+sudo ~/src/digital-wellbeing/hosts-blocker/guard/setup_hosts_guard.sh
 ````
 
 ## DO NOT
