@@ -108,6 +108,7 @@ verify_files() {
 		"$SYSTEMD_TEMPLATES/system.conf.d/90-watchdog.conf" \
 		"$BIN_TEMPLATES/session_resume.py" \
 		"$BIN_TEMPLATES/_session_resume_core.py" \
+		"$BIN_TEMPLATES/_session_resume_unwarned.py" \
 		"$SYSTEMD_TEMPLATES/gpu-hang-recover.service" \
 		"$SYSTEMD_TEMPLATES/session-resume-snapshot.service" \
 		"$SYSTEMD_TEMPLATES/session-resume-boot-restore.service" \
