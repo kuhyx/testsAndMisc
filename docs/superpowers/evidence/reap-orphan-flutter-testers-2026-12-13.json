@@ -1,0 +1,13 @@
+{
+  "intent": "No flutter_tester process outlives its flutter test run; one idled 3 h after its tool died.",
+  "scope": ["linux_configuration/scripts/reap_orphan_flutter_testers.sh", "linux_configuration/scripts/install_reap_orphan_flutter_testers.sh", "Non-goal: changing how flutter test is invoked"],
+  "changes": ["Script kills flutter_tester whose PPID is 1 (its tool is gone)", "Installer writes a user service + per-minute timer and enables it"],
+  "verification": [
+    {"command": "cd ksiegowosc/apps/app && fvm flutter test 2>&1 | head -3 (x3); pgrep -x flutter_tester", "result": "pass", "evidence": "cause reproduced: 2 orphans per piped run, 6 total, all PPID 1; 5 unpiped runs left 0"},
+    {"command": "bash install_reap_orphan_flutter_testers.sh; journalctl --user -u reap-orphan-flutter-testers", "result": "pass", "evidence": "reaped all 6 orphans; 0 left"},
+    {"command": "fvm flutter test while firing the service 6 times", "result": "pass", "evidence": "158 tests passed, no reaping lines during the run"},
+    {"command": "shellcheck both scripts", "result": "pass", "evidence": "no findings"}
+  ],
+  "risks": ["A tester deliberately run detached under PID 1 would be killed; none known"],
+  "rollback": ["systemctl --user disable --now reap-orphan-flutter-testers.timer; rm the two units; git revert", "pgrep -x flutter_tester after a normal run stays 0"]
+}
