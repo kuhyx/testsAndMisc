@@ -1,8 +1,10 @@
 #!/bin/bash
 # Behaviour tests for the i3blocks tutor block: today's credited
-# minutes, the hidden 60/60 state, the unreadable-ledger warning and the click.
-# The ledger is a fixture and run.sh is a stub, so nothing reads the real
-# ledger and no tutor or browser is ever started.
+# minutes against earned_time's ask, the per-day ask cache, the hidden
+# met-ask state, the unreadable-ledger and no-ask warnings and the click.
+# The ledger is a fixture, run.sh and python are stubs (the python stub
+# prints $STUB_ASK, or fails when it is empty), so nothing reads the real
+# ledger or key and no tutor or browser is ever started.
 set -euo pipefail
 
 SCRIPT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
@@ -39,6 +41,16 @@ cat >"$BIN_DIR/run.sh" <<STUB
 echo clicked >>"$TMP_DIR/clicks"
 STUB
 chmod +x "$BIN_DIR/run.sh"
+# The python stub records each call, so the tests see the cache work.
+cat >"$BIN_DIR/python" <<STUB
+#!/bin/bash
+echo call >>"$TMP_DIR/python_calls"
+[[ -n \${STUB_ASK:-} ]] || exit 1
+echo "\$STUB_ASK"
+STUB
+chmod +x "$BIN_DIR/python"
+CACHE="$TMP_DIR/target-cache"
+STUB_ASK=60
 
 LEDGER="$TMP_DIR/ledger.json"
 
@@ -60,6 +72,8 @@ ledger() {
 
 run_block() {
 	TUTOR_LEDGER="$LEDGER" TUTOR_RUN="$BIN_DIR/run.sh" \
+		TUTOR_PYTHON="$BIN_DIR/python" TUTOR_TARGET_CACHE="$CACHE" \
+		TUTOR_LEDGER_KEY="$TMP_DIR/no.key" STUB_ASK="$STUB_ASK" \
 		bash "$BLOCK"
 }
 
@@ -91,7 +105,29 @@ out=$(run_block)
 assert_eq '' "$(line 1 "$out")" '60/60 hides the block'
 assert_eq '' "$(line 2 "$out")" '60/60 short text hidden'
 
+printf 'Checking the ask comes from earned_time, once a day...\n'
+
+rm -f "$CACHE" "$TMP_DIR/python_calls"
+STUB_ASK=43
+ledger "$TODAY:credit:3"
+assert_eq '⚙ tutor 3/43' "$(line 1 "$(run_block)")" 'the ask is earned_time'"'"'s'
+assert_eq "$TODAY 43" "$(cat "$CACHE")" 'the ask is cached for today'
+STUB_ASK=99
+assert_eq '⚙ tutor 3/43' "$(line 1 "$(run_block)")" 'today reads the cache'
+assert_eq 1 "$(wc -l <"$TMP_DIR/python_calls")" 'one python call a day'
+
+printf '%s 43\n' "$YESTERDAY" >"$CACHE"
+assert_eq '⚙ tutor 3/99' "$(line 1 "$(run_block)")" 'a stale cache is asked again'
+
 printf 'Checking failure states are never blank or green...\n'
+
+rm -f "$CACHE"
+STUB_ASK=
+ledger "$TODAY:credit:60"
+out=$(run_block)
+assert_eq '⚙ tutor 60/? (no quota)' "$(line 1 "$out")" 'no ask never hides'
+assert_eq '#FFB86C' "$(line 3 "$out")" 'no ask is orange'
+[[ ! -e "$CACHE" ]] || fail 'a failed ask is not cached'
 
 printf '{' >"$LEDGER"
 out=$(run_block)
