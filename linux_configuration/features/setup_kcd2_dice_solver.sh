@@ -17,7 +17,7 @@
 #   - Serves dist/ read-only from a loopback caddy container on 127.0.0.1:8089.
 #   - Adds a reverse-proxy snippet for dice.kuhy.duckdns.org to the shared edge.
 #   - Installs a memory-capped systemd user unit plus a post-commit git hook so
-#     commits to main that touch kcd2_dice_solver/ republish the site.
+#     commits to main that touch kcd2-dice-solver/ republish the site.
 #   - Opens the firewall via setup_wireguard_ssh.sh (already open in practice).
 #
 # Reboot survival: the container uses restart: unless-stopped and docker.service
@@ -44,9 +44,12 @@ source "${SCRIPT_DIR}/../lib/common.sh"
 # --- Configuration ----------------------------------------------------------
 readonly DICE_DOMAIN="dice.kuhy.duckdns.org"
 readonly DICE_PORT="8089"
-# The solver was extracted to its own repo; this script only deploys it.
-readonly DICE_SRC="${HOME}/src/kcd2-dice-solver"
-readonly REPO_ROOT="${DICE_SRC}"
+# The solver lives in the kuhyx/archive monorepo (clone it to ~/src/archive);
+# this script only deploys it. DICE_SUBDIR is its folder there, and the
+# post-commit hook rebuilds only for commits that touch it.
+readonly REPO_ROOT="${HOME}/src/archive"
+readonly DICE_SUBDIR="kcd2-dice-solver"
+readonly DICE_SRC="${REPO_ROOT}/${DICE_SUBDIR}"
 readonly DICE_BUILD="${DICE_SRC}/deploy_build.sh"
 readonly DICE_DATA_DIR="${HOME}/services/kcd2-dice-serve"
 readonly DICE_COMPOSE="${DICE_DATA_DIR}/docker-compose.yml"
@@ -94,7 +97,7 @@ preflight() {
 
 	[[ -f $CADDYFILE ]] ||
 		die "Shared Caddyfile ${CADDYFILE} missing — run setup_gitea.sh first."
-	if ! docker ps --format '{{.Names}}' | grep -qx "$CADDY_CONTAINER"; then
+	if ! grep -qx "$CADDY_CONTAINER" < <(docker ps --format '{{.Names}}'); then
 		die "Container ${CADDY_CONTAINER} is not running — run setup_gitea.sh first."
 	fi
 	grep -qE '^[[:space:]]*import[[:space:]]+/etc/caddy/sites' "$CADDYFILE" ||

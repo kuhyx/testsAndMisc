@@ -1,0 +1,11 @@
+{
+  "title": "Deploy the dice site from kuhyx/archive",
+  "objective": "dice.kuhy.duckdns.org builds and serves from ~/src/archive/kcd2-dice-solver (the kcd2-dice-solver folder of the kuhyx/archive repo), since the project moved there and the old ~/src/kcd2-dice-solver checkout is gone. Success: the site is 200 and passes AgentReady, and commits to the archive repo rebuild it only when they touch the solver.",
+  "acceptance_criteria": [
+    "setup_kcd2_dice_solver.sh builds from and mounts ~/src/archive/kcd2-dice-solver/dist",
+    "The archive repo's post-commit hook starts the rebuild only for commits touching kcd2-dice-solver/",
+    "test_static_site_serve.sh and e2e_agent_ready_caddy.sh dice pass; redeploy_agent_ready_sites.sh reports PASS for the dice site"
+  ],
+  "out_of_scope": ["Changes to the solver's own code in the archive repo"],
+  "verifier": "bash linux_configuration/features/lib/tests/test_static_site_serve.sh; linux_configuration/features/lib/tests/e2e_agent_ready_caddy.sh dice; linux_configuration/features/redeploy_agent_ready_sites.sh --verify-only"
+}

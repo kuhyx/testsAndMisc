@@ -84,7 +84,7 @@ for script in setup_personal_website.sh setup_kcd2_dice_solver.sh; do
 done
 
 make_dist personal-website
-make_dist kcd2-dice-solver
+make_dist archive/kcd2-dice-solver
 
 printf '== website serve\n'
 _t_eq 0 "$(run_serve setup_personal_website.sh)" "website serve exits 0"

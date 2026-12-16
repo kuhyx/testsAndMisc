@@ -32,7 +32,7 @@ Extracted to their own repos: [`vapor`](https://github.com/kuhyx/vapor),
 [`dufs-cloud`](https://github.com/kuhyx/dufs-cloud),
 [`build-your-x`](https://github.com/kuhyx/build-your-x) (lives at `~/build_your_x`),
 [`reverse-survivors`](https://github.com/kuhyx/reverse-survivors),
-[`kcd2-dice-solver`](https://github.com/kuhyx/kcd2-dice-solver) (lives at `~/src/kcd2-dice-solver`),
+[`kcd2-dice-solver`](https://github.com/kuhyx/archive/tree/main/kcd2-dice-solver) (in the `archive` repo, lives at `~/src/archive/kcd2-dice-solver`),
 [`focus-owner`](https://github.com/kuhyx/focus-owner),
 [`mtk-root`](https://github.com/kuhyx/mtk-root),
 [`system-maintenance`](https://github.com/kuhyx/system-maintenance) (lives at

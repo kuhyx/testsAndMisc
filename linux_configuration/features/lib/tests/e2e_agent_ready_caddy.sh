@@ -85,7 +85,7 @@ website)
 	PAGE="/blog/hello-world" PAGE_FILE="blog/hello-world/index.html" MIRROR="/blog/hello-world.md"
 	;;
 dice)
-	HOST="dice.kuhy.duckdns.org" PORT=18089 SRC_DIST="${HOME}/src/kcd2-dice-solver/dist"
+	HOST="dice.kuhy.duckdns.org" PORT=18089 SRC_DIST="${HOME}/src/archive/kcd2-dice-solver/dist"
 	PAGE="/how-it-works/" PAGE_FILE="how-it-works/index.html" MIRROR="/how-it-works/index.md"
 	;;
 *)
