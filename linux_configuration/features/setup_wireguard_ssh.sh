@@ -42,6 +42,7 @@ export ALLOW_DNS="${ALLOW_DNS:-false}"
 export ALLOW_HOMEASSISTANT="${ALLOW_HOMEASSISTANT:-false}"
 export ALLOW_DOT="${ALLOW_DOT:-false}"
 export ALLOW_WORKOUT_POKE="${ALLOW_WORKOUT_POKE:-false}"
+export ALLOW_CS2_COACH="${ALLOW_CS2_COACH:-false}"
 export ALLOW_LAN_GATEWAY="${ALLOW_LAN_GATEWAY:-false}"
 
 die() {
@@ -59,6 +60,7 @@ ALLOW_DNS="${ALLOW_DNS}"
 ALLOW_HOMEASSISTANT="${ALLOW_HOMEASSISTANT}"
 ALLOW_DOT="${ALLOW_DOT}"
 ALLOW_WORKOUT_POKE="${ALLOW_WORKOUT_POKE}"
+ALLOW_CS2_COACH="${ALLOW_CS2_COACH}"
 ALLOW_LAN_GATEWAY="${ALLOW_LAN_GATEWAY}"
 EOF
 	chmod 600 "$CONFIG_FILE"
@@ -101,7 +103,7 @@ main() {
 	# off -- exec sudo "$0" "$@" inside require_root must re-launch with the
 	# subcommand still present, or sudo would silently run with no args.
 	case "$cmd" in
-	setup | add-peer | revoke | allow-web | allow-dns | allow-homeassistant | allow-dot | allow-workout-poke | allow-lan-gateway | deny-lan-gateway | verify | install-verify)
+	setup | add-peer | revoke | allow-web | allow-dns | allow-homeassistant | allow-dot | allow-workout-poke | allow-cs2-coach | allow-lan-gateway | deny-lan-gateway | verify | install-verify)
 		require_root "$@"
 		;;
 	esac
@@ -148,6 +150,10 @@ main() {
 		;;
 	allow-workout-poke)
 		allow_workout_poke
+		install_verify_units
+		;;
+	allow-cs2-coach)
+		allow_cs2_coach
 		install_verify_units
 		;;
 	allow-lan-gateway)

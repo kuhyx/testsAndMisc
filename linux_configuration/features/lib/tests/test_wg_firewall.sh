@@ -84,7 +84,19 @@ if grep -q 'dport 8774' "$RULES"; then
 else
 	_t_pass "ALLOW_WORKOUT_POKE=false renders no 8774 rule"
 fi
+printf '\n-- the cs2-coach app API: LAN and WireGuard --\n'
+if grep -q 'dport 8765' "$RULES"; then
+	_t_fail "ALLOW_CS2_COACH unset renders no 8765 rule"
+else
+	_t_pass "ALLOW_CS2_COACH unset renders no 8765 rule"
+fi
+ALLOW_CS2_COACH="true"
+render_nftables_ruleset "$RULES"
+_t_file_has "$RULES" 'ip saddr 192.168.1.0/24 tcp dport 8765 accept' "ALLOW_CS2_COACH opens 8765 to the LAN"
+_t_file_has "$RULES" 'iifname "wg0" tcp dport 8765 accept' "ALLOW_CS2_COACH opens 8765 on wg0"
+ALLOW_CS2_COACH="false"
 if command -v nft >/dev/null 2>&1; then
+	ALLOW_CS2_COACH="true"
 	ALLOW_DOT="true"
 	ALLOW_WORKOUT_POKE="true"
 	render_nftables_ruleset "$RULES"

@@ -43,6 +43,13 @@ render_nftables_ruleset() {
 	if [[ ${ALLOW_WORKOUT_POKE:-false} == "true" ]]; then
 		poke_rule=$'\n\t\tip saddr '"${LAN_SUBNET}"$' tcp dport 8774 accept'
 	fi
+	# cs2-coach's app API (coach.gui binds the WireGuard and LAN addresses):
+	# the phone app on 8765 from the LAN and over WireGuard, never the internet.
+	local coach_rule=""
+	if [[ ${ALLOW_CS2_COACH:-false} == "true" ]]; then
+		coach_rule=$'\n\t\tip saddr '"${LAN_SUBNET}"$' tcp dport 8765 accept'
+		coach_rule+=$'\n\t\tiifname "'"${WG_IFACE}"$'" tcp dport 8765 accept'
+	fi
 	# DNS-over-TLS (setup_dot_resolver.sh, bound to the WireGuard address):
 	# rendered here so a re-apply keeps it -- a runtime 'nft add rule' did not.
 	local dot_rule=""
@@ -77,7 +84,7 @@ table inet filter {${gw_set}
 		udp dport ${WG_PORT} accept
 
 		iifname "${WG_IFACE}" tcp dport 22 accept
-		ip saddr ${LAN_SUBNET} tcp dport 22 accept${web_rule}${dns_rule}${ha_rule}${poke_rule}${dot_rule}
+		ip saddr ${LAN_SUBNET} tcp dport 22 accept${web_rule}${dns_rule}${ha_rule}${poke_rule}${coach_rule}${dot_rule}
 	}
 	chain forward {
 		type filter hook forward priority 0; policy drop;${gw_forward}
@@ -221,4 +228,12 @@ allow_workout_poke() {
 	write_nftables_ruleset
 	verify_nftables_then_apply
 	log_ok "Opened tcp/8774 from ${LAN_SUBNET:-the LAN} only, not ${WG_IFACE} (persisted)."
+}
+
+allow_cs2_coach() {
+	export ALLOW_CS2_COACH=true
+	save_config
+	write_nftables_ruleset
+	verify_nftables_then_apply
+	log_ok "Opened tcp/8765 from ${LAN_SUBNET:-the LAN} and ${WG_IFACE} (persisted)."
 }

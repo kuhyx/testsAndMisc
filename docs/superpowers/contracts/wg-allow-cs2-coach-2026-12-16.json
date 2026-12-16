@@ -1,0 +1,11 @@
+{
+  "title": "Firewall flag for cs2-coach's phone app (tcp/8765, LAN + WireGuard)",
+  "objective": "Open tcp/8765 to the LAN subnet and the WireGuard interface through the firewall's owner script (never a hand edit of /etc/nftables.conf), persisted so every later re-render keeps it. Success: the phone app reaches coach.gui at 10.8.0.1:8765 / 192.168.1.43:8765, the port stays closed to the internet.",
+  "acceptance_criteria": [
+    "allow-cs2-coach saves ALLOW_CS2_COACH=true and applies the ruleset",
+    "The rendered ruleset has the LAN and wg0 8765 rules only when the flag is true",
+    "test_wg_firewall.sh passes"
+  ],
+  "out_of_scope": ["The coach's own auth (cs2-coach repo: coach/gui_app.py)"],
+  "verifier": "bash linux_configuration/features/lib/tests/test_wg_firewall.sh"
+}

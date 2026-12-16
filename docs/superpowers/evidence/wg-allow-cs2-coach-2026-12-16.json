@@ -1,0 +1,30 @@
+{
+  "intent": "cs2-coach's phone app reaches the coach's API (coach.gui on tcp/8765, bound to the WireGuard and LAN addresses) from the home LAN and over WireGuard, never from the internet.",
+  "scope": [
+    "linux_configuration/features: setup_wireguard_ssh.sh, lib/wg_firewall.sh, lib/wg_sshd.sh (usage), lib/tests/test_wg_firewall.sh",
+    "Every other rule and flag unchanged; the port is closed unless the flag is set"
+  ],
+  "changes": [
+    "New persisted flag ALLOW_CS2_COACH and subcommand allow-cs2-coach, following allow-homeassistant: renders 'ip saddr <LAN> tcp dport 8765 accept' and 'iifname wg0 tcp dport 8765 accept'",
+    "test_wg_firewall.sh: unset renders no 8765 rule; set renders the LAN and wg0 rules"
+  ],
+  "verification": [
+    {
+      "command": "bash linux_configuration/features/lib/tests/test_wg_firewall.sh",
+      "result": "pass",
+      "evidence": "test_wg_firewall.sh: 40 passed, 0 failed"
+    },
+    {
+      "command": "sudo linux_configuration/features/setup_wireguard_ssh.sh allow-cs2-coach; sudo nft list chain inet filter input",
+      "result": "pass",
+      "evidence": "nftables applied; sshd still active; docker rules intact; input chain has the two 8765 rules next to 8123/8774"
+    }
+  ],
+  "risks": [
+    "The coach API is reachable from the LAN: it answers 403 to anything without the app token (X-CS2C-App, 256-bit, data/app_token)"
+  ],
+  "rollback": [
+    "git revert this commit, set ALLOW_CS2_COACH=false in the saved config and re-run any allow-* subcommand to re-render",
+    "Check sudo nft list chain inet filter input has no dport 8765 rule"
+  ]
+}
