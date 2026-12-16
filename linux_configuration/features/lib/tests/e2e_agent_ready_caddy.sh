@@ -128,6 +128,12 @@ done
 printf '== exact HTTP asserts\n'
 _t_has "$(probe /)" "200 text/html" "/ is 200 html"
 _t_has "$(cat "$TEST_TMPDIR/headers")" '</.well-known/ai-catalog.json>; rel="ai-catalog"' "/ sends the ai-catalog Link header"
+_t_has "$(cat "$TEST_TMPDIR/headers")" 'Cache-Control: no-cache' "/ must be revalidated (no-cache)"
+asset="$(cd "$TEST_TMPDIR/dist" && find _astro -type f -print -quit 2>/dev/null || true)"
+if [[ -n $asset ]]; then
+	_t_has "$(probe "/$asset")" "200" "/$asset is served"
+	_t_has "$(cat "$TEST_TMPDIR/headers")" 'Cache-Control: public, max-age=31536000, immutable' "/_astro/ files are cached for a year"
+fi
 _t_has "$(probe "$PAGE")" "200 text/html" "$PAGE is 200 html"
 if cmp -s "$TEST_TMPDIR/body" "$TEST_TMPDIR/dist/$PAGE_FILE"; then
 	_t_pass "$PAGE serves its own prerendered $PAGE_FILE, not the shell"

@@ -47,6 +47,19 @@ static_site_caddy_body() {
 		file
 	}
 	header @catalog Content-Type "application/ai-catalog+json"
+	# Caching. With no Cache-Control a browser guesses a lifetime from
+	# Last-Modified and can show the old page for hours after a deploy.
+	# Astro puts every bundled file in /_astro/ with a content hash in its
+	# name, so those never change and can be kept for a year. Everything
+	# else (HTML, robots.txt, the PDF, ...) is "no-cache": the browser keeps
+	# it but asks again each time, and file_server answers 304 off the ETag.
+	@hashed {
+		path /_astro/*
+		file
+	}
+	header @hashed Cache-Control "public, max-age=31536000, immutable"
+	@unhashed not path /_astro/*
+	header @unhashed Cache-Control "no-cache"
 	# {path}/index.html is the load-bearing middle term: every route is
 	# prerendered to dist/<route>/index.html (blog posts, /how-it-works/),
 	# and try_files does NOT resolve a directory to its index on its own.

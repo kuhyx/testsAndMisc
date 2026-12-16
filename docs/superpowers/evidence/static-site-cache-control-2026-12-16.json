@@ -1,0 +1,31 @@
+{
+  "intent": "A deploy of kuhy.duckdns.org (or another static site on the shared block) shows in the browser at once, instead of after hours of the browser reusing its guessed-fresh copy of the old HTML.",
+  "scope": [
+    "linux_configuration/features/lib/static_site_caddy.sh (the shared inner-Caddy site block), lib/tests/e2e_agent_ready_caddy.sh",
+    "No change to routes, types, 404 handling or the shared edge"
+  ],
+  "changes": [
+    "Existing files under /_astro/ (content-hashed names) get Cache-Control 'public, max-age=31536000, immutable'",
+    "Every other path gets Cache-Control 'no-cache', so the browser revalidates and file_server answers 304 off the ETag",
+    "e2e asserts / is no-cache and a /_astro/ file is cached for a year"
+  ],
+  "verification": [
+    {
+      "command": "linux_configuration/features/lib/tests/e2e_agent_ready_caddy.sh website",
+      "result": "pass",
+      "evidence": "e2e agent-ready website: 19 passed, 0 failed (caddy validate, both cache headers, AgentReady url mode exit 0)"
+    },
+    {
+      "command": "bash lib/tests/test_static_site_serve.sh; bash lib/tests/test_redeploy_agent_ready_sites.sh",
+      "result": "pass",
+      "evidence": "static-site serve: 26 passed; redeploy agent-ready sites: 25 passed"
+    }
+  ],
+  "risks": [
+    "A non-hashed file put under /_astro/ by hand would be cached for a year; Astro only writes hashed names there"
+  ],
+  "rollback": [
+    "git revert this commit, then linux_configuration/features/redeploy_agent_ready_sites.sh",
+    "curl -sI https://kuhy.duckdns.org/ shows no Cache-Control header again"
+  ]
+}
