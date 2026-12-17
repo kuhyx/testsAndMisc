@@ -7,6 +7,8 @@ terms:
   owner:
     means: A Device Owner app has full rights on an Android phone.
 names:
+  WARP: WARP is the Cloudflare VPN on the work laptop.
+  laptop: A laptop is a small PC you can take with you.
   GPS: GPS tells a phone where it sits.
   ADB: ADB lets a PC drive an Android phone.
   Magisk: Magisk gives an Android phone root.

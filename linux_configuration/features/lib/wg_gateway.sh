@@ -28,6 +28,10 @@ readonly WARP_UDP_V4="162.159.192.0/22, 162.159.204.0/22, 188.114.96.0/22"
 # Sources in warp_open skip both WARP drops. Empty by default; warp_window.sh
 # fills it Mon/Thu/Fri 08:00-16:00 with an element that times out by itself. Any
 # re-apply of this ruleset empties it again.
+# The work laptop (admaiclearing) skips both WARP drops at all hours, matched by
+# its wifi MAC so a new DHCP lease keeps the exemption. Its DNS bypass is dealt
+# with another way; the rest of the LAN keeps the drops and the window.
+readonly WARP_ALWAYS_MAC="b4:0e:de:4c:9e:d3"
 
 # Fill in LAN_IFACE/LAN_IP from the default route unless the caller set them.
 lan_gateway_detect() {
@@ -67,8 +71,9 @@ lan_gateway_forward() {
 	printf '\n\t\t%s ip daddr @doh_v4 drop' "$from"
 	printf '\n\t\t%s tcp dport 853 drop' "$from"
 	printf '\n\t\t%s udp dport 853 drop' "$from"
-	printf '\n\t\t%s ip saddr != @warp_open ip daddr @warp_v4 drop' "$from"
-	printf '\n\t\t%s ip saddr != @warp_open ip daddr @warp_udp_v4 meta l4proto udp drop' "$from"
+	local skip="ether saddr != ${WARP_ALWAYS_MAC} ip saddr != @warp_open"
+	printf '\n\t\t%s %s ip daddr @warp_v4 drop' "$from" "$skip"
+	printf '\n\t\t%s %s ip daddr @warp_udp_v4 meta l4proto udp drop' "$from" "$skip"
 	printf '\n\t\tiifname "%s" oifname "%s" ip saddr %s accept' \
 		"$LAN_IFACE" "$LAN_IFACE" "$LAN_SUBNET"
 }

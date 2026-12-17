@@ -1,0 +1,38 @@
+{
+  "intent": "The work laptop (admaiclearing) can use Cloudflare WARP at home at all hours, not only Mon/Thu/Fri 07:00-17:00.",
+  "scope": [
+    "linux_configuration/features/lib/wg_gateway.sh",
+    "linux_configuration/features/lib/tests/test_wg_firewall.sh",
+    "docs/DOCS-lan-blocker-contingency.md, .plain-docs.yaml",
+    "Non-goal: every other LAN device keeps the WARP drops and the warp-window schedule"
+  ],
+  "changes": [
+    "Both gateway WARP drop rules skip ether saddr b4:0e:de:4c:9e:d3 (WARP_ALWAYS_MAC), so a new DHCP lease keeps the exemption",
+    "On the laptop, warp-home.timer is disabled and stopped (not in the repo), so nothing turns WARP off outside the window"
+  ],
+  "verification": [
+    {
+      "command": "bash linux_configuration/features/lib/tests/test_wg_firewall.sh",
+      "result": "pass",
+      "evidence": "test_wg_firewall.sh: 40 passed, 0 failed"
+    },
+    {
+      "command": "sudo features/setup_dns_blocker.sh gateway; sudo nft list chain inet filter forward | grep warp",
+      "result": "pass",
+      "evidence": "both live drops read: ether saddr != b4:0e:de:4c:9e:d3 ip saddr != @warp_open ip daddr @warp_v4 / @warp_udp_v4 drop"
+    },
+    {
+      "command": "laptop at 17:1x Thu (outside the window): warp-cli connect; curl https://www.cloudflare.com/cdn-cgi/trace",
+      "result": "pass",
+      "evidence": "Status update: Connected; warp=on, ip=2a09:bac5:... (Cloudflare egress)"
+    }
+  ],
+  "risks": [
+    "The laptop's traffic through WARP skips the gateway DNS blocklist; the user handles that another way",
+    "If the laptop's wifi MAC changes (new card, MAC randomisation) the exemption stops matching and WARP fails closed again"
+  ],
+  "rollback": [
+    "git revert the commit and run sudo features/setup_dns_blocker.sh gateway",
+    "On the laptop: systemctl --user enable --now warp-home.timer"
+  ]
+}

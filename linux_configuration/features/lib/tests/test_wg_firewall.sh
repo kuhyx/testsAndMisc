@@ -184,10 +184,10 @@ if [[ -n $doh_line && -n $accept_line ]] && ((doh_line < accept_line)); then
 else
 	_t_fail "the DoH drop precedes the forward accept"
 fi
-_t_file_has "$RULES" 'iifname "enp6s0" ip saddr 192.168.1.0/24 ip saddr != @warp_open ip daddr @warp_v4 drop' \
-	"traffic to the WARP tunnel ingress is dropped unless the window is open"
-_t_file_has "$RULES" 'iifname "enp6s0" ip saddr 192.168.1.0/24 ip saddr != @warp_open ip daddr @warp_udp_v4 meta l4proto udp drop' \
-	"UDP to the shared consumer-WARP ranges is dropped unless the window is open"
+_t_file_has "$RULES" 'iifname "enp6s0" ip saddr 192.168.1.0/24 ether saddr != b4:0e:de:4c:9e:d3 ip saddr != @warp_open ip daddr @warp_v4 drop' \
+	"traffic to the WARP tunnel ingress is dropped unless the window is open or it is the work laptop"
+_t_file_has "$RULES" 'iifname "enp6s0" ip saddr 192.168.1.0/24 ether saddr != b4:0e:de:4c:9e:d3 ip saddr != @warp_open ip daddr @warp_udp_v4 meta l4proto udp drop' \
+	"UDP to the shared consumer-WARP ranges is dropped unless the window is open or it is the work laptop"
 _t_file_has "$RULES" 'set warp_open' "the WARP window set is declared"
 _t_file_has "$RULES" 'flags interval,timeout' "the window set expires its elements by itself"
 _t_file_has "$RULES" '162.159.193.0/24' "the WireGuard ingress is in the WARP set"
