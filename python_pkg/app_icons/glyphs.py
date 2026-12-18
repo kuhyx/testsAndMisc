@@ -37,10 +37,18 @@ from python_pkg.app_icons._glyph_art_code import (
 )
 from python_pkg.app_icons._glyph_art_extra import (
     _CAMERA,
+    _GAMEPAD_REC,
     _HEADPHONES,
     _LIGHTBULB,
     _MAHJONG_TILE,
     _PROMPT_BUBBLE,
+)
+from python_pkg.app_icons._glyph_art_late import (
+    _BAG_DOWN,
+    _CALCULATOR,
+    _CROSSHAIR,
+    _PAINT_ROLLER,
+    _PELLET_EATER,
 )
 from python_pkg.app_icons._glyph_art_more import (
     _BOWL_STAR,
@@ -74,6 +82,11 @@ class Glyph:
 GLYPHS: Final[dict[str, Glyph]] = {
     glyph.name: glyph
     for glyph in (
+        Glyph("paint-roller", "Paint roller on a bent arm", _PAINT_ROLLER),
+        Glyph("bag-down", "Shopping bag holding a down arrow", _BAG_DOWN),
+        Glyph("crosshair", "Ring crossed by four ticks round a dot", _CROSSHAIR),
+        Glyph("pellet-eater", "Open-mouthed disc before two pellets", _PELLET_EATER),
+        Glyph("calculator", "Calculator with a display and nine keys", _CALCULATOR),
         Glyph("cloud-down", "Cloud with a download arrow", _CLOUD_DOWN),
         Glyph("barbell", "Barbell with plates and collars", _BARBELL),
         Glyph("clock", "Clock face with hands", _CLOCK),
@@ -132,6 +145,11 @@ GLYPHS: Final[dict[str, Glyph]] = {
         ),
         Glyph("square-tick", "Rounded square holding a tick", _SQUARE_TICK),
         Glyph("mahjong-tile", "Upright tile with one filled dot", _MAHJONG_TILE),
+        Glyph(
+            "gamepad-rec",
+            "Filled gamepad with d-pad and button holes under a record dot",
+            _GAMEPAD_REC,
+        ),
     )
 }
 

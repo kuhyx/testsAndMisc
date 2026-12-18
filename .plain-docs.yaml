@@ -6,6 +6,32 @@ terms:
     means: Hysteresis sets two lines, so a state won't flip back and forth.
   owner:
     means: A Device Owner app has full rights on an Android phone.
+  icon:
+    means: An icon is the small square that shows an app on the home screen.
+  glyph:
+    means: A glyph is the one shape drawn on an app's icon.
+  launcher:
+    means: The launcher is the phone's home screen and app list.
+  accent:
+    means: The accent is the one gold hue that each glyph is drawn in.
+  foreground:
+    means: The foreground layer holds the glyph on a clear field.
+  monochrome:
+    means: The monochrome layer is the glyph in white, so the phone can tint it.
+  manifest:
+    means: A manifest file names an app, its icons and its rights.
+  placeholder:
+    means: A placeholder in the manifest takes a value from the Gradle build.
+  SVG:
+    means: SVG is a text file that draws shapes as lines and curves.
+  fragment:
+    means: An SVG fragment is a few SVG shapes, with no page round them.
+  registry:
+    means: The registry lists each app, its glyph, its name and its repo.
+  GTK:
+    means: GTK draws the window of a Linux desktop app.
+  venv:
+    means: A venv holds the Python libs of one repo, set apart from the rest.
 names:
   WARP: WARP is the Cloudflare VPN on the work laptop.
   laptop: A laptop is a small PC you can take with you.

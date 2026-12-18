@@ -1,0 +1,15 @@
+{
+  "title": "Family icons and launcher names for the five un-iconed apps",
+  "objective": "remont, app-store, cs2-coach, pacman-yay-gui and ksiegowosc each get a registered glyph and a launcher name that passes the width rule, so the repo-contract gate can require an icon from every Flutter app.",
+  "acceptance_criteria": [
+    "Each new glyph keeps >= 36px negative space at final scale",
+    "Each label passes label_problems",
+    "app_icons tests pass at 100% coverage",
+    "icon_qa.py passes all six checks for each app"
+  ],
+  "out_of_scope": [
+    "Changing style.py or existing glyphs",
+    "Choosing a final ksiegowosc name (kuhy's call)"
+  ],
+  "verifier": "pytest python_pkg/app_icons --cov; icon_qa.py per app"
+}

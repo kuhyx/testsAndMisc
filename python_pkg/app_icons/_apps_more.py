@@ -100,4 +100,58 @@ MORE_APPS: Final[tuple[AppIcon, ...]] = (
         # Android only: the PC plays the same game in a normal browser.
         linux=False,
     ),
+    AppIcon(
+        key="game_research",
+        repo=_HOME / "src/game-research",
+        accent="#B8862E",
+        glyph="gamepad-rec",
+        icon_name="game-research",
+        # Flutter web in a Chrome --app window, no Android build: hicolor set.
+        linux=True,
+    ),
+    AppIcon(
+        key="remont",
+        repo=_HOME / "src/remont",
+        accent="#B8862E",
+        glyph="paint-roller",
+        icon_name="remont",
+        # Android only: the survey phone app.
+        linux=False,
+    ),
+    AppIcon(
+        key="app_store",
+        repo=_HOME / "src/app-store/app",
+        accent="#B8862E",
+        glyph="bag-down",
+        icon_name="app-store",
+        # Android only: the shelf itself is a Python CLI.
+        linux=False,
+    ),
+    AppIcon(
+        key="cs2_coach",
+        repo=_HOME / "src/cs2-coach/app",
+        accent="#B8862E",
+        glyph="crosshair",
+        icon_name="cs2-coach",
+        # Android only: the PC coach is Python.
+        linux=False,
+    ),
+    AppIcon(
+        key="pacman",
+        repo=_HOME / "src/pacman-yay-gui/app",
+        accent="#B8862E",
+        glyph="pellet-eater",
+        icon_name="pacman-yay-gui",
+        # Flutter web in a Chrome --app window, no Android build: hicolor set.
+        linux=True,
+    ),
+    AppIcon(
+        key="ksiegowosc",
+        repo=_HOME / "src/ksiegowosc/apps/app",
+        accent="#B8862E",
+        glyph="calculator",
+        icon_name="ksiegowosc",
+        # Android only: the books run as TypeScript tools.
+        linux=False,
+    ),
 )

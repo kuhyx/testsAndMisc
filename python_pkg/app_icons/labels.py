@@ -54,6 +54,15 @@ LABELS: Final[dict[str, str]] = {
     "todoimpl": "TodoImpl",
     "logo_review": "LogoJudge",
     "mahjong": "Mahjong",
+    # Provisional (kuhy decides later): "GameResearch" breaks the 10-char
+    # rule and "GameStudy" the rendered-width rule.
+    "game_research": "PlayStudy",
+    "remont": "Remont",
+    "app_store": "AppStore",
+    "cs2_coach": "CSCoach",
+    "pacman": "Pacman",
+    # Provisional (kuhy had no pick, 2026-12-18): "Ksiegowosc" is too wide.
+    "ksiegowosc": "Ksiegi",
 }
 
 

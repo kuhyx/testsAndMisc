@@ -1,0 +1,83 @@
+"""Glyphs of the apps made after the lean-session switch (2026-12-18).
+
+remont, app-store, cs2-coach, pacman-yay-gui and ksiegowosc shipped with no
+icon because nothing told the session to draw one. The repo-contract gate
+now fails a Flutter app with no family foreground, so each got a glyph here.
+"""
+
+from __future__ import annotations
+
+# A paint roller -- remont, the flat renovation planner: the tool of the job.
+#
+# Geometry: filled roller cover x=224..736, y=200..360; the arm leaves its
+# right end, drops at x=808 and returns along y=456 to the centre, then runs
+# down into the filled handle x=464..560, y=560..824. Cover bottom (360) to
+# the arm's top edge (420): 60px, clear of MIN_NEGATIVE_SPACE=36 after the fit.
+_PAINT_ROLLER = """\
+    <rect fill="{{ACCENT}}" stroke="none" x="224" y="200" width="512" height="160" rx="48"/>
+    <path d="M 736 280 L 808 280 L 808 456 L 512 456 L 512 580"/>
+    <rect fill="{{ACCENT}}" stroke="none" x="464" y="560" width="96" height="264" rx="40"/>"""
+
+# A shopping bag holding a down arrow -- app-store, kuhy's own APK shelf:
+# getting an app. The bag shape keeps it apart from dufs-cloud's cloud-down;
+# it is taller than wide and flares out, so it does not read as a padlock.
+#
+# Geometry: bag top x=296..728 at y=336, flaring to x=248..776 at y=856,
+# bottom corners r=48; a wide handle arc r=136 over x=376..648 standing on
+# the top edge; arrow x=512 from y=520 to 680 with a chevron 80px wide each
+# side. The bag is tall, so the fit shrinks it hard: the arrow keeps 104px
+# (authoring) from each edge to stay over MIN_NEGATIVE_SPACE at final scale.
+_BAG_DOWN = """\
+    <path d="M 296 336 L 728 336 L 776 808 A 48 48 0 0 1 728 856 \
+L 296 856 A 48 48 0 0 1 248 808 Z"/>
+    <path d="M 376 336 L 376 304 A 136 136 0 0 1 648 304 L 648 336"/>
+    <path d="M 512 520 L 512 680"/>
+    <path d="M 432 600 L 512 680 L 592 600"/>"""
+
+# A crosshair -- cs2-coach, the aim and utility trainer for Counter-Strike 2.
+#
+# Geometry: ring r=232 round the centre; four ticks cross it from r=344 in
+# to r=136; a filled dot r=44 in the middle, 56px of ink gap from each tick
+# end. Unlike the clock it has no hands and its ticks pierce the ring.
+_CROSSHAIR = """\
+    <circle cx="512" cy="512" r="232"/>
+    <path d="M 512 168 L 512 376"/>
+    <path d="M 512 648 L 512 856"/>
+    <path d="M 168 512 L 376 512"/>
+    <path d="M 648 512 L 856 512"/>
+    <circle fill="{{ACCENT}}" stroke="none" cx="512" cy="512" r="44"/>"""
+
+# Pac-Man eating pellets -- pacman-yay-gui, the GUI for Arch's pacman (whose
+# name is the game's). The storage box already stands for home_inventory.
+#
+# Geometry: a filled disc r=240 at (400,512) with a 70-degree mouth, jaw tips
+# at (597,374) and (597,650); pellets r=44 at x=708 and x=848, 52px apart.
+# The near pellet clears both jaws by over 100px.
+_PELLET_EATER = """\
+    <path fill="{{ACCENT}}" stroke="none" \
+d="M 400 512 L 597 374 A 240 240 0 1 0 597 650 Z"/>
+    <circle fill="{{ACCENT}}" stroke="none" cx="708" cy="512" r="44"/>
+    <circle fill="{{ACCENT}}" stroke="none" cx="848" cy="512" r="44"/>"""
+
+# A calculator -- ksiegowosc, the bookkeeping of kuhy's one-person firm.
+#
+# Geometry: body x=248..776, y=168..856, corner r=64; filled display
+# x=344..680, y=280..392; a 3x3 grid of filled 64px keys centred on
+# x=392/512/632 and y=488/600/712: 48-56px between keys, 64px+ from the
+# display and 76px from the walls (the fit thickens the wall stroke).
+_CALCULATOR = """\
+    <path d="M 312 168 L 712 168 A 64 64 0 0 1 776 232 L 776 792 \
+A 64 64 0 0 1 712 856 L 312 856 A 64 64 0 0 1 248 792 L 248 232 \
+A 64 64 0 0 1 312 168 Z"/>
+    <rect fill="{{ACCENT}}" stroke="none" x="344" y="280" width="336" height="112" rx="16"/>
+    <g fill="{{ACCENT}}" stroke="none">
+        <rect x="360" y="456" width="64" height="64" rx="12"/>
+        <rect x="480" y="456" width="64" height="64" rx="12"/>
+        <rect x="600" y="456" width="64" height="64" rx="12"/>
+        <rect x="360" y="568" width="64" height="64" rx="12"/>
+        <rect x="480" y="568" width="64" height="64" rx="12"/>
+        <rect x="600" y="568" width="64" height="64" rx="12"/>
+        <rect x="360" y="680" width="64" height="64" rx="12"/>
+        <rect x="480" y="680" width="64" height="64" rx="12"/>
+        <rect x="600" y="680" width="64" height="64" rx="12"/>
+    </g>"""

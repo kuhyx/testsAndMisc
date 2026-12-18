@@ -159,3 +159,24 @@ class TestCameraGlyph:
         gaps = _centre_column_gaps("camera", tmp_path)
         assert len(gaps) == 3
         assert min(gaps) >= style.MIN_NEGATIVE_SPACE
+
+
+class TestGamepadRecGlyph:
+    def test_game_research_uses_it(self) -> None:
+        app = apps.get_app("game_research")
+        assert app.glyph == "gamepad-rec"
+        assert app.linux
+        assert app.icon_name == "game-research"
+        assert app.label == "PlayStudy"
+
+    def test_holes_are_cut_not_painted(self) -> None:
+        """The d-pad and buttons are evenodd holes in one accent-filled path."""
+        body = glyphs.get_glyph("gamepad-rec").body
+        assert 'fill-rule="evenodd"' in body
+        assert f'fill="{style.ACCENT_MARKER}"' in body
+
+    def test_negative_space_at_final_scale(self, tmp_path: Path) -> None:
+        """Record dot, then the pad body: one gap, clear of the minimum."""
+        gaps = _centre_column_gaps("gamepad-rec", tmp_path)
+        assert len(gaps) == 1
+        assert min(gaps) >= style.MIN_NEGATIVE_SPACE

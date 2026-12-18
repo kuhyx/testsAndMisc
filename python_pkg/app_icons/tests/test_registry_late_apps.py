@@ -1,0 +1,95 @@
+"""Tests for the five apps iconed on 2026-12-18 (see ``_glyph_art_late``).
+
+Each glyph renders through the real pipeline into ``tmp_path`` (never the
+app's own repo), and its gaps are measured at the final fitted scale, where
+they shrink with the glyph.
+"""
+
+from __future__ import annotations
+
+import dataclasses
+from typing import TYPE_CHECKING
+
+import numpy as np
+from PIL import Image
+import pytest
+
+from python_pkg.app_icons import apps, fit, generate, glyphs, labels, render, style
+
+if TYPE_CHECKING:
+    from pathlib import Path
+
+# key -> (glyph, icon_name, linux, repo path under ~, label)
+_EXPECTED: dict[str, tuple[str, str, bool, str, str]] = {
+    "remont": ("paint-roller", "remont", False, "src/remont", "Remont"),
+    "app_store": ("bag-down", "app-store", False, "src/app-store/app", "AppStore"),
+    "cs2_coach": ("crosshair", "cs2-coach", False, "src/cs2-coach/app", "CSCoach"),
+    "pacman": (
+        "pellet-eater",
+        "pacman-yay-gui",
+        True,
+        "src/pacman-yay-gui/app",
+        "Pacman",
+    ),
+    "ksiegowosc": (
+        "calculator",
+        "ksiegowosc",
+        False,
+        "src/ksiegowosc/apps/app",
+        "Ksiegi",
+    ),
+}
+
+
+def _row_gaps(glyph_name: str, tmp_path: Path, axis: int) -> list[int]:
+    """Transparent runs between ink runs through the canvas centre line."""
+    glyph = glyphs.get_glyph(glyph_name)
+    placement = fit.placement(glyph, "#FFFFFF")
+    png = tmp_path / f"{glyph_name}.png"
+    svg = render.build_svg(glyph, "#FFFFFF", with_background=False, offset=placement)
+    render.rasterise(svg, png, style.CANVAS)
+    with Image.open(png) as image:
+        alpha = np.asarray(image.convert("RGBA"))[..., 3]
+    line = alpha[:, int(style.CENTRE)] if axis == 0 else alpha[int(style.CENTRE), :]
+    ink = np.flatnonzero(np.diff((line > 127).astype(np.int8)))
+    return [int(b - a) for a, b in zip(ink[1::2], ink[2::2], strict=False)]
+
+
+@pytest.mark.parametrize("key", sorted(_EXPECTED))
+class TestLateAppEntries:
+    def test_entry_matches_disk_facts(self, key: str) -> None:
+        glyph, icon_name, linux, repo, label = _EXPECTED[key]
+        app = apps.get_app(key)
+        assert (app.glyph, app.icon_name, app.linux) == (glyph, icon_name, linux)
+        assert app.repo == apps.Path.home() / repo
+        assert app.label == label
+        assert labels.label_problems(label) == []
+
+    def test_renders_standard_size_set(self, key: str, tmp_path: Path) -> None:
+        app = dataclasses.replace(apps.get_app(key), repo=tmp_path / key)
+        written = generate.write_assets(app)
+        assert len(written) == 6
+        for path in written:
+            if path.suffix == ".png":
+                with Image.open(path) as image:
+                    assert image.size == (style.CANVAS, style.CANVAS)
+
+
+@pytest.mark.parametrize(
+    ("glyph", "axis", "count"),
+    [
+        ("crosshair", 0, 2),  # tick+ring, dot, ring+tick (ticks pierce the ring)
+        ("crosshair", 1, 2),
+        ("pellet-eater", 1, 2),  # mouth to near pellet, pellet to pellet
+        ("calculator", 0, 5),  # wall, display, three keys, wall
+        ("calculator", 1, 4),  # wall, three keys, wall
+        ("bag-down", 0, 3),  # handle, top edge, arrow, bottom edge
+        ("paint-roller", 0, 1),  # roller cover to the arm
+    ],
+)
+def test_negative_space_at_final_scale(
+    glyph: str, axis: int, count: int, tmp_path: Path
+) -> None:
+    gaps = _row_gaps(glyph, tmp_path, axis)
+    assert len(gaps) == count
+    assert min(gaps) >= style.MIN_NEGATIVE_SPACE

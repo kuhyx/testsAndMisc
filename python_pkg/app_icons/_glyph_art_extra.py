@@ -93,3 +93,26 @@ A 64 64 0 0 1 256 688 L 256 400 A 64 64 0 0 1 320 336 Z"/>
 _MAHJONG_TILE = """\
     <rect x="362" y="272" width="300" height="480" rx="56" ry="56"/>
     <circle fill="{{ACCENT}}" cx="512" cy="512" r="52"/>"""
+
+# A gamepad with a record dot -- game-research, which records kuhy playing a
+# reference game, then analyses the recording: the pad being played, the dot
+# being captured. Filled silhouette (a stroked pad outline merges its d-pad
+# and buttons into a blob at 48dp), with the d-pad and two buttons cut out as
+# ``fill-rule="evenodd"`` holes, never painted in the background colour.
+#
+# Geometry, ink x=200..824 (624 wide), y=169..700 (531 tall):
+#   dot   filled circle r=56 about (512,225); 59px of air above the pad body.
+#   pad   body y=340..700 with two grips; the grip notch rises to y=620.
+#   holes d-pad plus (arms 72 wide, 150 across) about (330,480); buttons
+#         r=38 about (630,505) and (734,435): ink between them 49px, clear
+#         of MIN_NEGATIVE_SPACE=36 (holes are big enough to survive 48dp).
+_GAMEPAD_REC = """\
+    <circle cx="512" cy="225" r="56" fill="{{ACCENT}}" stroke="none"/>
+    <path fill="{{ACCENT}}" stroke="none" fill-rule="evenodd" \
+d="M 330 340 L 694 340 C 780 340 824 420 824 520 C 824 620 800 700 740 700 \
+C 690 700 668 660 640 620 L 384 620 C 356 660 334 700 284 700 \
+C 224 700 200 620 200 520 C 200 420 244 340 330 340 Z \
+M 294 405 L 366 405 L 366 444 L 405 444 L 405 516 L 366 516 L 366 555 \
+L 294 555 L 294 516 L 255 516 L 255 444 L 294 444 Z \
+M 592 505 A 38 38 0 1 0 668 505 A 38 38 0 1 0 592 505 Z \
+M 696 435 A 38 38 0 1 0 772 435 A 38 38 0 1 0 696 435 Z"/>"""

@@ -1,0 +1,33 @@
+{
+  "intent": "Every app under ~/src ships a family launcher icon and a launcher name that fits; the five apps without one (remont, app-store, cs2-coach, pacman-yay-gui, ksiegowosc) get glyphs, names and registry entries.",
+  "scope": [
+    "python_pkg/app_icons (glyphs, registry, labels, tests, README)",
+    ".plain-docs.yaml glossary terms for the README",
+    "No change to style.py or any existing glyph"
+  ],
+  "changes": [
+    "_glyph_art_late.py: paint-roller, bag-down, crosshair, pellet-eater, calculator glyphs",
+    "_apps_more.py + labels.py: remont Remont, app_store AppStore, cs2_coach CSCoach, pacman Pacman, ksiegowosc Ksiegi (provisional); game_research PlayStudy from the game-research session",
+    "README: the whole add-an-app procedure (the app-icon skill it pointed to is gone)"
+  ],
+  "verification": [
+    {
+      "command": ".venv/bin/python -m pytest python_pkg/app_icons --cov=python_pkg.app_icons",
+      "result": "pass",
+      "evidence": "186 passed, 100% coverage"
+    },
+    {
+      "command": "icon_qa.py on remont, app-store/app, cs2-coach/app, ksiegowosc/apps/app, pacman-yay-gui/app",
+      "result": "pass",
+      "evidence": "all six checks PASS for each app"
+    }
+  ],
+  "risks": [
+    "Ksiegi is a provisional name kuhy may change",
+    "A glyph may read differently on the phone than on the contact sheet"
+  ],
+  "rollback": [
+    "git revert the commit",
+    "regenerate the apps' assets from the previous registry"
+  ]
+}
