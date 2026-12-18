@@ -1,0 +1,25 @@
+{
+  "intent": "Put the VG28UQL1A HDMI audio probe scripts under version control so they carry the repo's MIT licence (foss-audit flagged the loose ~/.local/bin copies as unlicensed).",
+  "scope": [
+    "linux_configuration/diagnostics/vg28-audio-test.sh",
+    "linux_configuration/diagnostics/vg28-audio-test-once.sh",
+    "Non-goal: diagnostics/install.sh links an explicit list and is not changed; nothing new gets installed"
+  ],
+  "changes": [
+    "Copies (repo-formatted) of ~/.local/bin/vg28-audio-test and vg28-audio-test-once"
+  ],
+  "verification": [
+    {
+      "command": "diff ~/.local/bin/vg28-audio-test linux_configuration/diagnostics/vg28-audio-test.sh",
+      "result": "pass",
+      "evidence": "only the repo formatter's whitespace/quoting changes; foss-audit traces the installed copy by name"
+    },
+    {
+      "command": "pre-commit run --files <changed-files>",
+      "result": "pass",
+      "evidence": "hooks pass with this evidence file staged"
+    }
+  ],
+  "risks": ["None at runtime: the scripts are only tracked, not deployed"],
+  "rollback": ["git revert the commit; the ~/.local/bin copies are untouched"]
+}
