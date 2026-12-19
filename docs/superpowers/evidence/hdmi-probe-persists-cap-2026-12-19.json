@@ -1,0 +1,28 @@
+{
+  "intent": "If HDMI-1 blacks out again, one command (hdmi_refresh_probe.sh) both finds the fastest rate kuhy can see and makes it permanent, with no follow-up step.",
+  "scope": [
+    "linux_configuration/diagnostics/hdmi_refresh_probe.sh",
+    "Non-goal: persisting custom (non-EDID) modes across X restarts"
+  ],
+  "changes": [
+    "persist_cap rewrites the installed monitor-autoconfig unit's ExecStart: --max-rate HDMI-1=<winner>, none for a 143.98 winner, 60 when nothing passed; daemon-reload + restart"
+  ],
+  "verification": [
+    {
+      "command": "shellcheck + shfmt -d linux_configuration/diagnostics/hdmi_refresh_probe.sh",
+      "result": "pass",
+      "evidence": "no findings, no diff"
+    },
+    {
+      "command": "persist_cap 120.00 / 84 / \"\" against a copy of the installed unit, systemctl stubbed",
+      "result": "pass",
+      "evidence": "ExecStart gained --max-rate HDMI-1=120.00, was replaced (not appended) by HDMI-1=84, and the empty cap removed it again"
+    }
+  ],
+  "risks": [
+    "A cap at a custom mode (100/84/75) settles on 59.95 after an X restart, since monitor-autoconfig only sees EDID modes"
+  ],
+  "rollback": [
+    "git revert; rerun features/setup_monitor_autoconfig.sh to restore the tracked unit"
+  ]
+}

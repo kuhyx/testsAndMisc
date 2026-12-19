@@ -8,8 +8,11 @@
 # shuffled numbers, 10 s to answer. A timeout or a wrong button = not visible,
 # so a black screen can never pass. The first rate passing every round stays
 # on and is written to /tmp/hdmi_rate_game_probe.result; nothing passing
-# leaves 59.95 Hz. Make a winner below 143.98 permanent with
-# --max-rate HDMI-1=<Hz> in features/systemd/monitor-autoconfig.service.
+# leaves 59.95 Hz. A winner below 143.98 (or 59.95 when nothing passed) is
+# made permanent: the installed monitor-autoconfig unit gets
+# --max-rate HDMI-1=<Hz> and is restarted. A full-rate winner removes the cap.
+# Only 143.98 and 120 are EDID modes; 100/84/75 are custom modes that vanish
+# when X restarts, so a cap at those settles on 59.95 after the next login.
 #
 # Usage: hdmi_refresh_probe.sh   (as kuhy, in the running X session)
 set -euo pipefail
@@ -29,6 +32,19 @@ CANDIDATES=(
 	"84|2560x1440_84|338.38 2560 2608 2640 2720 1440 1443 1448 1481 +hsync -vsync"
 	"75|2560x1440_75|302.12 2560 2608 2640 2720 1440 1443 1448 1481 +hsync -vsync"
 )
+
+UNIT=$HOME/.config/systemd/user/monitor-autoconfig.service
+
+persist_cap() { # Hz, or "" for no cap: rewrite the installed unit's ExecStart
+	[[ -f "$UNIT" ]] || return 0
+	local exec_line
+	exec_line=$(grep '^ExecStart=' "$UNIT" | sed -E 's/ --max-rate [^ ]+//g')
+	[[ -n "$1" ]] && exec_line+=" --max-rate $OUT=$1"
+	sed -i "s|^ExecStart=.*|$exec_line|" "$UNIT"
+	systemctl --user daemon-reload
+	systemctl --user restart monitor-autoconfig.service
+	log "unit now: $exec_line"
+}
 
 log() { printf '%s %s\n' "$(date +%T)" "$*" | tee -a "$LOG"; }
 safe() { xrandr --output "$OUT" --mode 2560x1440 --rate "$SAFE"; }
@@ -111,7 +127,9 @@ for entry in "${CANDIDATES[@]}"; do
 		echo "$label|$mode|$line" >"$RESULT"
 		log "winner: $label"
 		trap - EXIT # keep the winning rate on
+		if [[ "$label" == "${CANDIDATES[0]%%|*}" ]]; then persist_cap ""; else persist_cap "$label"; fi
 		exit 0
 	fi
 done
 log "nothing above $SAFE passed; back at $SAFE"
+persist_cap 60
