@@ -230,11 +230,3 @@ def test_unit_passes_xauthority() -> None:
         Path(monitor_autoconfig.__file__).parent / "systemd/monitor-autoconfig.service"
     )
     assert "Environment=XAUTHORITY=%h/.Xauthority" in unit.read_text()
-
-
-def test_unit_caps_hdmi_refresh() -> None:
-    """HDMI-1 stays black at 143.98 Hz on nouveau (2026-12-19); the unit caps it."""
-    unit = (
-        Path(monitor_autoconfig.__file__).parent / "systemd/monitor-autoconfig.service"
-    )
-    assert "--max-rate HDMI-1=60" in unit.read_text()

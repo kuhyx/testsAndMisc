@@ -1,0 +1,43 @@
+{
+  "intent": "kuhy wants the right monitor (HDMI-1, G27Q) at the highest refresh it really shows, on nouveau (no proprietary driver). A game-style probe proved 143.98 Hz works, so the 60 Hz cap from b8d2b035 is dropped and the probe is kept for the next black screen.",
+  "scope": [
+    "linux_configuration/diagnostics/hdmi_refresh_probe.sh (new)",
+    "linux_configuration/features/systemd/monitor-autoconfig.service, features/monitor_layout.py docstring",
+    "linux_configuration/tests/test_monitor_autoconfig.py (drops the cap-in-unit test)",
+    "Non-goal: removing --max-rate; it stays for a link that blacks out again"
+  ],
+  "changes": [
+    "hdmi_refresh_probe.sh: per rate (143.98, 120, 100, 84, 75) 3 rounds of retrain + a dialog only on HDMI-1 asking for one of 4 shuffled numbers within 10 s; timeout or wrong button fails",
+    "The unit runs monitor_autoconfig.py without --max-rate, so HDMI-1 gets its native 1440p at 143.98",
+    "Removed test_unit_caps_hdmi_refresh; --max-rate itself stays covered"
+  ],
+  "verification": [
+    {
+      "command": "bash linux_configuration/diagnostics/hdmi_refresh_probe.sh (kuhy clicking on HDMI-1)",
+      "result": "pass",
+      "evidence": "baseline 59.95 passed; 143.98 rounds 1-3 passed; winner: 143.98"
+    },
+    {
+      "command": "challenge with no click (2 s timeout), traced with set -x",
+      "result": "pass",
+      "evidence": "yad rc=70, [[ 70 -eq 9 ]] false, FAIL: a black screen cannot pass; dialog geometry x=4921 on HDMI-1 (+3840+0)"
+    },
+    {
+      "command": "python3 -m pytest -q linux_configuration/tests/test_monitor_layout.py linux_configuration/tests/test_monitor_autoconfig.py",
+      "result": "pass",
+      "evidence": "34 passed in 0.15s"
+    },
+    {
+      "command": "setup_monitor_autoconfig.sh; monitor_autoconfig.py --dry-run; xrandr",
+      "result": "pass",
+      "evidence": "ExecStart without --max-rate; dry run plans nothing; HDMI-1 2560x1440 143.98*"
+    }
+  ],
+  "risks": [
+    "The first black screen at 143.98 is unexplained; if the link fails to train again after boot or hotplug, the screen goes black until the probe or a cap is applied"
+  ],
+  "rollback": [
+    "Restore --max-rate HDMI-1=60 (or the probe's winner) in features/systemd/monitor-autoconfig.service and rerun setup_monitor_autoconfig.sh",
+    "Check xrandr shows HDMI-1 at the capped rate"
+  ]
+}

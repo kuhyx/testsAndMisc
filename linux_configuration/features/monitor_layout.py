@@ -16,8 +16,9 @@ Policy, agreed 2026-11-11:
   connected.
 - disconnected outputs that still hold a CRTC are switched off, so no gap.
 - a per-output refresh cap (``caps``, e.g. ``{"HDMI-1": 60.0}``) drops the
-  faster rates for that output. Added 2026-12-19: on nouveau the RTX 3090's
-  HDMI-1 stays black at 1440p@143.98 (580 MHz pixel clock); 59.95 Hz works.
+  faster rates for that output, for a link that blacks out at its top rate
+  (added 2026-12-19 after HDMI-1 went black once at 1440p@143.98; unused
+  while it passes diagnostics/hdmi_refresh_probe.sh at full rate).
 """
 
 from __future__ import annotations
