@@ -9,9 +9,19 @@
     "The live image was grown in place: truncate -s 128G, losetup -c /dev/loop0, resize2fs /dev/loop0 (online, mounted)"
   ],
   "verification": [
-    {"command": "bash lib/tests/test_tmp_space_apply.sh; bash lib/tests/test_tmp_space_verify.sh", "result": "pass", "evidence": "rc 0, verify 36 passed 0 failed"},
-    {"command": "fix_tmp_space.sh --verify-only; df -h /var/disktmp", "result": "pass", "evidence": "/var/disktmp 128G image, mounted ext4, mode 1777; 126G size, 121G free"}
+    {
+      "command": "bash lib/tests/test_tmp_space_apply.sh; bash lib/tests/test_tmp_space_verify.sh",
+      "result": "pass",
+      "evidence": "rc 0, verify 36 passed 0 failed"
+    },
+    {
+      "command": "fix_tmp_space.sh --verify-only; df -h /var/disktmp",
+      "result": "pass",
+      "evidence": "/var/disktmp 128G image, mounted ext4, mode 1777; 126G size, 121G free"
+    }
   ],
   "risks": ["The sparse image can now hold up to 128G of the 1.1T free on /"],
-  "rollback": ["git revert; shrinking needs an unmount (resize2fs cannot shrink online)"]
+  "rollback": [
+    "git revert; shrinking needs an unmount (resize2fs cannot shrink online)"
+  ]
 }
