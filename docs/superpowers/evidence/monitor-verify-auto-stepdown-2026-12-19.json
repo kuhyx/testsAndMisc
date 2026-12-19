@@ -43,8 +43,8 @@
     }
   ],
   "risks": [
-    "The running watcher's process predates the i2c group membership until next login, so its DP check defers to the dialog until then",
-    "Every login/hotplug that moves HDMI-1 above 59.95 shows one dialog; ignoring it steps down"
+    "Every login/hotplug that moves HDMI-1 above 59.95 shows one dialog; ignoring it steps down",
+    "The DP check needs group i2c in the watcher's process; checked: the running unit's /proc status lists gid 966 (i2c)"
   ],
   "rollback": [
     "git revert; rerun features/setup_monitor_autoconfig.sh; sudo rm /etc/udev/rules.d/70-drm-dp-aux-i2c.rules"
