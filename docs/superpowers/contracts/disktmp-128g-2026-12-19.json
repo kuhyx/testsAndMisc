@@ -1,0 +1,10 @@
+{
+  "title": "/var/disktmp at 128G",
+  "objective": "The disk-backed temp area is 128G: a fresh setup creates a 128G sparse image, --verify-only expects 128G, and the live image is grown to it online.",
+  "acceptance_criteria": [
+    "fix_tmp_space.sh --verify-only reports '/var/disktmp 128G image, mounted ext4, mode 1777'",
+    "df -h /var/disktmp shows ~126G"
+  ],
+  "out_of_scope": ["/tmp's tmpfs size (kuhy's 8G cap stays)"],
+  "verifier": "bash linux_configuration/fixes/lib/tests/test_tmp_space_apply.sh; bash linux_configuration/fixes/lib/tests/test_tmp_space_verify.sh"
+}

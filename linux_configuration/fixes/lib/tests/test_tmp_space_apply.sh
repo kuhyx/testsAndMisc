@@ -43,7 +43,7 @@ _t_contains "$calls" "mount -o remount,size=30G ${TMP_MOUNT_POINT}" \
 _t_contains "$calls" "fake-interp ${TMP_QUOTA_HELPER} set --uid 1000 --mount ${TMP_MOUNT_POINT} --limit-kib ${TARGET_CAP_KIB}" \
 	"apply: raises uid 1000's cap to 80% of 30G"
 _t_lacks "$calls" "set --uid 0" "apply: leaves root's unlimited quota alone"
-_t_contains "$calls" "truncate -s 64G ${image}" "apply: creates a sparse 64G image"
+_t_contains "$calls" "truncate -s 128G ${image}" "apply: creates a sparse 128G image"
 _t_contains "$calls" "mkfs.ext4 -F -q -m 0 -L disktmp ${image}" \
 	"apply: formats the image ext4 with no reserved blocks"
 _t_contains "$calls" "mount -T ${FSTAB_FILE} ${DISKTMP_MOUNT}" \

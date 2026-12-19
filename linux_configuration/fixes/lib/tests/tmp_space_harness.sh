@@ -9,7 +9,7 @@
 #   * findmnt, stat -f, mount, systemctl, mkfs.ext4 and blkid are stubs that
 #     read and update fixture files in $DEV, so a remount really changes what
 #     the next statfs reports and a second run sees the result of the first
-#     (truncate is logged, then real: a sparse 64G file costs nothing and
+#     (truncate is logged, then real: a sparse 128G file costs nothing and
 #     gives verify a real apparent size);
 #   * the quota helper is a stub python that keeps one "<limit> <used>" file
 #     per uid, in KiB, like the real tmp_quota.py prints.

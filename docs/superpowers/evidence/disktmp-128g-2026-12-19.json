@@ -1,0 +1,17 @@
+{
+  "intent": "/var/disktmp is a 128G disk-backed temp area, not 64G (kuhy, 2026-12-19: 'make available space on it ... 2x as big so 128G').",
+  "scope": [
+    "linux_configuration/fixes/fix_tmp_space.sh, lib/tmp_space.sh, lib/tmp_space_verify.sh and their tests",
+    "Non-goal: /tmp's size (kuhy's local 8G cap from 2026-12-04 stays)"
+  ],
+  "changes": [
+    "A fresh image is truncate -s 128G; --verify-only expects 128G",
+    "The live image was grown in place: truncate -s 128G, losetup -c /dev/loop0, resize2fs /dev/loop0 (online, mounted)"
+  ],
+  "verification": [
+    {"command": "bash lib/tests/test_tmp_space_apply.sh; bash lib/tests/test_tmp_space_verify.sh", "result": "pass", "evidence": "rc 0, verify 36 passed 0 failed"},
+    {"command": "fix_tmp_space.sh --verify-only; df -h /var/disktmp", "result": "pass", "evidence": "/var/disktmp 128G image, mounted ext4, mode 1777; 126G size, 121G free"}
+  ],
+  "risks": ["The sparse image can now hold up to 128G of the 1.1T free on /"],
+  "rollback": ["git revert; shrinking needs an unmount (resize2fs cannot shrink online)"]
+}

@@ -168,7 +168,7 @@ ts_apply_disk() {
 	# user; the image itself is 0600, it holds every user's temp files.
 	mkdir -p "$TS_IMAGE_DIR"
 	if [[ ! -e "$TS_IMAGE" ]]; then
-		truncate -s 64G "$TS_IMAGE" || return 1
+		truncate -s 128G "$TS_IMAGE" || return 1
 		chmod 0600 "$TS_IMAGE"
 		mkfs.ext4 -F -q -m 0 -L disktmp "$TS_IMAGE" || return 1
 		ts_say "created ${TS_IMAGE}"

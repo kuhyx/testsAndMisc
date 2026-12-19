@@ -1,6 +1,6 @@
 #!/bin/bash
 # ============================================================================
-# Grow /tmp to a 30G tmpfs and add a 64G disk-backed temp area at /var/disktmp.
+# Grow /tmp to a 30G tmpfs and add a 128G disk-backed temp area at /var/disktmp.
 #
 # 1. /etc/systemd/system/tmp.mount.d/size.conf: the stock options with
 #    size=30G, then one daemon-reload and a live remount (never an unmount:
@@ -8,7 +8,7 @@
 # 2. Each logged-in user's /tmp cap raised live to 80% of 30G through
 #    tmp_quota.py (quotactl_fd). systemd applies its own 80% at the next
 #    login, so nothing about the cap is persisted.
-# 3. A sparse 64G ext4 image, /var/lib/disktmp/disktmp.img, loop-mounted at
+# 3. A sparse 128G ext4 image, /var/lib/disktmp/disktmp.img, loop-mounted at
 #    /var/disktmp (mode 1777) through one /etc/fstab line.
 # 4. /etc/tmpfiles.d/disktmp.conf empties it at boot and ages it like /tmp.
 #

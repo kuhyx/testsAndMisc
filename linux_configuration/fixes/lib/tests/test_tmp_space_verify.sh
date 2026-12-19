@@ -37,7 +37,7 @@ _t_eq "0" "$?" "verify applied: exits 0"
 _t_contains "$out" "/tmp size 30G" "verify applied: /tmp is 30G"
 _t_contains "$out" "uid 1000 cap 24G" "verify applied: cap is 80% of 30G"
 _t_contains "$out" "used 2.0M" "verify applied: prints the user's use"
-_t_contains "$out" "64G image, mounted ext4" "verify applied: disk area mounted"
+_t_contains "$out" "128G image, mounted ext4" "verify applied: disk area mounted"
 _t_lacks "$out" "DRIFT" "verify applied: no drift"
 _t_eq "0" "$(_t_calls | grep -c -e '^mount' -e '^systemctl' -e ' set ')" \
 	"verify applied: runs no write"

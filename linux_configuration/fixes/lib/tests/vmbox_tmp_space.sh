@@ -3,7 +3,7 @@
 #
 # Runs INSIDE the guest, as root, one phase per call so every call stays
 # under a minute. Never run it on the host: it remounts /tmp, writes /etc
-# and creates a 64G image. Not named test_*.sh, so run_all.sh (and CI) never
+# and creates a 128G image. Not named test_*.sh, so run_all.sh (and CI) never
 # picks it up. From the host:
 #
 #   vm new tmpspace
@@ -102,7 +102,7 @@ phase_disk() {
 	check "/var/disktmp is an ext4 loop mount" \
 		grep -q '^/dev/loop[0-9]* ext4' <<<"$(findmnt -no SOURCE,FSTYPE /var/disktmp)"
 	check "/var/disktmp is mode 1777" test "$(stat -c %a /var/disktmp)" = 1777
-	check "image is 64G sparse" test "$(stat -c %s /var/lib/disktmp/disktmp.img)" = 68719476736
+	check "image is 128G sparse" test "$(stat -c %s /var/lib/disktmp/disktmp.img)" = 137438953472
 	du -h /var/lib/disktmp/disktmp.img
 	as_user "$USER_NAME" sh -c 'echo hello >/var/disktmp/vmbox-user-file'
 	sync

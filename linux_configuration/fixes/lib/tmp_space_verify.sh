@@ -6,7 +6,7 @@
 # constants and probes. Changes nothing, so it runs without root: a user may
 # read its own quota.
 
-readonly TS_IMAGE_BYTES=$((64 * 1024 * 1024 * 1024))
+readonly TS_IMAGE_BYTES=$((128 * 1024 * 1024 * 1024))
 TS_DRIFT=0 # set on any mismatch
 
 # ts_report WHAT OK — one verify line; OK=0 marks drift.
