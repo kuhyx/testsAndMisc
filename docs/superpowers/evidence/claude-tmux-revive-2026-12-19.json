@@ -1,0 +1,33 @@
+{
+  "intent": "His interactive claude runs in the board's tmux, so closing a window only detaches; after a reboot cc_revive.py brings each session back; shells opened before the new wrapper get there through a PATH shim; the reboot is tested in a sandbox, not his PC.",
+  "scope": [
+    "linux_configuration/zsh/claude-tty-fix.zsh, claude-old-shell-shim.zsh, install-claude-old-shell-shim.sh",
+    "linux_configuration/tests/test_claude_reboot_sandbox.py, test_claude_tty_fix_proxy_down.py",
+    "Not: game_rec.sh and i3/config (his own uncommitted edits)"
+  ],
+  "changes": [
+    "_claude_in_tmux: new session ti-s-t<epoch>-<pid> on tmux -L todoimpl (CC_TMUX_SOCKET for tests), options on '=name:' targets (tmux 3.8), never returns 1 once the session exists",
+    "Shim first on PATH until the next boot routes the old function's calls to the new wrapper in a fresh zsh",
+    "Sandbox reboot test: user+PID namespace per boot, private tmux socket and boot id, kill = power cut"
+  ],
+  "verification": [
+    {
+      "command": "python3 -m pytest -q linux_configuration/tests/test_claude_reboot_sandbox.py (x23)",
+      "result": "pass",
+      "evidence": "23 passed of 24 runs after the '=name:' fix; the one timeout (before diagnostics) did not recur in 22 runs since"
+    },
+    {
+      "command": "python3 -m pytest -q linux_configuration/tests/test_claude_tty_fix_proxy_down.py",
+      "result": "pass",
+      "evidence": "4 passed"
+    }
+  ],
+  "risks": [
+    "tmux server down and the unit fails to start: the wrapper falls back to a plain claude",
+    "Shim misroutes a call: it only reroutes calls starting with --system-prompt-file from a tty without CC_WRAP_V/TMUX"
+  ],
+  "rollback": [
+    "export CC_TMUX=0 turns tmux hosting off; rm ~/.local/share/foss-audit/shims/claude removes the shim",
+    "git revert the commit and re-copy claude-tty-fix.zsh to ~/.oh-my-zsh/custom"
+  ]
+}

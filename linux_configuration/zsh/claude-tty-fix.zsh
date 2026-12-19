@@ -83,6 +83,47 @@ _claude_strip_proxy_up() {
 # Subcommands of claude 2.1.332 (`claude --help`); the lean flags are not added to these.
 typeset -g _claude_subcmds="agents attach auth auto-mode doctor gateway import install kill logs mcp plugin plugins purge respawn rm setup-token stop ultrareview update upgrade"
 
+# Host an interactive session in the board's tmux, as todoImplementer's cards are (kuhy, 2026-12-19: closing the
+# window must not end it). Closing the terminal window only detaches: claude runs on, the board shows it as one of
+# his sessions in a board pane (`ti-s-*`, todoimpl/sessions/termsession.py) where Send pastes into it and Open
+# shows it again (or: tmux -L todoimpl attach -t '=<name>'). A reboot ends tmux; cc_revive.py brings it back at
+# login. The session has no tmux prefix key (Ctrl-B stays Claude's) and no status line, and ends with claude.
+# Not for: inside tmux already, headless (-p), subcommands, --help/--version, no tty. Opt out: export CC_TMUX=0.
+_claude_in_tmux() {
+    [[ -z "${TMUX:-}" && "${CC_TMUX:-1}" != 0 && -t 0 && -t 1 ]] || return 1
+    (( $+commands[tmux] )) || return 1
+    local a
+    for a in "$@"; do
+        [[ $a == (-p|--print|-h|--help|-v|--version) ]] && return 1
+    done
+    (( ${${(s: :)_claude_subcmds}[(Ie)${1:-}]} )) && return 1
+    local -a t=(tmux -L "${CC_TMUX_SOCKET:-todoimpl}")  # another socket only for tests
+    if ! "${t[@]}" list-sessions >/dev/null 2>&1; then
+        # Never start the server from here (it belongs to todoimpl-tmux.service: its config, its cgroup).
+        systemctl --user start todoimpl-tmux.service >/dev/null 2>&1
+        for a in {1..20}; do "${t[@]}" list-sessions >/dev/null 2>&1 && break; sleep 0.1; done
+        "${t[@]}" list-sessions >/dev/null 2>&1 || return 1
+    fi
+    # The pane gets this shell's exported env (the server's own is the unit's bare one).
+    local -a envs
+    local k
+    for k in ${(k)parameters[(R)*export*]}; do
+        [[ $k == (TMUX|TMUX_PANE|PWD|OLDPWD|SHLVL|_|TERM|COLUMNS|LINES|CC_CONTINUE_INPLACE|CC_WRAP_V) ]] && continue
+        envs+=(-e "$k=${(P)k}")
+    done
+    # In his own app.slice scope, not the tmux unit's todoimpl.slice (the board's memory cap and CPU weight 20).
+    local name="ti-s-t$(date +%s)-$$" line="zsh -ic ${(q)${(j: :)${(q)@}}}"
+    (( $+commands[systemd-run] )) && line="systemd-run --user --scope --quiet --collect --slice=app.slice -- $line"
+    "${t[@]}" new-session -d -s "$name" -x "${COLUMNS:-200}" -y "${LINES:-50}" -c "$PWD" \
+        "${envs[@]}" -e CC_TMUX_WRAPPED=1 "$line" || return 1
+    # From here claude runs in the pane: never return 1 (the caller would start a second one). Option targets
+    # are "=name:" (tmux 3.8 resolves a bare "=name" there as a window and says "no such session").
+    "${t[@]}" set-option -t "=$name:" prefix None \; set-option -t "=$name:" prefix2 None \; \
+        set-option -t "=$name:" status off \; set-option -w -t "=$name:" remain-on-exit off
+    "${t[@]}" attach-session -t "=$name:" || print -u2 "claude: running in tmux: tmux -L ${t[3]} attach -t '=$name'"
+    return 0
+}
+
 claude() {
     # Claude Code's shell snapshot (the `!` prompt, the Bash tool) keeps this
     # function but drops the helper and $_claude_subcmds: run the plain binary there.
@@ -90,6 +131,8 @@ claude() {
         command claude "$@"
         return $?
     fi
+
+    _claude_in_tmux claude "$@" && return 0
 
     # Escape sequences that undo the terminal state Claude may leave enabled if it
     # is stopped/killed before its own teardown runs:
@@ -103,46 +146,74 @@ claude() {
     # ~/.claude/min-system-prompt.txt and skip MCP servers from ~/.claude.json
     # (only --mcp-config ones load, so the claude-rag/... wrappers below still
     # work but never add the global `peer`). Not for subcommands (`claude mcp ...`).
-    if (( ! ${${(s: :)_claude_subcmds}[(Ie)${1:-}]} )); then
+    local _sub=0
+    if (( ${${(s: :)_claude_subcmds}[(Ie)${1:-}]} )); then
+        _sub=1
+    else
         _claude_cmd+=(--system-prompt-file ~/.claude/min-system-prompt.txt --strict-mcp-config)
-        _claude_strip_proxy_up || return 1
+        # The few servers every session gets (read-only Gmail, scripts/gmail_mcp.py).
+        [[ -f ~/.claude/mcp-always/servers.json ]] && _claude_cmd+=(--mcp-config ~/.claude/mcp-always/servers.json)
     fi
 
-    if [[ -n "${CLAUDE_TTY_FIX_OFF:-}" ]]; then
-        "${_claude_cmd[@]}" "$@"
-        return $?
-    fi
+    # CLAUDE_TTY_FIX_OFF=1 skips only the terminal handling (nomonitor, debug
+    # file, reset); the in-place loop below runs either way.
+    local _fix=1
+    [[ -n "${CLAUDE_TTY_FIX_OFF:-}" ]] && _fix=0
 
     # `localoptions` confines the option change to this function; `nomonitor`
     # disables job control so claude shares the shell's (foreground) process group.
-    setopt localoptions nomonitor
+    (( _fix )) && setopt localoptions nomonitor
 
-    # Always-on debug capture (turn off: `export CLAUDE_DEBUG_LOG_OFF=1`). The
-    # trace goes to a FILE, not the screen, so the next real startup-race failure
-    # is recorded faithfully — same wrapper, same env, same nomonitor, no
-    # `script` surrogate to mask the job-control layer. Keeps the last ~20 logs.
-    local _dbg=""
-    if [[ -z "${CLAUDE_DEBUG_LOG_OFF:-}" ]]; then
-        mkdir -p ~/.claude/logs 2>/dev/null
-        _dbg=~/.claude/logs/claude-$(date +%Y%m%d-%H%M%S)-$$.log
-        for f in ~/.claude/logs/claude-*.log(NOm[21,-1]); do rm -f -- "$f"; done
-    fi
+    # Continue IN PLACE at the context cap (cc-token-lens cc_continue_launch.py,
+    # route inplace): each session gets a one-shot request file in
+    # $CC_CONTINUE_INPLACE. At the cap the launcher writes the next session there
+    # (its cwd, then one arg per line) and ends this one with SIGTERM; the loop
+    # below then starts it in this same terminal, as if you had typed /clear and
+    # "Implement <handoff>". No request file (a normal exit): the loop ends.
+    local _dbg _req _rc _cwd
+    local -a _next
+    while :; do
+        (( _sub )) || _claude_strip_proxy_up || return 1
 
-    if [[ -n "$_dbg" ]]; then
-        "${_claude_cmd[@]}" --debug-file "$_dbg" "$@"
-    else
-        "${_claude_cmd[@]}" "$@"
-    fi
-    local -r rc=$?
+        # Always-on debug capture (turn off: `export CLAUDE_DEBUG_LOG_OFF=1`). The
+        # trace goes to a FILE, not the screen, so the next real startup-race failure
+        # is recorded faithfully — same wrapper, same env, same nomonitor, no
+        # `script` surrogate to mask the job-control layer. Keeps the last ~20 logs.
+        _dbg=""
+        if (( _fix )) && [[ -z "${CLAUDE_DEBUG_LOG_OFF:-}" ]]; then
+            mkdir -p ~/.claude/logs 2>/dev/null
+            _dbg=~/.claude/logs/claude-$(date +%Y%m%d-%H%M%S)-$$.log
+            for f in ~/.claude/logs/claude-*.log(NOm[21,-1]); do rm -f -- "$f"; done
+        fi
 
-    # Only heal a real terminal, and write the reset to /dev/tty (the controlling
-    # terminal) rather than stdout — otherwise headless/piped runs like
-    # `claude -p '...' | jq` would get escape codes injected into their output.
-    if [[ -t 1 || -t 2 ]]; then
-        printf '%s' "$_claude_tty_reset" > /dev/tty 2>/dev/null
-        stty sane < /dev/tty 2>/dev/null
-    fi
-    return $rc
+        _req=~/.claude/cache/cc-continue/inplace/$$-$RANDOM$RANDOM
+        mkdir -p ${_req:h} 2>/dev/null
+        if [[ -n "$_dbg" ]]; then
+            CC_WRAP_V=2 CC_CONTINUE_INPLACE=$_req "${_claude_cmd[@]}" --debug-file "$_dbg" "$@"
+        else
+            CC_WRAP_V=2 CC_CONTINUE_INPLACE=$_req "${_claude_cmd[@]}" "$@"
+        fi
+        _rc=$?
+
+        # Only heal a real terminal, and write the reset to /dev/tty (the controlling
+        # terminal) rather than stdout — otherwise headless/piped runs like
+        # `claude -p '...' | jq` would get escape codes injected into their output.
+        if (( _fix )) && [[ -t 1 || -t 2 ]]; then
+            printf '%s' "$_claude_tty_reset" > /dev/tty 2>/dev/null
+            stty sane < /dev/tty 2>/dev/null
+        fi
+
+        # The rename is atomic and fails once the launcher gave this route up
+        # (then it opened the session elsewhere): a session never starts twice.
+        (( ! _sub )) && command mv -f -- $_req $_req.taken 2>/dev/null || return $_rc
+        _next=("${(@f)$(<$_req.taken)}")
+        command rm -f -- $_req.taken
+        _cwd=$_next[1]
+        set -- "${(@)_next[2,-1]}"
+        cd -- $_cwd 2>/dev/null
+        clear
+        print -r -- "claude: context cap, continuing in place in $_cwd: ${@[-1]}"
+    done
 }
 
 # ============================================================================
