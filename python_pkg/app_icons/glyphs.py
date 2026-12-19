@@ -46,6 +46,7 @@ from python_pkg.app_icons._glyph_art_extra import (
 from python_pkg.app_icons._glyph_art_late import (
     _BAG_DOWN,
     _CALCULATOR,
+    _CANDLES_DOWN,
     _CROSSHAIR,
     _PAINT_ROLLER,
     _PELLET_EATER,
@@ -87,6 +88,7 @@ GLYPHS: Final[dict[str, Glyph]] = {
         Glyph("crosshair", "Ring crossed by four ticks round a dot", _CROSSHAIR),
         Glyph("pellet-eater", "Open-mouthed disc before two pellets", _PELLET_EATER),
         Glyph("calculator", "Calculator with a display and nine keys", _CALCULATOR),
+        Glyph("candles-down", "Three falling candlesticks", _CANDLES_DOWN),
         Glyph("cloud-down", "Cloud with a download arrow", _CLOUD_DOWN),
         Glyph("barbell", "Barbell with plates and collars", _BARBELL),
         Glyph("clock", "Clock face with hands", _CLOCK),

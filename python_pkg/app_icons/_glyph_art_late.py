@@ -81,3 +81,19 @@ A 64 64 0 0 1 312 168 Z"/>
         <rect x="480" y="680" width="64" height="64" rx="12"/>
         <rect x="600" y="680" width="64" height="64" rx="12"/>
     </g>"""
+
+# Three falling candlesticks -- margin-call, the market-crash trading game:
+# a price chart heading down into the margin call.
+#
+# Geometry: filled bodies 168 wide (2.3x the 72px wick, so they read as
+# candles, not rollers) centred on x=272/512/752 with 72px between them
+# (about 60px after the fit: clear of MIN_NEGATIVE_SPACE=36); each body
+# hangs on a stroked wick through its centre. Each candle opens lower than
+# the last, so the row reads as a falling chart, not track-bars' rise.
+_CANDLES_DOWN = """\
+    <path d="M 272 220 L 272 580"/>
+    <rect fill="{{ACCENT}}" stroke="none" x="188" y="290" width="168" height="220" rx="20"/>
+    <path d="M 512 350 L 512 710"/>
+    <rect fill="{{ACCENT}}" stroke="none" x="428" y="420" width="168" height="220" rx="20"/>
+    <path d="M 752 480 L 752 820"/>
+    <rect fill="{{ACCENT}}" stroke="none" x="668" y="550" width="168" height="200" rx="20"/>"""

@@ -38,6 +38,13 @@ _EXPECTED: dict[str, tuple[str, str, bool, str, str]] = {
         "src/ksiegowosc/apps/app",
         "Books",
     ),
+    "margin_call": (
+        "candles-down",
+        "margin-call",
+        False,
+        "src/margin-call/app",
+        "MarginCall",
+    ),
 }
 
 
@@ -84,7 +91,8 @@ class TestLateAppEntries:
         ("calculator", 0, 5),  # wall, display, three keys, wall
         ("calculator", 1, 4),  # wall, three keys, wall
         ("bag-down", 0, 3),  # handle, top edge, arrow, bottom edge
-        ("paint-roller", 0, 1),  # roller cover to the arm
+        ("paint-roller", 0, 1),
+        ("candles-down", 1, 2),  # body to body, twice  # roller cover to the arm
     ],
 )
 def test_negative_space_at_final_scale(

@@ -154,4 +154,13 @@ MORE_APPS: Final[tuple[AppIcon, ...]] = (
         # Android only: the books run as TypeScript tools.
         linux=False,
     ),
+    AppIcon(
+        key="margin_call",
+        repo=_HOME / "src/margin-call/app",
+        accent="#B8862E",
+        glyph="candles-down",
+        icon_name="margin-call",
+        # Android first (the Flutter port of the TypeScript engine).
+        linux=False,
+    ),
 )

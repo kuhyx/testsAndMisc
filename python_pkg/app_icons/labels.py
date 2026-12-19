@@ -63,6 +63,8 @@ LABELS: Final[dict[str, str]] = {
     "pacman": "Pacman",
     # Provisional (kuhy had no pick, 2026-12-18): "Ksiegowosc" is too wide.
     "ksiegowosc": "Books",
+    # Provisional (asked kuhy, 2026-12-19): "MarginCall" fits both rules.
+    "margin_call": "MarginCall",
 }
 
 
