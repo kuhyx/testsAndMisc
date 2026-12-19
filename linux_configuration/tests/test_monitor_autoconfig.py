@@ -40,6 +40,19 @@ HDMI-0 connected 2560x1440+3840+0 (normal left inverted right x axis y axis)
 """
 
 
+@pytest.fixture(autouse=True)
+def checked(monkeypatch: pytest.MonkeyPatch) -> list[str]:
+    """Never open a real dialog: the default check passes and records outputs."""
+    checked: list[str] = []
+
+    def check(output: str, _geometry: str, _label: str) -> bool:
+        checked.append(output)
+        return True
+
+    monkeypatch.setattr(monitor_autoconfig, "verify", check)
+    return checked
+
+
 class FakeXrandr:
     """Serves queued ``xrandr --query`` texts and records apply calls."""
 
@@ -89,6 +102,53 @@ def test_apply_once_runs_planned_xrandr() -> None:
     fake = FakeXrandr(OFF)
     assert apply_once("DP-0", run=fake) is True
     assert fake.applied == [WANT]
+
+
+HDMI_AT = """\
+DP-0 connected primary 3840x2160+0+0 (normal left inverted right x axis y axis)
+   3840x2160     60.00 + 144.00*
+HDMI-0 connected 2560x1440+3840+0 (normal left inverted right x axis y axis)
+   2560x1440     59.95 + 143.98{a}  120.00{b}
+"""
+HDMI_SLOW = HDMI_AT.format(a="", b="").replace("59.95 +", "59.95*+")
+
+
+def test_apply_once_verifies_only_changed_fast_outputs(checked: list[str]) -> None:
+    """DP-0 newly at 144 is verified; HDMI-0 already at its mode is not."""
+    apply_once("DP-0", run=FakeXrandr(OFF))
+    assert checked == ["DP-0"]
+
+
+def test_apply_once_steps_down_until_shown() -> None:
+    """143.98 not seen, 120 not seen: HDMI-0 ends at the 59.95 floor, unchecked."""
+    fake = FakeXrandr(
+        HDMI_SLOW, HDMI_AT.format(a="*", b=""), HDMI_AT.format(a="", b="*")
+    )
+    asked: list[tuple[str, str, str]] = []
+
+    def check(output: str, geometry: str, label: str) -> bool:
+        asked.append((output, geometry, label))
+        return False
+
+    caps: dict[str, float] = {}
+    assert apply_once("DP-0", run=fake, settle=lambda: None, caps=caps, check=check)
+    rates = [argv[argv.index("HDMI-0") + 4] for argv in fake.applied]
+    assert rates == ["143.98", "120.00", "59.95"]
+    assert asked == [
+        ("HDMI-0", "2560x1440+3840+0", "143.98 Hz"),
+        ("HDMI-0", "2560x1440+3840+0", "120.00 Hz"),
+    ]
+    assert caps == {"HDMI-0": 59.95}
+    assert fake.queries == []
+
+
+def test_apply_once_keeps_rate_that_is_shown() -> None:
+    """A passed check leaves the fast rate and no cap behind."""
+    fake = FakeXrandr(HDMI_SLOW)
+    caps: dict[str, float] = {}
+    apply_once("DP-0", run=fake, caps=caps, check=lambda *_a: True)
+    assert len(fake.applied) == 1
+    assert caps == {}
 
 
 def test_apply_once_noop_when_best() -> None:

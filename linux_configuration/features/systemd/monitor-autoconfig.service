@@ -11,10 +11,10 @@ Type=simple
 Environment=DISPLAY=:0
 # The login's cookie; i3 may not have exported XAUTHORITY to systemd yet.
 Environment=XAUTHORITY=%h/.Xauthority
-# No refresh cap: HDMI-1 (G27Q) went black once at 1440p@143.98, then passed
-# diagnostics/hdmi_refresh_probe.sh at 143.98 over 3 link retrains (kuhy,
-# 2026-12-19). If it blacks out again, rerun the probe and add its winner
-# here as --max-rate HDMI-1=<Hz>.
+# No refresh cap: HDMI-1 (G27Q) went black once at 1440p@143.98 (2026-12-19).
+# Every rate above a monitor's preferred one is now verified after each mode
+# set (monitor_verify.py): DP silently via link lock, HDMI by a click-the-
+# number dialog on that monitor; no click in 15 s steps down a rate by itself.
 ExecStart=/usr/bin/python3 @FEATURES_DIR@/monitor_autoconfig.py
 Restart=on-failure
 RestartSec=3s

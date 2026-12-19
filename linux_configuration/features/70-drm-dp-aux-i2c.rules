@@ -1,0 +1,4 @@
+# DP AUX nodes readable by group i2c, so monitor-autoconfig (kuhy's user
+# service) can read a DisplayPort monitor's link-lock status (DPCD 0x202..0x205)
+# after a mode switch. Installed by setup_monitor_autoconfig.sh (2026-12-19).
+SUBSYSTEM=="drm_dp_aux_dev", GROUP="i2c", MODE="0660"

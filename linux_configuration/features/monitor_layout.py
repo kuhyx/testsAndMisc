@@ -61,6 +61,7 @@ class Output:
     modes: list[Mode] = field(default_factory=list)
     current: Mode | None = None
     preferred_size: tuple[int, int] | None = None
+    preferred: Mode | None = None
 
 
 def _add_mode_line(output: Output, match: re.Match[str]) -> None:
@@ -75,6 +76,7 @@ def _add_mode_line(output: Output, match: re.Match[str]) -> None:
             output.current = mode
         if rate["preferred"]:
             output.preferred_size = (width, height)
+            output.preferred = mode
 
 
 def parse_xrandr(text: str) -> list[Output]:
@@ -128,13 +130,38 @@ def _ordered(
     return usable
 
 
+def choose(
+    outputs: list[Output],
+    primary: str | None = None,
+    caps: dict[str, float] | None = None,
+) -> list[tuple[Output, Mode]]:
+    """The row ``plan`` lays out: (output, chosen mode), primary first."""
+    return _ordered(outputs, primary, caps or {})
+
+
+def fallback(output: Output, mode: Mode) -> Mode | None:
+    """Next slower rate at ``mode``'s size, or ``None`` if ``mode`` is the floor.
+
+    The floor is the EDID-preferred rate at that size (59.95 on the G27Q),
+    else the slowest rate listed there: a mode at the floor is trusted, a
+    faster one gets verified and steps down to this on failure.
+    """
+    same = [m for m in output.modes if m.size == mode.size]
+    pref = output.preferred
+    floor = float(pref.rate) if pref and pref.size == mode.size else None
+    if floor is None:
+        floor = min(float(m.rate) for m in same) if same else float(mode.rate)
+    slower = [m for m in same if floor <= float(m.rate) < float(mode.rate)]
+    return max(slower, key=lambda m: float(m.rate)) if slower else None
+
+
 def plan(
     outputs: list[Output],
     primary: str | None = None,
     caps: dict[str, float] | None = None,
 ) -> list[str]:
     """Return the xrandr arguments to reach the policy, ``[]`` if already there."""
-    row = _ordered(outputs, primary, caps or {})
+    row = choose(outputs, primary, caps)
     args: list[str] = []
     changed = False
     x = 0

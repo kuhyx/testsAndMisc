@@ -22,7 +22,8 @@ import sys
 import time
 from typing import TYPE_CHECKING, Protocol
 
-from monitor_layout import parse_xrandr, plan
+from monitor_layout import choose, fallback, parse_xrandr, plan
+from monitor_verify import verify
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -95,21 +96,55 @@ def _query(
     return outputs
 
 
+def _log(line: str) -> None:
+    sys.stdout.write(line + "\n")
+    sys.stdout.flush()
+
+
 def apply_once(
     primary: str | None,
     run: Callable[[list[str]], str] = _run,
     settle: Callable[[], None] = _settle,
     tries: int = MODE_TRIES,
     caps: dict[str, float] | None = None,
+    check: Callable[[str, str, str], bool] | None = None,
 ) -> bool:
-    """Apply the best layout; return whether xrandr had to change anything."""
-    args = plan(_query(run, settle, tries), primary, caps)
-    if not args:
-        return False
-    run(["xrandr", *args])
-    sys.stdout.write(" ".join(["applied: xrandr", *args]) + "\n")
-    sys.stdout.flush()
-    return True
+    """Apply the best layout; return whether xrandr had to change anything.
+
+    Every output switched to a rate above its safe floor is verified
+    (``monitor_verify``); one that fails gets capped at the next slower rate
+    in ``caps`` and the layout is re-applied, until all pass or sit at the
+    floor. ``caps`` is mutated so later hotplugs remember the step-down.
+    ``check`` defaults to ``monitor_verify.verify``, looked up per call.
+    """
+    caps = {} if caps is None else caps
+    check = check or verify
+    changed = False
+    while True:
+        outputs = _query(run, settle, tries)
+        args = plan(outputs, primary, caps)
+        if not args:
+            return changed
+        run(["xrandr", *args])
+        _log(" ".join(["applied: xrandr", *args]))
+        changed = True
+        x = 0
+        failed = False
+        for output, mode in choose(outputs, primary, caps):
+            slower = fallback(output, mode)
+            geometry = f"{mode.size}+{x}+0"
+            x += mode.width
+            if output.current == mode or slower is None:
+                continue
+            if check(output.name, geometry, f"{mode.rate} Hz"):
+                _log(f"verified: {output.name} {mode.size}@{mode.rate}")
+                continue
+            _log(f"not shown: {output.name} @{mode.rate}, trying {slower.rate}")
+            caps[output.name] = float(slower.rate)
+            failed = True
+            break
+        if not failed:
+            return changed
 
 
 def _safe_apply(
@@ -152,6 +187,8 @@ def watch(
     caps: dict[str, float] | None = None,
 ) -> None:
     """Apply now, then once per burst of RandR output events, forever."""
+    # One dict for the watcher's life: a step-down sticks across hotplugs.
+    caps = {} if caps is None else caps
     display = display or _open_display()
     # Without announcing RandR >= 1.2 the server never sends output events.
     display.xrandr_query_version()

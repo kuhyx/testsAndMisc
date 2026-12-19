@@ -1,0 +1,16 @@
+{
+  "title": "monitor-autoconfig verifies fast refresh rates and steps down by itself",
+  "objective": "A refresh rate the monitor cannot show never stays: after every mode set (login, hotplug) each output switched above its preferred rate is verified, DP silently via the DPCD link-lock status, HDMI via a click-the-number dialog on that monitor; a failure steps down to the next slower rate with no command from kuhy.",
+  "acceptance_criteria": [
+    "monitor_layout.fallback gives the next slower rate at the same size, never below the preferred (else slowest) rate",
+    "monitor_verify.verify reads DPCD 0x101/0x202..0x205 over /dev/drm_dp_aux* when readable, else shows a 15 s dialog only on the output under test; timeout or wrong click fails",
+    "monitor_autoconfig.apply_once re-plans with a cap after a failed check until every changed output passes or sits at its floor; caps persist for the watcher's life",
+    "setup_monitor_autoconfig.sh installs yad, xdotool and a udev rule making drm_dp_aux nodes group i2c 0660",
+    "test_monitor_layout.py, test_monitor_autoconfig.py, test_monitor_verify.py pass"
+  ],
+  "out_of_scope": [
+    "Proprietary nvidia driver",
+    "Reading HDMI SCDC status (nouveau exposes no HDMI DDC bus)"
+  ],
+  "verifier": "pytest linux_configuration/tests/test_monitor_{layout,autoconfig,verify}.py; xrandr --output HDMI-1 --rate 59.95 && monitor_autoconfig.py --once"
+}

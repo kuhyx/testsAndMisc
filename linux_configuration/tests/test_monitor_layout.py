@@ -5,7 +5,7 @@ from __future__ import annotations
 import io
 
 import monitor_layout
-from monitor_layout import Mode, parse_xrandr, pick_mode, plan
+from monitor_layout import Mode, fallback, parse_xrandr, pick_mode, plan
 import pytest
 
 AXES = "(normal left inverted right x axis y axis)"
@@ -178,6 +178,32 @@ class TestMaxRate:
             "--output", "HDMI-0", "--mode", "2560x1440", "--rate", "59.95",
             "--pos", "3840x0",
         ]  # fmt: skip
+
+
+class TestFallback:
+    """``fallback`` = next slower rate at the same size, never below the floor."""
+
+    def test_steps_down_to_next_rate(self) -> None:
+        """HDMI-0 at 143.98 falls back to 120, then to the 59.95 floor."""
+        hdmi = next(o for o in parse_xrandr(DP0_OFF) if o.name == "HDMI-0")
+        assert fallback(hdmi, Mode(2560, 1440, "143.98")) == Mode(2560, 1440, "120.00")
+        assert fallback(hdmi, Mode(2560, 1440, "120.00")) == Mode(2560, 1440, "59.95")
+
+    def test_preferred_rate_is_the_floor(self) -> None:
+        """At the EDID-preferred 59.95 there is nothing safer to try."""
+        hdmi = next(o for o in parse_xrandr(DP0_OFF) if o.name == "HDMI-0")
+        assert fallback(hdmi, Mode(2560, 1440, "59.95")) is None
+
+    def test_other_size_floors_at_slowest(self) -> None:
+        """Without a preferred rate at that size the slowest listed is the floor."""
+        hdmi = next(o for o in parse_xrandr(DP0_OFF) if o.name == "HDMI-0")
+        assert fallback(hdmi, Mode(1920, 1080, "60.00")) == Mode(1920, 1080, "59.94")
+        assert fallback(hdmi, Mode(1920, 1080, "50.00")) is None
+
+    def test_unlisted_mode_has_no_fallback(self) -> None:
+        """A mode the output does not list is its own floor."""
+        hdmi = next(o for o in parse_xrandr(DP0_OFF) if o.name == "HDMI-0")
+        assert fallback(hdmi, Mode(800, 600, "60.00")) is None
 
 
 def test_main_prints_plan_for_stdin(
