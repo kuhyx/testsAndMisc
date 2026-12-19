@@ -11,7 +11,10 @@ Type=simple
 Environment=DISPLAY=:0
 # The login's cookie; i3 may not have exported XAUTHORITY to systemd yet.
 Environment=XAUTHORITY=%h/.Xauthority
-ExecStart=/usr/bin/python3 @FEATURES_DIR@/monitor_autoconfig.py
+# HDMI-1 (G27Q on the RTX 3090, nouveau) goes black at 1440p@143.98: its
+# 580 MHz pixel clock is past what the HDMI link holds. 59.95 Hz works
+# (kuhy, 2026-12-19). Drop the cap if the proprietary driver comes back.
+ExecStart=/usr/bin/python3 @FEATURES_DIR@/monitor_autoconfig.py --max-rate HDMI-1=60
 Restart=on-failure
 RestartSec=3s
 

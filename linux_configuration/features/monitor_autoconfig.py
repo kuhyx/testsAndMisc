@@ -10,6 +10,7 @@ Usage:
     monitor_autoconfig.py              # apply now, then watch for hotplug
     monitor_autoconfig.py --once       # apply now and exit
     monitor_autoconfig.py --dry-run    # print the xrandr command only
+    monitor_autoconfig.py --max-rate HDMI-1=60   # cap one output's refresh
 """
 
 from __future__ import annotations
@@ -99,9 +100,10 @@ def apply_once(
     run: Callable[[list[str]], str] = _run,
     settle: Callable[[], None] = _settle,
     tries: int = MODE_TRIES,
+    caps: dict[str, float] | None = None,
 ) -> bool:
     """Apply the best layout; return whether xrandr had to change anything."""
-    args = plan(_query(run, settle, tries), primary)
+    args = plan(_query(run, settle, tries), primary, caps)
     if not args:
         return False
     run(["xrandr", *args])
@@ -111,14 +113,17 @@ def apply_once(
 
 
 def _safe_apply(
-    primary: str | None, run: Callable[[list[str]], str], settle: Callable[[], None]
+    primary: str | None,
+    run: Callable[[list[str]], str],
+    settle: Callable[[], None],
+    caps: dict[str, float] | None,
 ) -> None:
     """Apply, but log a failed xrandr instead of dying.
 
     One bad monitor must not stop every later hotplug from being handled.
     """
     try:
-        apply_once(primary, run, settle)
+        apply_once(primary, run, settle, caps=caps)
     except subprocess.CalledProcessError as error:
         sys.stderr.write(f"xrandr failed ({error.returncode}): {error.stderr}\n")
 
@@ -144,13 +149,14 @@ def watch(
     display: Display | None = None,
     run: Callable[[list[str]], str] = _run,
     settle: Callable[[], None] = _settle,
+    caps: dict[str, float] | None = None,
 ) -> None:
     """Apply now, then once per burst of RandR output events, forever."""
     display = display or _open_display()
     # Without announcing RandR >= 1.2 the server never sends output events.
     display.xrandr_query_version()
     display.screen().root.xrandr_select_input(OUTPUT_CHANGE_MASK)
-    _safe_apply(primary, run, settle)
+    _safe_apply(primary, run, settle, caps)
     while True:
         display.next_event()
         settle()
@@ -158,7 +164,20 @@ def watch(
         # drain them so one burst costs one re-plan.
         while display.pending_events():
             display.next_event()
-        _safe_apply(primary, run, settle)
+        _safe_apply(primary, run, settle, caps)
+
+
+def _cap(text: str) -> tuple[str, float]:
+    """Parse ``OUTPUT=HZ`` (``HDMI-1=60``) for ``--max-rate``."""
+    name, sep, rate = text.partition("=")
+    try:
+        hertz = float(rate)
+    except ValueError:
+        hertz = 0.0
+    if not (sep and name and hertz > 0):
+        msg = f"expected OUTPUT=HZ, e.g. HDMI-1=60, got {text!r}"
+        raise argparse.ArgumentTypeError(msg)
+    return name, hertz
 
 
 def main(argv: list[str] | None = None, run: Callable[[list[str]], str] = _run) -> int:
@@ -167,17 +186,26 @@ def main(argv: list[str] | None = None, run: Callable[[list[str]], str] = _run) 
     parser.add_argument(
         "--primary", default=None, help="leftmost primary (default: biggest)"
     )
+    parser.add_argument(
+        "--max-rate",
+        type=_cap,
+        action="append",
+        default=[],
+        metavar="OUTPUT=HZ",
+        help="never run OUTPUT faster than HZ (repeatable)",
+    )
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--once", action="store_true", help="apply and exit")
     mode.add_argument("--dry-run", action="store_true", help="print, change nothing")
     args = parser.parse_args(argv)
+    caps = dict(args.max_rate)
     if args.dry_run:
-        planned = plan(_query(run, _settle, MODE_TRIES), args.primary)
+        planned = plan(_query(run, _settle, MODE_TRIES), args.primary, caps)
         sys.stdout.write(" ".join(["xrandr", *planned]) + "\n")
     elif args.once:
-        apply_once(args.primary, run)
+        apply_once(args.primary, run, caps=caps)
     else:
-        watch(args.primary)
+        watch(args.primary, caps=caps)
     return 0
 
 

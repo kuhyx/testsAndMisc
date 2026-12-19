@@ -157,6 +157,29 @@ class TestPlan:
         assert plan(parse_xrandr("Screen 0: minimum 8 x 8\n"), "DP-0") == []
 
 
+class TestMaxRate:
+    """A per-output cap keeps a monitor off rates its link cannot carry."""
+
+    def test_cap_picks_fastest_rate_under_it(self) -> None:
+        """HDMI-0 capped at 60 Hz runs native 1440p at 59.95, not 143.98."""
+        hdmi = next(o for o in parse_xrandr(DP0_OFF) if o.name == "HDMI-0")
+        assert pick_mode(hdmi, 60.0) == Mode(2560, 1440, "59.95")
+
+    def test_cap_too_low_for_native_falls_back_to_any_size(self) -> None:
+        """No native mode under the cap: the largest allowed mode is used."""
+        hdmi = next(o for o in parse_xrandr(DP0_OFF) if o.name == "HDMI-0")
+        assert pick_mode(hdmi, 50.0) == Mode(3840, 2160, "50.00")
+
+    def test_plan_caps_only_the_named_output(self) -> None:
+        """2026-12-19: HDMI black at 143.98 Hz; the cap brings 59.95 back."""
+        assert plan(parse_xrandr(BOTH_BEST), "DP-0", {"HDMI-0": 60.0}) == [
+            "--output", "DP-0", "--mode", "3840x2160", "--rate", "144.00",
+            "--pos", "0x0", "--primary",
+            "--output", "HDMI-0", "--mode", "2560x1440", "--rate", "59.95",
+            "--pos", "3840x0",
+        ]  # fmt: skip
+
+
 def test_main_prints_plan_for_stdin(
     monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:

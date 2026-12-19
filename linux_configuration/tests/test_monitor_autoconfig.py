@@ -127,11 +127,30 @@ def test_main_once_applies(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def test_main_default_watches(monkeypatch: pytest.MonkeyPatch) -> None:
-    """With no mode flag, ``main`` hands off to ``watch``."""
-    seen: list[str] = []
-    monkeypatch.setattr(monitor_autoconfig, "watch", seen.append)
+    """With no mode flag, ``main`` hands off to ``watch`` with the caps."""
+    seen: list[tuple[str | None, dict[str, float] | None]] = []
+
+    def fake_watch(primary: str | None, caps: dict[str, float] | None) -> None:
+        seen.append((primary, caps))
+
+    monkeypatch.setattr(monitor_autoconfig, "watch", fake_watch)
     assert main([]) == 0
-    assert seen == [None]
+    assert main(["--max-rate", "HDMI-1=60"]) == 0
+    assert seen == [(None, {}), (None, {"HDMI-1": 60.0})]
+
+
+def test_main_max_rate_caps_applied_rate() -> None:
+    """``--max-rate HDMI-0=60`` puts HDMI-0 at 59.95, everything else unchanged."""
+    fake = FakeXrandr(OFF)
+    assert main(["--once", "--primary", "DP-0", "--max-rate", "HDMI-0=60"], fake) == 0
+    assert fake.applied == [[*WANT[:-3], "59.95", *WANT[-2:]]]
+
+
+@pytest.mark.parametrize("bad", ["HDMI-1", "=60", "HDMI-1=fast", "HDMI-1=0"])
+def test_main_rejects_malformed_max_rate(bad: str) -> None:
+    """A cap that is not ``OUTPUT=HZ`` with HZ > 0 is a usage error."""
+    with pytest.raises(SystemExit):
+        main(["--dry-run", "--max-rate", bad], run=FakeXrandr(OFF))
 
 
 def test_apply_once_waits_for_late_edid_modes() -> None:
@@ -211,3 +230,11 @@ def test_unit_passes_xauthority() -> None:
         Path(monitor_autoconfig.__file__).parent / "systemd/monitor-autoconfig.service"
     )
     assert "Environment=XAUTHORITY=%h/.Xauthority" in unit.read_text()
+
+
+def test_unit_caps_hdmi_refresh() -> None:
+    """HDMI-1 stays black at 143.98 Hz on nouveau (2026-12-19); the unit caps it."""
+    unit = (
+        Path(monitor_autoconfig.__file__).parent / "systemd/monitor-autoconfig.service"
+    )
+    assert "--max-rate HDMI-1=60" in unit.read_text()

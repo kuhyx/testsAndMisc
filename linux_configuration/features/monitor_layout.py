@@ -15,6 +15,9 @@ Policy, agreed 2026-11-11:
   (agreed 2026-11-12; ties keep xrandr order), unless one is named and
   connected.
 - disconnected outputs that still hold a CRTC are switched off, so no gap.
+- a per-output refresh cap (``caps``, e.g. ``{"HDMI-1": 60.0}``) drops the
+  faster rates for that output. Added 2026-12-19: on nouveau the RTX 3090's
+  HDMI-1 stays black at 1440p@143.98 (580 MHz pixel clock); 59.95 Hz works.
 """
 
 from __future__ import annotations
@@ -94,9 +97,14 @@ def parse_xrandr(text: str) -> list[Output]:
     return outputs
 
 
-def pick_mode(output: Output) -> Mode | None:
-    """Native size at max refresh; else largest area at max refresh."""
+def pick_mode(output: Output, max_rate: float | None = None) -> Mode | None:
+    """Native size at max refresh; else largest area at max refresh.
+
+    ``max_rate`` drops every mode faster than it before choosing.
+    """
     candidates = output.modes
+    if max_rate is not None:
+        candidates = [m for m in candidates if float(m.rate) <= max_rate]
     if output.preferred_size:
         native = [m for m in candidates if (m.width, m.height) == output.preferred_size]
         candidates = native or candidates
@@ -105,9 +113,13 @@ def pick_mode(output: Output) -> Mode | None:
     return max(candidates, key=lambda m: (m.width * m.height, float(m.rate)))
 
 
-def _ordered(outputs: list[Output], primary: str | None) -> list[tuple[Output, Mode]]:
+def _ordered(
+    outputs: list[Output], primary: str | None, caps: dict[str, float]
+) -> list[tuple[Output, Mode]]:
     """Connected outputs with a usable mode, primary first."""
-    usable = [(o, m) for o in outputs if o.connected and (m := pick_mode(o))]
+    usable = [
+        (o, m) for o in outputs if o.connected and (m := pick_mode(o, caps.get(o.name)))
+    ]
     if usable and primary not in {o.name for o, _ in usable}:
         biggest = max(usable, key=lambda pair: pair[1].width * pair[1].height)
         primary = biggest[0].name
@@ -115,9 +127,13 @@ def _ordered(outputs: list[Output], primary: str | None) -> list[tuple[Output, M
     return usable
 
 
-def plan(outputs: list[Output], primary: str | None = None) -> list[str]:
+def plan(
+    outputs: list[Output],
+    primary: str | None = None,
+    caps: dict[str, float] | None = None,
+) -> list[str]:
     """Return the xrandr arguments to reach the policy, ``[]`` if already there."""
-    row = _ordered(outputs, primary)
+    row = _ordered(outputs, primary, caps or {})
     args: list[str] = []
     changed = False
     x = 0

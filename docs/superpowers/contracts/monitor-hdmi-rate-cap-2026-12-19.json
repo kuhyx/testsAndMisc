@@ -1,0 +1,16 @@
+{
+  "title": "Per-output refresh cap for monitor-autoconfig (HDMI-1 black at 144 Hz)",
+  "objective": "monitor-autoconfig no longer puts HDMI-1 at 2560x1440@143.98, which leaves the G27Q black on nouveau; it runs native 1440p at the fastest rate <= 60 Hz, across logins, i3 reloads and hotplugs.",
+  "acceptance_criteria": [
+    "monitor_layout.plan honours a per-output max rate and leaves other outputs at their best mode",
+    "monitor_autoconfig.py accepts repeatable --max-rate OUTPUT=HZ and rejects malformed values",
+    "The installed unit passes --max-rate HDMI-1=60",
+    "After restarting the unit, xrandr shows HDMI-1 at 59.95*",
+    "test_monitor_layout.py and test_monitor_autoconfig.py pass"
+  ],
+  "out_of_scope": [
+    "Switching back to the proprietary nvidia driver",
+    "Probing 120 Hz on HDMI-1 (needs kuhy watching the screen)"
+  ],
+  "verifier": "pytest linux_configuration/tests/test_monitor_layout.py linux_configuration/tests/test_monitor_autoconfig.py; systemctl --user restart monitor-autoconfig.service && xrandr | grep -A1 '^HDMI-1'"
+}

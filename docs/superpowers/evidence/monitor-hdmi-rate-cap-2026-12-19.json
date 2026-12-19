@@ -1,0 +1,39 @@
+{
+  "intent": "kuhy's right-hand HDMI monitor (HDMI-1, G27Q) was black although xrandr listed it: monitor-autoconfig picked 2560x1440@143.98 (580 MHz pixel clock), which the nouveau HDMI link on the RTX 3090 does not carry. Make 59.95 Hz the permanent mode.",
+  "scope": [
+    "linux_configuration/features/monitor_layout.py, monitor_autoconfig.py, systemd/monitor-autoconfig.service",
+    "linux_configuration/tests/test_monitor_layout.py, test_monitor_autoconfig.py",
+    "Non-goal: changing the GPU driver or the layout policy for other outputs"
+  ],
+  "changes": [
+    "pick_mode/plan take an optional per-output max refresh (caps); faster modes are dropped before choosing",
+    "monitor_autoconfig.py gains repeatable --max-rate OUTPUT=HZ, threaded through apply_once/watch/dry-run",
+    "The unit template runs the watcher with --max-rate HDMI-1=60; reinstalled via setup_monitor_autoconfig.sh",
+    "Tests for the cap, the CLI flag (incl. malformed values) and the unit line"
+  ],
+  "verification": [
+    {
+      "command": "python3 -m pytest -q linux_configuration/tests/test_monitor_layout.py linux_configuration/tests/test_monitor_autoconfig.py",
+      "result": "pass",
+      "evidence": "35 passed in 0.14s, including the new cap, --max-rate and unit tests"
+    },
+    {
+      "command": "monitor_autoconfig.py --dry-run vs --dry-run --max-rate HDMI-1=60 on the live X server",
+      "result": "pass",
+      "evidence": "no cap plans HDMI-1 --rate 143.98; with the cap the plan is empty because HDMI-1 is already at 59.95"
+    },
+    {
+      "command": "bash setup_monitor_autoconfig.sh; xrandr | grep -A1 '^HDMI-1'",
+      "result": "pass",
+      "evidence": "unit active with ExecStart ... --max-rate HDMI-1=60; HDMI-1 2560x1440 59.95*+ after the restart"
+    }
+  ],
+  "risks": [
+    "Output names can change (HDMI-1 vs HDMI-0 under the proprietary driver); the cap then silently does nothing",
+    "120 Hz may also work on this link but is left untested; the cap is conservative"
+  ],
+  "rollback": [
+    "git revert the commit and rerun linux_configuration/features/setup_monitor_autoconfig.sh",
+    "Check xrandr: HDMI-1 returns to 143.98 (and goes black again)"
+  ]
+}
