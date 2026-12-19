@@ -1,7 +1,10 @@
 {
   "title": "Family launcher icon for margin-call",
   "objective": "Register margin-call in app_icons with a glyph that reads as a falling price chart and passes every family and QA rule.",
-  "acceptance_criteria": ["app_icons tests pass at 100% coverage", "icon_qa.py passes all six checks on ~/src/margin-call/app"],
+  "acceptance_criteria": [
+    "app_icons tests pass at 100% coverage",
+    "icon_qa.py passes all six checks on ~/src/margin-call/app"
+  ],
   "out_of_scope": ["Choosing the final launcher name (kuhy's pick)"],
   "verifier": "pytest python_pkg/app_icons; icon_qa.py"
 }
