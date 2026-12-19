@@ -36,7 +36,7 @@ _EXPECTED: dict[str, tuple[str, str, bool, str, str]] = {
         "ksiegowosc",
         False,
         "src/ksiegowosc/apps/app",
-        "Ksiegi",
+        "Books",
     ),
 }
 

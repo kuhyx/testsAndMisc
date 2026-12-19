@@ -1,0 +1,19 @@
+{
+  "intent": "ksiegowosc's launcher name is the ASCII 'Books', not 'Ksiegi' (kuhy did not like the missing ę).",
+  "scope": [
+    "python_pkg/app_icons/labels.py, python_pkg/app_icons/tests/test_registry_late_apps.py",
+    "Non-goal: the app's android:label itself, which lives in kuhyx/ksiegowosc"
+  ],
+  "changes": [
+    "LABELS['ksiegowosc'] = 'Books'; the registry test expects the same"
+  ],
+  "verification": [
+    {
+      "command": ".venv/bin/python -m pytest -q python_pkg/app_icons",
+      "result": "pass",
+      "evidence": "186 passed"
+    }
+  ],
+  "risks": ["none: 5 ASCII letters, under the 10-character and width caps"],
+  "rollback": ["git revert"]
+}

@@ -62,7 +62,7 @@ LABELS: Final[dict[str, str]] = {
     "cs2_coach": "CSCoach",
     "pacman": "Pacman",
     # Provisional (kuhy had no pick, 2026-12-18): "Ksiegowosc" is too wide.
-    "ksiegowosc": "Ksiegi",
+    "ksiegowosc": "Books",
 }
 
 
