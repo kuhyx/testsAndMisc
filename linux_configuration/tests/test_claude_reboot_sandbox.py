@@ -65,12 +65,13 @@ home = os.environ["HOME"]
 os.makedirs(f"{home}/.claude/sessions", exist_ok=True)
 with open(f"{home}/.claude/sessions/{os.getpid()}.json", "w") as f:
     json.dump({"sessionId": sid, "status": "busy"}, f)
-with open(os.environ["SANDBOX_LOG"], "a") as f:
-    f.write(json.dumps({"sid": sid, "args": args, "tmux": os.environ.get("TMUX", ""),
-                        "boot": open(os.environ["CC_REVIVE_BOOT_ID_FILE"]).read().strip()}) + "\\n")
 event = {"hook_event_name": "SessionStart", "session_id": sid, "cwd": os.getcwd(), "transcript_path": ""}
 env = dict(os.environ, CLAUDE_PID=str(os.getpid()), CLAUDE_CODE_ENTRYPOINT="cli")
 subprocess.run([sys.executable, os.environ["CC_REVIVE_SCRIPT"]], input=json.dumps(event), text=True, env=env)
+# Logged once the hook has its record: the test cuts the power as soon as all have started.
+with open(os.environ["SANDBOX_LOG"], "a") as f:
+    f.write(json.dumps({"sid": sid, "args": args, "tmux": os.environ.get("TMUX", ""),
+                        "boot": open(os.environ["CC_REVIVE_BOOT_ID_FILE"]).read().strip()}) + "\\n")
 time.sleep(3600)
 """
 FAKE_TERM = """#!/usr/bin/env python3

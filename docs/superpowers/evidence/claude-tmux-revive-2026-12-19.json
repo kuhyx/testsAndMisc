@@ -8,7 +8,8 @@
   "changes": [
     "_claude_in_tmux: new session ti-s-t<epoch>-<pid> on tmux -L todoimpl (CC_TMUX_SOCKET for tests), options on '=name:' targets (tmux 3.8), never returns 1 once the session exists",
     "Shim first on PATH until the next boot routes the old function's calls to the new wrapper in a fresh zsh",
-    "Sandbox reboot test: user+PID namespace per boot, private tmux socket and boot id, kill = power cut"
+    "Sandbox reboot test: user+PID namespace per boot, private tmux socket and boot id, kill = power cut",
+    "Sandbox test: the fake claude logs its start only after the SessionStart hook wrote the record, so a power cut right after the last start cannot beat the record"
   ],
   "verification": [
     {
@@ -20,6 +21,11 @@
       "command": "python3 -m pytest -q linux_configuration/tests/test_claude_tty_fix_proxy_down.py",
       "result": "pass",
       "evidence": "4 passed"
+    },
+    {
+      "command": "3 (then 5) copies of test_claude_reboot_sandbox.py at once, 22 runs",
+      "result": "pass",
+      "evidence": "before: 2 of 9 runs timed out at boot 3 (a session started in boot 2 had no record yet when the power went); after: 22 of 22 passed"
     }
   ],
   "risks": [
