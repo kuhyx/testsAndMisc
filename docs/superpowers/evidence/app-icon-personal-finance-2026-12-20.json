@@ -1,0 +1,26 @@
+{
+  "intent": "personal-finance (spending, bills on the 1st, Allegro gate) gets a family launcher icon and a valid launcher name.",
+  "scope": [
+    "python_pkg/app_icons: new wallet glyph, personal_finance app entry, label, registry test",
+    "Label Finanse is provisional until kuhy picks"
+  ],
+  "changes": [
+    "_glyph_art_late.py: _WALLET, a stroked wallet body with a card standing out of its top and a filled clasp on the right wall",
+    "glyphs.py, _apps_more.py, labels.py: register the glyph, the app and the label",
+    "tests/test_registry_late_apps.py: entry facts + negative space at final scale for the new glyph"
+  ],
+  "verification": [
+    {
+      "command": "python3 -m pytest python_pkg/app_icons --cov=python_pkg.app_icons",
+      "result": "pass",
+      "evidence": "197 passed, TOTAL 100%"
+    },
+    {
+      "command": "icon_qa.py ~/src/personal-finance --check bw|px48|px16|bg|accent|svg",
+      "result": "pass",
+      "evidence": "IoU 0.991; 1 blob/2 holes at 1024 and 48px; 16px ratio 0.95; contrast 3.24/6.49; accent only; svg diff 0.00"
+    }
+  ],
+  "risks": ["Label may change once kuhy picks a name"],
+  "rollback": ["git revert the commit", "re-run the app_icons tests"]
+}

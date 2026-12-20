@@ -163,4 +163,13 @@ MORE_APPS: Final[tuple[AppIcon, ...]] = (
         # Android first (the Flutter port of the TypeScript engine).
         linux=False,
     ),
+    AppIcon(
+        key="personal_finance",
+        repo=_HOME / "src/personal-finance",
+        accent="#B8862E",
+        glyph="wallet",
+        icon_name="personal-finance",
+        # Android first; `flutter run -d linux` is only the dev loop.
+        linux=False,
+    ),
 )

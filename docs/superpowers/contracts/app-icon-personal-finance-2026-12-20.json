@@ -1,0 +1,10 @@
+{
+  "title": "Family launcher icon for personal-finance",
+  "objective": "Register personal-finance in app_icons with a glyph that reads as a wallet and passes every family and QA rule.",
+  "acceptance_criteria": [
+    "app_icons tests pass at 100% coverage",
+    "icon_qa.py passes all six checks on ~/src/personal-finance"
+  ],
+  "out_of_scope": ["Choosing the final launcher name (kuhy's pick)"],
+  "verifier": "pytest python_pkg/app_icons; icon_qa.py"
+}

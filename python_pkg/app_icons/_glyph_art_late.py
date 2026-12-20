@@ -1,7 +1,7 @@
 """Glyphs of the apps made after the lean-session switch (2026-12-18).
 
-remont, app-store, cs2-coach, pacman-yay-gui and ksiegowosc shipped with no
-icon because nothing told the session to draw one. The repo-contract gate
+remont, app-store, cs2-coach, pacman-yay-gui, ksiegowosc and personal-finance
+shipped with no icon because nothing told the session to draw one. The repo-contract gate
 now fails a Flutter app with no family foreground, so each got a glyph here.
 """
 
@@ -97,3 +97,19 @@ _CANDLES_DOWN = """\
     <rect fill="{{ACCENT}}" stroke="none" x="428" y="420" width="168" height="220" rx="20"/>
     <path d="M 752 480 L 752 820"/>
     <rect fill="{{ACCENT}}" stroke="none" x="668" y="550" width="168" height="200" rx="20"/>"""
+
+
+# A wallet with a card tucked in -- personal-finance, the spending and bills
+# tracker: where the money sits before it goes anywhere.
+#
+# Geometry: stroked body x=200..824, y=340..800 (rx 72); a card stands out of
+# its top edge, its top line at y=190 (78px of clear field down to the body's
+# top edge, about 60px after the fit: clear of MIN_NEGATIVE_SPACE=36); the
+# filled clasp x=600..860, y=500..640 joins the right wall, 124px clear of
+# the top and bottom walls.
+_WALLET = """\
+    <path d="M 296 340 L 320 190 L 704 190 L 728 340"/>
+    <path d="M 272 340 L 752 340 A 72 72 0 0 1 824 412 L 824 728 \
+A 72 72 0 0 1 752 800 L 272 800 A 72 72 0 0 1 200 728 L 200 412 \
+A 72 72 0 0 1 272 340 Z"/>
+    <rect fill="{{ACCENT}}" stroke="none" x="600" y="500" width="260" height="140" rx="28"/>"""

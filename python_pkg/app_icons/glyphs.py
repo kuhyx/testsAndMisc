@@ -50,6 +50,7 @@ from python_pkg.app_icons._glyph_art_late import (
     _CROSSHAIR,
     _PAINT_ROLLER,
     _PELLET_EATER,
+    _WALLET,
 )
 from python_pkg.app_icons._glyph_art_more import (
     _BOWL_STAR,
@@ -89,6 +90,7 @@ GLYPHS: Final[dict[str, Glyph]] = {
         Glyph("pellet-eater", "Open-mouthed disc before two pellets", _PELLET_EATER),
         Glyph("calculator", "Calculator with a display and nine keys", _CALCULATOR),
         Glyph("candles-down", "Three falling candlesticks", _CANDLES_DOWN),
+        Glyph("wallet", "Wallet with a card tucked in and a clasp", _WALLET),
         Glyph("cloud-down", "Cloud with a download arrow", _CLOUD_DOWN),
         Glyph("barbell", "Barbell with plates and collars", _BARBELL),
         Glyph("clock", "Clock face with hands", _CLOCK),

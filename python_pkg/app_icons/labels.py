@@ -65,6 +65,8 @@ LABELS: Final[dict[str, str]] = {
     "ksiegowosc": "Books",
     # Provisional (asked kuhy, 2026-12-19): "MarginCall" fits both rules.
     "margin_call": "MarginCall",
+    # Provisional (asked kuhy, 2026-12-20): Polish like the app's tabs.
+    "personal_finance": "Finanse",
 }
 
 

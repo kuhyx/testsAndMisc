@@ -45,6 +45,13 @@ _EXPECTED: dict[str, tuple[str, str, bool, str, str]] = {
         "src/margin-call/app",
         "MarginCall",
     ),
+    "personal_finance": (
+        "wallet",
+        "personal-finance",
+        False,
+        "src/personal-finance",
+        "Finanse",
+    ),
 }
 
 
@@ -92,6 +99,8 @@ class TestLateAppEntries:
         ("calculator", 1, 4),  # wall, three keys, wall
         ("bag-down", 0, 3),  # handle, top edge, arrow, bottom edge
         ("paint-roller", 0, 1),
+        ("wallet", 0, 2),  # card top to body top, body top to bottom
+        ("wallet", 1, 1),  # left wall to the clasp
         ("candles-down", 1, 2),  # body to body, twice  # roller cover to the arm
     ],
 )
