@@ -1,0 +1,30 @@
+{
+  "intent": "tunedeck's phone app hands big downloads to the PC encoder (tunedeck_desktop/encoder.py on tcp/8779) from the home LAN and over WireGuard, never from the internet.",
+  "scope": [
+    "linux_configuration/features: setup_wireguard_ssh.sh, lib/wg_firewall.sh, lib/wg_sshd.sh (usage), lib/tests/test_wg_firewall.sh",
+    "Every other rule and flag unchanged; the port is closed unless the flag is set"
+  ],
+  "changes": [
+    "New persisted flag ALLOW_TUNEDECK_ENCODER and subcommand allow-tunedeck-encoder, following allow-cs2-coach: renders 'ip saddr <LAN> tcp dport 8779 accept' and 'iifname wg0 tcp dport 8779 accept'",
+    "test_wg_firewall.sh: unset renders no 8779 rule; set renders the LAN and wg0 rules"
+  ],
+  "verification": [
+    {
+      "command": "bash linux_configuration/features/lib/tests/test_wg_firewall.sh",
+      "result": "pass",
+      "evidence": "test_wg_firewall.sh: 43 passed, 0 failed"
+    },
+    {
+      "command": "sudo linux_configuration/features/setup_wireguard_ssh.sh allow-tunedeck-encoder; sudo nft list chain inet filter input",
+      "result": "pass",
+      "evidence": "Opened tcp/8779 from 192.168.1.0/24 and wg0 (persisted); sshd active; input chain has the two 8779 rules after 8765"
+    }
+  ],
+  "risks": [
+    "The encoder is reachable from the LAN: it answers 403 to anything without the token (X-Tunedeck-Token, 192-bit, ~/.local/state/tunedeck/encode_token, 0600)"
+  ],
+  "rollback": [
+    "git revert this commit, set ALLOW_TUNEDECK_ENCODER=false in the saved config and re-run any allow-* subcommand to re-render",
+    "Check sudo nft list chain inet filter input has no dport 8779 rule"
+  ]
+}

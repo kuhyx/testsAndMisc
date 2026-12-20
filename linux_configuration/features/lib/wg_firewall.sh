@@ -50,6 +50,13 @@ render_nftables_ruleset() {
 		coach_rule=$'\n\t\tip saddr '"${LAN_SUBNET}"$' tcp dport 8765 accept'
 		coach_rule+=$'\n\t\tiifname "'"${WG_IFACE}"$'" tcp dport 8765 accept'
 	fi
+	# tunedeck's PC shrink encoder (tunedeck_desktop/encoder.py, token-gated):
+	# the phone hands it downloads to re-encode, from the LAN and over WireGuard.
+	local encoder_rule=""
+	if [[ ${ALLOW_TUNEDECK_ENCODER:-false} == "true" ]]; then
+		encoder_rule=$'\n\t\tip saddr '"${LAN_SUBNET}"$' tcp dport 8779 accept'
+		encoder_rule+=$'\n\t\tiifname "'"${WG_IFACE}"$'" tcp dport 8779 accept'
+	fi
 	# DNS-over-TLS (setup_dot_resolver.sh, bound to the WireGuard address):
 	# rendered here so a re-apply keeps it -- a runtime 'nft add rule' did not.
 	local dot_rule=""
@@ -84,7 +91,7 @@ table inet filter {${gw_set}
 		udp dport ${WG_PORT} accept
 
 		iifname "${WG_IFACE}" tcp dport 22 accept
-		ip saddr ${LAN_SUBNET} tcp dport 22 accept${web_rule}${dns_rule}${ha_rule}${poke_rule}${coach_rule}${dot_rule}
+		ip saddr ${LAN_SUBNET} tcp dport 22 accept${web_rule}${dns_rule}${ha_rule}${poke_rule}${coach_rule}${encoder_rule}${dot_rule}
 	}
 	chain forward {
 		type filter hook forward priority 0; policy drop;${gw_forward}
@@ -236,4 +243,12 @@ allow_cs2_coach() {
 	write_nftables_ruleset
 	verify_nftables_then_apply
 	log_ok "Opened tcp/8765 from ${LAN_SUBNET:-the LAN} and ${WG_IFACE} (persisted)."
+}
+
+allow_tunedeck_encoder() {
+	export ALLOW_TUNEDECK_ENCODER=true
+	save_config
+	write_nftables_ruleset
+	verify_nftables_then_apply
+	log_ok "Opened tcp/8779 from ${LAN_SUBNET:-the LAN} and ${WG_IFACE} (persisted)."
 }

@@ -1,0 +1,11 @@
+{
+  "title": "Firewall flag for tunedeck's PC shrink encoder (tcp/8779, LAN + WireGuard)",
+  "objective": "Open tcp/8779 to the LAN subnet and the WireGuard interface through the firewall's owner script (never a hand edit of /etc/nftables.conf), persisted so every later re-render keeps it. Success: the tunedeck phone app reaches tunedeck_desktop/encoder.py at 192.168.1.43:8779 / 10.8.0.1:8779; the port stays closed to the internet.",
+  "acceptance_criteria": [
+    "allow-tunedeck-encoder saves ALLOW_TUNEDECK_ENCODER=true and applies the ruleset",
+    "The rendered ruleset has the LAN and wg0 8779 rules only when the flag is true",
+    "test_wg_firewall.sh passes"
+  ],
+  "out_of_scope": ["The encoder's own auth (tunedeck repo: desktop/tunedeck_desktop/encoder.py)"],
+  "verifier": "bash linux_configuration/features/lib/tests/test_wg_firewall.sh"
+}
