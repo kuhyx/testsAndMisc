@@ -22,6 +22,10 @@ font pango:System San Francisco Display, FontAwesome 8
 # Start XDG autostart .desktop files using dex. See also
 # https://wiki.archlinux.org/index.php/XDG_Autostart
 exec --no-startup-id dex --autostart --environment i3
+# dex is not installed, so ~/.config/autostart never runs: start the one entry that must
+# run at login directly (cc-token-lens cc_revive.py reopens the Claude sessions a reboot cut
+# off; kuhy, 2026-12-20). It skips sessions of this boot, so a second run does nothing.
+exec --no-startup-id sleep 8 && /usr/bin/python3 /home/kuhy/.claude/scripts/cc_revive.py boot
 # Refresh the DISPLAY/XAUTHORITY the systemd --user manager and D-Bus activation
 # hand to units (e.g. xfce4-notifyd) on every i3 start.
 exec --no-startup-id dbus-update-activation-environment --systemd DISPLAY XAUTHORITY
