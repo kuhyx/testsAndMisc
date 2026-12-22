@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Interview-style SQL drills with a PostgreSQL database that runs in your browser."
+    />
+    <title>SQL drills</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header>
+      <h1>SQL drills</h1>
+      <p id="progress"></p>
+    </header>
+    <nav aria-label="Drills">
+      <label for="pick">Drill</label>
+      <select id="pick"></select>
+      <ol id="list"></ol>
+    </nav>
+    <main>
+      <h2 id="title">Loading drills…</h2>
+      <div id="task"></div>
+      <details open>
+        <summary>Schema and data</summary>
+        <pre id="schema"></pre>
+      </details>
+      <section id="write" hidden>
+        <h3>Expected output (first rows)</h3>
+        <div id="sample" class="scroll"></div>
+        <p class="note">
+          The database here is PostgreSQL; the tasks were written for MySQL. Use
+          the PostgreSQL function for the job (<code>to_char</code>,
+          <code>to_timestamp</code>, …). Answers are compared by value, in order.
+          Where MySQL shows <code>AVG</code> with 4 decimals, round to 4.
+        </p>
+        <label for="sql">Your query</label>
+        <textarea
+          id="sql"
+          rows="8"
+          spellcheck="false"
+          autocapitalize="off"
+          autocomplete="off"
+          autocorrect="off"
+          placeholder="SELECT …"
+        ></textarea>
+        <div class="actions">
+          <button id="run" type="button" class="primary">Run &amp; check</button>
+          <span id="engine" role="status">Loading PostgreSQL…</span>
+        </div>
+      </section>
+      <section id="predict" hidden>
+        <h3>Query to predict</h3>
+        <pre id="query"></pre>
+        <p class="note">
+          Type what <strong>MySQL</strong> prints: one row per line, cells
+          separated by a comma or a tab. <code>NULL</code> for null,
+          <code>error</code> if the query fails.
+        </p>
+        <label for="guess">Your prediction</label>
+        <textarea
+          id="guess"
+          rows="5"
+          spellcheck="false"
+          autocapitalize="off"
+          autocomplete="off"
+          autocorrect="off"
+        ></textarea>
+        <div class="actions">
+          <button id="check" type="button" class="primary">Check</button>
+        </div>
+      </section>
+      <section id="result" aria-live="polite"></section>
+      <div class="actions">
+        <button id="prev" type="button">← Previous</button>
+        <button id="next" type="button">Next →</button>
+      </div>
+    </main>
+    <script type="module" src="app.js"></script>
+  </body>
+</html>

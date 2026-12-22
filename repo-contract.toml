@@ -1,0 +1,12 @@
+# Repo-contract settings, read by ~/src/utils/repo_contract.
+# [[site_app]]: the browser versions served at kuhy.duckdns.org/apps
+# (rules: ~/src/utils/site_app/CLAUDE.md).
+
+[[site_app]]
+name = "sql-drills"
+title = "SQL drills"
+summary = "Interview-style SQL exercises, checked by a PostgreSQL that runs inside your browser."
+kind = "tool"
+build = "scripts/build_site_app_sql_drills.sh"
+dist = "build/site/sql-drills"
+limits = "The database is PostgreSQL (the command-line tool defaults to MySQL 8); answers are compared by value. The first load downloads about 16 MB."

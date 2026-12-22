@@ -1,0 +1,27 @@
+{
+  "intent": "Publish a browser version of sql_drills under kuhy.duckdns.org/apps/sql-drills/.",
+  "scope": ["python_pkg/sql_drills_site, its test, scripts/build_site_app_sql_drills.sh, repo-contract.toml", "No change to the command-line tool or the website server"],
+  "changes": [
+    "Static page that grades drills with PGlite in a worker",
+    "Build script that exports the drills of the pinned sql_drills package"
+  ],
+  "verification": [
+    {
+      "command": "node --test python_pkg/sql_drills_site/*.test.mjs",
+      "result": "pass",
+      "evidence": "3/3 pass"
+    },
+    {
+      "command": "pytest python_pkg/sql_drills/tests",
+      "result": "pass",
+      "evidence": "21 passed"
+    },
+    {
+      "command": "python3 site_app/publish.py --repo . --check",
+      "result": "pass",
+      "evidence": "sql-drills: passed (phone loads 16.7 MB)"
+    }
+  ],
+  "risks": ["PostgreSQL differs from MySQL, which the tasks were written for", "First load downloads about 16 MB"],
+  "rollback": ["Revert the commit and publish again", "Check that the other apps under /apps/ still load"]
+}

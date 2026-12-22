@@ -1,0 +1,12 @@
+{
+  "title": "Browser version of sql_drills at kuhy.duckdns.org/apps/sql-drills/",
+  "objective": "A visitor solves the shared SQL drills in the browser, checked by PostgreSQL (PGlite) running in the page, with progress kept in browser storage and no backend.",
+  "acceptance_criteria": [
+    "scripts/build_site_app_sql_drills.sh builds a static folder that passes utils site_app/publish.py --check",
+    "A write drill is graded as pass or with a diff; a predict drill is graded",
+    "Drafts, solved marks and the current drill survive a reload",
+    "The command-line tool is unchanged"
+  ],
+  "out_of_scope": ["MySQL in the browser", "Changes to the shared sql_drills package or the website server"],
+  "verifier": "node --test python_pkg/sql_drills_site/*.test.mjs; pytest python_pkg/sql_drills/tests"
+}
