@@ -54,12 +54,16 @@ resize_live() {
 	# udev probes the freed device after swapoff and holds it open for a moment
 	# ("Device or resource busy" on reset), so settle and retry the restart:
 	# ExecStop resets the device, ExecStart recreates it from the new conf.
+	# A restart that failed leaves the unit failed, and a failed unit has no
+	# ExecStop on the next restart: the device would keep its old size and
+	# every later start would find it busy. So a failed try resets it here.
 	local try
 	for try in 1 2 3 4 5; do
 		as_root udevadm settle
 		as_root systemctl restart systemd-zram-setup@zram0.service && break
 		((try < 5)) || ss_die "zram0 stayed busy after 5 resets"
 		sleep 1
+		echo 1 | as_root tee "${ZRAM_SYSFS}/reset" >/dev/null 2>&1 || true
 	done
 	as_root systemctl start dev-zram0.swap 2>/dev/null || true
 }

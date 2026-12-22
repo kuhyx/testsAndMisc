@@ -117,6 +117,25 @@ _t_eq 0 "$?" "setup_zram ZRAM_SIZE_MIB: exits 0"
 _t_eq $((4370 * 1024 * 1024)) "$(cat "${ZRAM_SYSFS}/disksize")" "setup_zram ZRAM_SIZE_MIB: zram0 sized to it"
 _t_contains "$(cat "$ZRAM_CONF")" "zram-size = 4370" "setup_zram ZRAM_SIZE_MIB: conf carries it"
 
+echo "a failed restart leaves the unit failed: the device is reset by hand"
+_sw_machine zswap
+_t_stub_stdin systemctl <<'STUB'
+case "$*" in
+"restart systemd-zram-setup@zram0.service")
+	[[ -e "${ZRAM_SYSFS}/reset" ]] || { echo "Device or resource busy" >&2; exit 1; }
+	size="$(sed -n 's/^zram-size *= *//p' "$ZRAM_CONF")"
+	echo $(((size) * 1024 * 1024)) >"${ZRAM_SYSFS}/disksize" ;;
+"start dev-zram0.swap") echo /dev/zram0 >>"${LIB_TEST_DEV}/swaps" ;;
+esac
+exit 0
+STUB
+ZRAM_SIZE_MIB=4370 _t_run bash "$ZRAM"
+_t_eq 0 "$?" "setup_zram failed restart: exits 0"
+_t_eq 1 "$(cat "${ZRAM_SYSFS}/reset" 2>/dev/null)" "setup_zram failed restart: wrote 1 to the device's reset"
+_t_eq $((4370 * 1024 * 1024)) "$(cat "${ZRAM_SYSFS}/disksize")" "setup_zram failed restart: zram0 sized on the next try"
+rm -f "${ZRAM_SYSFS}/reset"
+_sw_stubs
+
 echo "stale grub.cfg is rebuilt, zswap -> zram (C3)"
 _sw_grub zswap
 sed -i "s/${ZSWAP_TOKENS}/zswap.enabled=0/" "$GRUB_DEFAULT_FILE"

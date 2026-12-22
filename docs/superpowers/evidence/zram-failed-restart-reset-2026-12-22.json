@@ -1,0 +1,30 @@
+{
+  "intent": "setup_zram.sh can resize zram0 even when the first restart of its unit fails, so a PC is never left with no zram swap.",
+  "scope": [
+    "linux_configuration/fixes/setup_zram.sh (resize_live retry loop)",
+    "linux_configuration/fixes/lib/tests/test_swap_switch.sh (one new case, 3 checks)",
+    "Non-goal: the zram size rule and the zswap path stay as they are"
+  ],
+  "changes": [
+    "After a failed `systemctl restart systemd-zram-setup@zram0`, the loop writes 1 to /sys/block/zram0/reset before the next try. A failed unit has no ExecStop on restart, so without this the device kept its old size and every later start ended in 'Device or resource busy'."
+  ],
+  "verification": [
+    {
+      "command": "bash linux_configuration/fixes/lib/tests/test_swap_switch.sh",
+      "result": "pass",
+      "evidence": "71 passed, 0 failed (3 new 'failed restart' checks; the stub restart fails until the reset file is written)"
+    },
+    {
+      "command": "yoga11e vmbox sandbox (8 GB, kernel 7.3.9): sudo env ZRAM_SIZE_MIB=8000 bash setup_zram.sh, then run_all.sh tune (8600 MiB)",
+      "result": "pass",
+      "evidence": "Before the fix a resize 8601 -> 8600 MiB ended with 'zram0 stayed busy after 5 resets' and no zram swap. After it both resizes exit 0 and swapon shows /dev/zram0 8.4G prio 100."
+    }
+  ],
+  "risks": [
+    "The reset is written only after swapoff and only after a failed restart; a write that fails is ignored and the loop still stops after 5 tries"
+  ],
+  "rollback": [
+    "git revert this commit",
+    "Check: bash linux_configuration/fixes/lib/tests/test_swap_switch.sh passes"
+  ]
+}
