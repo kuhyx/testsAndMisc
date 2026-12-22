@@ -1,0 +1,11 @@
+{
+  "title": "Browser versions of js_anki and random_jpg at kuhy.duckdns.org/apps/",
+  "objective": "A visitor studies the JavaScript method cards and makes random JPEG files in the browser, with no backend.",
+  "acceptance_criteria": [
+    "Both build scripts make static folders that pass utils site_app/publish.py --check",
+    "Card progress and image settings survive a reload",
+    "The command-line tools are unchanged"
+  ],
+  "out_of_scope": ["Anki's own scheduler", "Changes to the website server"],
+  "verifier": "node --test python_pkg/{js_anki_site,random_jpg_site}/*.test.mjs; pytest python_pkg/js_anki/tests"
+}

@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Flashcards for JavaScript array and string methods, with runnable examples and spaced repetition."
+    />
+    <title>JavaScript method cards</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="base.css" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <h1>JavaScript method cards</h1>
+    <p class="note">
+      Arrays, strings and everyday idioms. Answer in your head, reveal, then say
+      how it went.
+    </p>
+    <div class="actions">
+      <select id="family" aria-label="Deck">
+        <option value="all">All cards</option>
+        <option value="array">Array</option>
+        <option value="string">String</option>
+        <option value="extras">Extras</option>
+      </select>
+      <label class="check"><input id="rare" type="checkbox" /> rare too</label>
+    </div>
+    <p id="counts" role="status">Loading cards…</p>
+    <main id="card" hidden>
+      <div id="front" class="face"></div>
+      <div class="actions">
+        <button id="reveal" type="button" class="primary wide">
+          Show answer
+        </button>
+      </div>
+      <div id="back" class="face" hidden></div>
+      <div id="grades" class="actions" hidden>
+        <button type="button" data-grade="again">Again</button>
+        <button type="button" data-grade="good" class="primary">Good</button>
+        <button type="button" data-grade="easy">Easy</button>
+      </div>
+      <details id="try" hidden>
+        <summary>Try the example</summary>
+        <textarea
+          id="code"
+          rows="4"
+          aria-label="Example code"
+          spellcheck="false"
+          autocapitalize="off"
+          autocomplete="off"
+          autocorrect="off"
+        ></textarea>
+        <div class="actions">
+          <button id="run" type="button">Run</button>
+        </div>
+        <pre id="output" aria-live="polite"></pre>
+      </details>
+    </main>
+    <p id="done" hidden>Nothing left for now. Come back tomorrow.</p>
+    <footer class="actions">
+      <a class="button" href="js_cards.apkg" download>Download Anki deck</a>
+      <button id="reset" type="button">Reset progress</button>
+    </footer>
+    <script type="module" src="app.js"></script>
+  </body>
+</html>

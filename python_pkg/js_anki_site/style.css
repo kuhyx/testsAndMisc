@@ -1,0 +1,43 @@
+#family {
+  flex: 1;
+}
+.check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+}
+.check input {
+  width: 22px;
+  min-height: 22px;
+}
+.face {
+  margin-top: 12px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  font-size: 19px;
+  overflow-wrap: anywhere;
+}
+.gotcha {
+  margin-top: 10px;
+  color: #f0b429;
+}
+.res {
+  color: var(--good);
+  font-family: ui-monospace, monospace;
+}
+.wide,
+#grades button {
+  flex: 1;
+}
+summary {
+  min-height: 44px;
+  padding: 10px 0;
+  cursor: pointer;
+}
+footer {
+  margin-top: 32px;
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}

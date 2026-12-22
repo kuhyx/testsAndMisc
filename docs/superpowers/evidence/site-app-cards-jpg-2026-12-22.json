@@ -1,0 +1,38 @@
+{
+  "intent": "Publish browser versions of js_anki and random_jpg under kuhy.duckdns.org/apps/.",
+  "scope": [
+    "python_pkg/js_anki_site, python_pkg/random_jpg_site, python_pkg/site_base, two build scripts, repo-contract.toml",
+    "No change to the command-line tools or the website server"
+  ],
+  "changes": [
+    "js-cards: flashcards built from the js_anki data, with the Anki deck as a download",
+    "random-jpg: canvas version of the image generator with the same size and block rules"
+  ],
+  "verification": [
+    {
+      "command": "node --test python_pkg/{js_anki_site,random_jpg_site}/*.test.mjs",
+      "result": "pass",
+      "evidence": "4/4 pass"
+    },
+    {
+      "command": "pytest python_pkg/js_anki/tests",
+      "result": "pass",
+      "evidence": "25 passed"
+    },
+    {
+      "command": "python3 site_app/publish.py --repo . --check",
+      "result": "pass",
+      "evidence": "js-cards and random-jpg passed"
+    },
+    {
+      "command": "Playwright walk at 390x844 with touch and at 1280x800",
+      "result": "pass",
+      "evidence": "progress and settings survive reload, no console errors"
+    }
+  ],
+  "risks": [
+    "The review schedule is simpler than Anki's",
+    "Browser JPEG sizes differ from Pillow's"
+  ],
+  "rollback": ["Revert the commit and publish again"]
+}
