@@ -1,0 +1,31 @@
+{
+  "intent": "Strangers can open a browser version of kuhy's repos at kuhy.duckdns.org/apps/<name>/, with no backend behind it.",
+  "scope": [
+    "linux_configuration/features/lib/static_site_caddy.sh, lib/website_build.sh and their two tests",
+    "No change to the edge, the ports or the other site's routes"
+  ],
+  "changes": [
+    "site_apps_caddy renders a handler for /apps/<name>/ and /apps/catalog.json, rooted at a read-only mount of the apps directory",
+    "The policy header is read from utils site_app/headers.py, the one definition the publisher also checks against",
+    "The 404 handler sets its own root, so an error below /apps/ still shows the site's 404 page"
+  ],
+  "verification": [
+    {
+      "command": "linux_configuration/features/lib/tests/e2e_agent_ready_caddy.sh website; ... dice",
+      "result": "pass",
+      "evidence": "website: 28 passed, 0 failed (AgentReady url mode exit 0); dice: 19 passed, 0 failed"
+    },
+    {
+      "command": "bash linux_configuration/features/lib/tests/test_static_site_serve.sh",
+      "result": "pass",
+      "evidence": "static-site serve: 30 passed, 0 failed (the missing-policy case first failed: a die inside nested command substitution was swallowed)"
+    }
+  ],
+  "risks": [
+    "Apps share the site's origin; site_app/sandbox.js keeps their storage apart by name, not by a security boundary"
+  ],
+  "rollback": [
+    "git revert this commit, then setup_personal_website.sh serve",
+    "curl -sI https://kuhy.duckdns.org/apps/catalog.json answers 404 again"
+  ]
+}

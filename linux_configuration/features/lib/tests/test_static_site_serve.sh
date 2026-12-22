@@ -86,10 +86,18 @@ done
 make_dist personal-website
 make_dist archive/kcd2-dice-solver
 
+printf '== website serve needs the apps policy\n'
+_t_eq 1 "$(run_serve setup_personal_website.sh)" "no utils checkout: website serve exits 1"
+_t_has "$(cat "$TEST_TMPDIR/out")" "apps policy" "  ...and names the policy"
+mkdir -p "$TEST_TMPDIR/src/utils/site_app"
+printf 'CSP = "default-src stub-policy"\n' >"$TEST_TMPDIR/src/utils/site_app/headers.py"
+
 printf '== website serve\n'
 _t_eq 0 "$(run_serve setup_personal_website.sh)" "website serve exits 0"
 _t_file_has "$WEB_SERVE/docker-compose.yml" "container_name: personal-website" "website compose rendered"
 _t_file_has "$WEB_SERVE/Caddyfile" 'rel=\\"ai-catalog\\"' "website Caddyfile carries the Link header"
+_t_file_has "$WEB_SERVE/docker-compose.yml" "\./apps:/srv-apps/apps:ro" "the apps directory is mounted"
+_t_file_has "$WEB_SERVE/Caddyfile" "Content-Security-Policy \"default-src stub-policy\"" "the apps policy comes from utils"
 _t_called "docker compose -f $WEB_SERVE/docker-compose.yml up -d --force-recreate" \
 	"website container force-recreated"
 assert_nothing_heavy "website serve"

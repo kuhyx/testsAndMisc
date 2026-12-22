@@ -1,0 +1,15 @@
+{
+  "title": "Serve every repo's browser version at kuhy.duckdns.org/apps/<name>/",
+  "objective": "The website container also serves ~/services/personal-website-serve/apps (filled by utils site_app/publish.py) with a policy that lets a page talk to nothing but its own static files, so visitors' data stays in their browser.",
+  "acceptance_criteria": [
+    "/apps/<name>/ and /apps/catalog.json are served; /apps/<name> redirects to the slash",
+    "Every app response carries the Content-Security-Policy of utils site_app/headers.py; without that file `serve` fails before docker is called",
+    "publish.py's dot directories answer 404",
+    "The rest of the site and the dice site behave as before"
+  ],
+  "out_of_scope": [
+    "The /apps/ page itself (personal-website repo)",
+    "Building the apps (each repo)"
+  ],
+  "verifier": "lib/tests/e2e_agent_ready_caddy.sh website|dice; lib/tests/test_static_site_serve.sh"
+}

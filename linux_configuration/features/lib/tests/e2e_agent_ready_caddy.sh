@@ -116,8 +116,16 @@ else
 	_t_fail "caddy validate"
 fi
 
+APPS="$TEST_TMPDIR/serve/apps"
+mkdir -p "$APPS/demo" "$APPS/.new-demo"
+printf '[]\n' >"$APPS/catalog.json"
+printf '<title>demo app</title>\n' >"$APPS/demo/index.html"
+printf 'secret\n' >"$APPS/.new-demo/index.html"
+printf 'wasm' >"$APPS/demo/big.wasm"
+printf 'precompressed' | gzip -c >"$APPS/demo/big.wasm.gz"
+
 CONTAINER="agent-ready-e2e-$1-$$"
-docker run -d --name "$CONTAINER" --network host \
+docker run -d --name "$CONTAINER" --network host -v "$APPS:/srv-apps/apps:ro" \
 	-v "$TEST_TMPDIR/dist:/srv:ro" -v "$CADDYFILE_OUT:/etc/caddy/Caddyfile:ro" \
 	"$IMAGE" >/dev/null
 for _ in $(seq 1 30); do
@@ -153,6 +161,20 @@ else
 	_t_fail "404 body is dist/404.html"
 fi
 _t_has "$(probe /nope.md)" "404 text/html" "missing .md is a 404 html page, not markdown"
+
+if [[ $1 == website ]]; then
+	printf '== browser apps\n'
+	_t_eq "200 application/json" "$(probe /apps/catalog.json)" "the app list is served"
+	_t_eq "200 text/html; charset=utf-8" "$(probe /apps/demo/)" "an app is served"
+	_t_has "$(cat "$TEST_TMPDIR/body")" "demo app" "  ...from the apps directory"
+	_t_has "$(cat "$TEST_TMPDIR/headers")" "connect-src 'self' data: blob:;" "  ...with the strict policy"
+	_t_eq "308 " "$(probe /apps/demo)" "an app without its slash redirects"
+	_t_has "$(cat "$TEST_TMPDIR/headers")" "Location: /apps/demo/" "  ...to the slash"
+	_t_has "$(probe /apps/demo/nope.js)" "404 text/html" "a missing app file is the site's 404 page"
+	_t_has "$(probe /apps/.new-demo/)" "404 " "publish.py's work directories are not served"
+	encoding="$(curl -s -o /dev/null -D - -H "Accept-Encoding: gzip" "http://127.0.0.1:${PORT}/apps/demo/big.wasm")"
+	_t_has "$encoding" "Content-Encoding: gzip" "a .gz next to the file is sent as is"
+fi
 
 printf '== AgentReady url mode (http://%s via 127.0.0.1:%s)\n' "$HOST" "$PORT"
 status=0

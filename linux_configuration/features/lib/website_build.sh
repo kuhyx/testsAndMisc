@@ -24,6 +24,9 @@ build_website() {
 # --- Phase 6: write the website's static-serve stack ------------------------
 write_website_stack() {
 	ensure_dir "$WEBSITE_DATA_DIR"
+	ensure_dir "$WEBSITE_DATA_DIR/apps"
+	local apps_block
+	apps_block="$(site_apps_caddy)" || exit 1
 	cat >"$WEBSITE_COMPOSE" <<EOF
 # Managed by setup_personal_website.sh — do not edit by hand.
 services:
@@ -34,6 +37,7 @@ services:
     network_mode: host
     volumes:
       - ${WEBSITE_SRC}/dist:/srv:ro
+      - ./apps:/srv-apps/apps:ro
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
 EOF
 
@@ -51,6 +55,7 @@ EOF
 }
 
 :${WEBSITE_PORT} {
+${apps_block}
 $(static_site_caddy_body)
 }
 EOF

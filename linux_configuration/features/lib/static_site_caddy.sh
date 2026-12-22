@@ -71,9 +71,42 @@ static_site_caddy_body() {
 	try_files {path} {path}/index.html
 	file_server
 	# The prerendered 404 page, keeping the 404 status.
+	# Its own root: an error below /apps/ arrives with that handler's root set.
 	handle_errors 404 {
+		root * /srv
 		rewrite * /404.html
 		file_server
+	}
+EOF
+}
+
+# The policy header of the browser apps, from the one place that defines it.
+site_apps_policy() {
+	local utils="${HOME}/src/utils"
+	[[ -f "$utils/site_app/headers.py" ]] || die "No $utils/site_app/headers.py: the apps policy lives there."
+	PYTHONPATH="$utils" python3 -c 'from site_app.headers import CSP; print(CSP)'
+}
+
+# Prints the directives for the repos' browser versions, /apps/<name>/, put
+# there by ~/src/utils/site_app/publish.py. /apps/ itself is a page of the
+# website. Dot names (.lock, .new-*, .old-*) are publish.py's own: not served.
+site_apps_caddy() {
+	local policy
+	# errexit does not reach into $(...): without this a missing policy ships as "".
+	policy="$(site_apps_policy)" || return 1
+	cat <<EOF
+	@app_noslash path_regexp slug ^/apps/([a-z0-9-]+)\$
+	redir @app_noslash /apps/{re.slug.1}/ 308
+	@apps path_regexp ^/apps/(catalog\.json\$|[a-z0-9-]+/)
+	handle @apps {
+		root * /srv-apps
+		header Content-Security-Policy "${policy}"
+		header X-Content-Type-Options nosniff
+		header Referrer-Policy no-referrer
+		file_server {
+			precompressed br gzip
+			hide .*
+		}
 	}
 EOF
 }
