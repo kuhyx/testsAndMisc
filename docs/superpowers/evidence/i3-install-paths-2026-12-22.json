@@ -1,0 +1,34 @@
+{
+  "intent": "i3/install.sh installs the i3 config and the i3blocks links again, on a PC with or without a running i3.",
+  "scope": [
+    "linux_configuration/i3/install.sh (paths of the status scripts and of the config, the last reload)",
+    "linux_configuration/tests/test_i3_install.sh (new)",
+    "Non-goal: what the config holds, the packages the installer asks pacman for, the other modules of install_core_system.sh"
+  ],
+  "changes": [
+    "The status scripts are read from linux_configuration/i3blocks (the folder next to i3/), not from i3/i3blocks, which the 2026-08-23 flatten removed.",
+    "The i3 config is the file i3/config: it is copied to ~/.config/i3/config. The old `cp -r i3 ~/.config/` named a folder that the same flatten removed, so the installer failed on every PC from then on.",
+    "`i3-msg reload` is sent only when an i3 answers. With none (a new PC set up from a console or over ssh) the old last line made the whole installer exit 1.",
+    "A missing i3blocks folder stops the installer with a message, before anything is linked."
+  ],
+  "verification": [
+    {
+      "command": "bash linux_configuration/tests/test_i3_install.sh",
+      "result": "pass",
+      "evidence": "PASS on the fix. On the old installer it fails with \"cp: cannot stat 'i3': No such file or directory\". The test runs a copy of i3/ and i3blocks/ with a fake home and stub commands."
+    },
+    {
+      "command": "yoga11e vmbox sandbox (bare Arch, no X, no i3 running): sh ~/src/testsAndMisc/linux_configuration/i3/install.sh",
+      "result": "pass",
+      "evidence": "Before: install_core_system.sh --all listed 'i3 configuration' under Failed (find: 'i3blocks': No such file; cp: cannot stat 'i3'; i3-msg: Could not determine i3 socket path). After: exit 0, ~/.config/i3/config is there with the FontAwesome 8 line, and 21 links in ~/.config/i3blocks point at linux_configuration/i3blocks."
+    }
+  ],
+  "risks": [
+    "On a PC whose ~/.config/i3/config was edited by hand, a run now replaces it with the repo file again (as the installer did before August); the edit has to live in the repo.",
+    "Not run on the main PC: its live config has edits that are not committed yet."
+  ],
+  "rollback": [
+    "git revert this commit",
+    "Check: bash linux_configuration/tests/test_i3_install.sh fails again with \"cannot stat 'i3'\""
+  ]
+}

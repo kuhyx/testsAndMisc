@@ -1,12 +1,24 @@
 #!/bin/sh
 
-# Resolve the directory this script lives in and work from there, so every
-# relative path below (i3blocks/, i3/) resolves no matter where it is invoked.
+# Resolve the directory this script lives in and work from there, so the
+# paths below resolve no matter where it is invoked.
 SCRIPT_DIR=$(
 	unset CDPATH
 	cd -- "$(dirname -- "$0")" && pwd
 )
 cd "$SCRIPT_DIR" || exit 1
+
+# The status scripts are the folder next to this one (linux_configuration/
+# i3blocks), and the i3 config is the file `config` here. Both moved in the
+# 2026-08-23 flatten; this script kept the old i3blocks/ and i3/ and failed
+# on every PC from then on.
+BLOCKS_DIR=$(
+	unset CDPATH
+	cd -- "$SCRIPT_DIR/../i3blocks" && pwd
+) || {
+	echo "i3 install: no i3blocks folder next to $SCRIPT_DIR" >&2
+	exit 1
+}
 
 # Function to detect if the system is Ubuntu
 is_ubuntu() {
@@ -56,7 +68,7 @@ font_size=$(set_font_size)
 
 # Make the i3blocks shell scripts executable (only *.sh — the `config` file
 # and any runtime artifacts must stay non-executable).
-find i3blocks -type f -name '*.sh' -exec chmod +x {} \;
+find "$BLOCKS_DIR" -type f -name '*.sh' -exec chmod +x {} \;
 
 # Deploy i3blocks by SYMLINKING each repo file into ~/.config/i3blocks rather
 # than copying it. A plain `cp -r` here was the source of silent drift: edits
@@ -64,7 +76,7 @@ find i3blocks -type f -name '*.sh' -exec chmod +x {} \;
 # it back to the repo). Symlinks make the repo the single source of truth, so
 # editing a repo script IS editing the deployed one — drift becomes impossible.
 mkdir -p "$HOME/.config/i3blocks"
-for src in "$SCRIPT_DIR"/i3blocks/*; do
+for src in "$BLOCKS_DIR"/*; do
 	[ -f "$src" ] || continue
 	ln -sfn "$src" "$HOME/.config/i3blocks/$(basename "$src")"
 done
@@ -78,6 +90,13 @@ systemctl --user daemon-reload
 
 # i3 config is copied (not symlinked) because it needs a per-machine font-size
 # mutation applied below; symlinking would write that change back into the repo.
-cp -r i3 ~/.config/
-sed -i "s/font pango:System San Francisco Display, FontAwesome [0-9]*/font pango:System San Francisco Display, FontAwesome $font_size/" ~/.config/i3/config
-i3-msg reload
+mkdir -p "$HOME/.config/i3"
+cp "$SCRIPT_DIR/config" "$HOME/.config/i3/config" || exit 1
+sed -i "s/font pango:System San Francisco Display, FontAwesome [0-9]*/font pango:System San Francisco Display, FontAwesome $font_size/" "$HOME/.config/i3/config"
+
+# i3 reads its config when it starts, so only a running i3 needs the reload.
+# With none (a new PC, a console, ssh) there is nothing to tell, and that is
+# not a failed install.
+if i3-msg -t get_version >/dev/null 2>&1; then
+	i3-msg reload
+fi
