@@ -45,6 +45,7 @@ from python_pkg.app_icons._glyph_art_extra import (
 )
 from python_pkg.app_icons._glyph_art_late import (
     _BAG_DOWN,
+    _BUBBLE_TICK,
     _CALCULATOR,
     _CANDLES_DOWN,
     _CROSSHAIR,
@@ -91,6 +92,7 @@ GLYPHS: Final[dict[str, Glyph]] = {
         Glyph("calculator", "Calculator with a display and nine keys", _CALCULATOR),
         Glyph("candles-down", "Three falling candlesticks", _CANDLES_DOWN),
         Glyph("wallet", "Wallet with a card tucked in and a clasp", _WALLET),
+        Glyph("bubble-tick", "Speech bubble holding a tick", _BUBBLE_TICK),
         Glyph("cloud-down", "Cloud with a download arrow", _CLOUD_DOWN),
         Glyph("barbell", "Barbell with plates and collars", _BARBELL),
         Glyph("clock", "Clock face with hands", _CLOCK),

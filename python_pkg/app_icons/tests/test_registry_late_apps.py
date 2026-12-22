@@ -52,6 +52,13 @@ _EXPECTED: dict[str, tuple[str, str, bool, str, str]] = {
         "src/personal-finance",
         "Finanse",
     ),
+    "messenger_check": (
+        "bubble-tick",
+        "messenger-check",
+        False,
+        "src/messenger-check",
+        "MsgCheck",
+    ),
 }
 
 
@@ -101,6 +108,8 @@ class TestLateAppEntries:
         ("paint-roller", 0, 1),
         ("wallet", 0, 2),  # card top to body top, body top to bottom
         ("wallet", 1, 1),  # left wall to the clasp
+        ("bubble-tick", 0, 2),  # top wall to the tick, tick to bottom wall
+        ("bubble-tick", 1, 2),  # left wall to the tick, tick to right wall
         ("candles-down", 1, 2),  # body to body, twice  # roller cover to the arm
     ],
 )

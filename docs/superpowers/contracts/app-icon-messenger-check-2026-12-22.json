@@ -1,0 +1,11 @@
+{
+  "title": "Family launcher icon for messenger-check",
+  "objective": "Register messenger-check in app_icons with a glyph that reads as a checked chat and passes every family and QA rule.",
+  "acceptance_criteria": [
+    "app_icons tests pass at 100% coverage",
+    "icon_qa.py passes all six checks on ~/src/messenger-check",
+    "the repo-contract gate passes on ~/src/messenger-check"
+  ],
+  "out_of_scope": ["Choosing the final launcher name (kuhy's pick)"],
+  "verifier": "pytest python_pkg/app_icons; icon_qa.py; scripts/check_repo_contract.sh"
+}

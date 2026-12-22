@@ -1,8 +1,9 @@
 """Glyphs of the apps made after the lean-session switch (2026-12-18).
 
-remont, app-store, cs2-coach, pacman-yay-gui, ksiegowosc and personal-finance
-shipped with no icon because nothing told the session to draw one. The repo-contract gate
-now fails a Flutter app with no family foreground, so each got a glyph here.
+remont, app-store, cs2-coach, pacman-yay-gui, ksiegowosc, personal-finance and
+messenger-check shipped with no icon because nothing told the session to draw
+one. The repo-contract gate now fails a Flutter app with no family foreground,
+so each got a glyph here.
 """
 
 from __future__ import annotations
@@ -113,3 +114,19 @@ _WALLET = """\
 A 72 72 0 0 1 752 800 L 272 800 A 72 72 0 0 1 200 728 L 200 412 \
 A 72 72 0 0 1 272 340 Z"/>
     <rect fill="{{ACCENT}}" stroke="none" x="600" y="500" width="260" height="140" rx="28"/>"""
+
+
+# A speech bubble holding a tick -- messenger-check, which checks whether the
+# phone can reach Messenger's servers: the chat, checked.
+#
+# Geometry: stroked bubble x=208..816, y=232..680 (corner r=96) with a tail
+# that leaves the bottom wall at x=496, runs to its tip (352,808) and back up
+# at x=352; the tick (384,456)->(468,540)->(640,372) sits 140px
+# (centrelines) from the top and bottom walls. After the fit shrinks the
+# drawing that leaves 41px of clear field between tick and bubble: clear of
+# MIN_NEGATIVE_SPACE=36.
+_BUBBLE_TICK = """\
+    <path d="M 304 232 L 720 232 A 96 96 0 0 1 816 328 L 816 584 \
+A 96 96 0 0 1 720 680 L 496 680 L 352 808 L 352 680 L 304 680 \
+A 96 96 0 0 1 208 584 L 208 328 A 96 96 0 0 1 304 232 Z"/>
+    <path d="M 384 456 L 468 540 L 640 372"/>"""

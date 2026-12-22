@@ -172,4 +172,13 @@ MORE_APPS: Final[tuple[AppIcon, ...]] = (
         # Android first; `flutter run -d linux` is only the dev loop.
         linux=False,
     ),
+    AppIcon(
+        key="messenger_check",
+        repo=_HOME / "src/messenger-check",
+        accent="#B8862E",
+        glyph="bubble-tick",
+        icon_name="messenger-check",
+        # Android only: it reads the phone's own hosts file and resolver.
+        linux=False,
+    ),
 )

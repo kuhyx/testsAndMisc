@@ -1,0 +1,39 @@
+{
+  "intent": "messenger-check (does this phone block Messenger's servers right now?) gets a family launcher icon and a valid launcher name.",
+  "scope": [
+    "python_pkg/app_icons: new bubble-tick glyph, messenger_check app entry, label, registry test",
+    "Label MsgCheck is provisional until kuhy picks"
+  ],
+  "changes": [
+    "_glyph_art_late.py: _BUBBLE_TICK, a stroked speech bubble with a tail and a tick inside",
+    "glyphs.py, _apps_more.py, labels.py: register the glyph, the app (~/src/messenger-check) and the label",
+    "tests/test_registry_late_apps.py: entry facts + negative space at final scale for the new glyph"
+  ],
+  "verification": [
+    {
+      "command": "python3 -m pytest python_pkg/app_icons --cov=python_pkg.app_icons",
+      "result": "pass",
+      "evidence": "203 passed, TOTAL 100%"
+    },
+    {
+      "command": "icon_qa.py ~/src/messenger-check --check bw|px48|px16|bg|accent|svg",
+      "result": "pass",
+      "evidence": "IoU 0.990; 2 blobs/1 hole at 1024 and 48px; 16px ratio 1.01; contrast 3.24/6.49; accent only; svg diff 0.00"
+    },
+    {
+      "command": "scipy distance transform between the tick and the bubble on the fitted 1024px render",
+      "result": "pass",
+      "evidence": "smallest gap 41px (MIN_NEGATIVE_SPACE is 36); centre-line gaps 126/61 down and 106/176 across"
+    },
+    {
+      "command": "~/src/messenger-check/scripts/check_repo_contract.sh",
+      "result": "pass",
+      "evidence": "exit 0 with android:label MsgCheck and assets/icon/icon_foreground.png in place"
+    }
+  ],
+  "risks": [
+    "Label may change once kuhy picks a name",
+    "kuhy may drop the app; then this entry and glyph go too"
+  ],
+  "rollback": ["git revert the commit", "re-run the app_icons tests"]
+}
