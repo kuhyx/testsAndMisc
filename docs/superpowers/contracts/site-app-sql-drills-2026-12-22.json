@@ -7,6 +7,9 @@
     "Drafts, solved marks and the current drill survive a reload",
     "The command-line tool is unchanged"
   ],
-  "out_of_scope": ["MySQL in the browser", "Changes to the shared sql_drills package or the website server"],
+  "out_of_scope": [
+    "MySQL in the browser",
+    "Changes to the shared sql_drills package or the website server"
+  ],
   "verifier": "node --test python_pkg/sql_drills_site/*.test.mjs; pytest python_pkg/sql_drills/tests"
 }
