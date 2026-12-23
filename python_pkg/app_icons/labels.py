@@ -70,6 +70,7 @@ LABELS: Final[dict[str, str]] = {
     # Provisional (asked kuhy, 2026-12-22): "Messenger check" breaks both
     # the letters-only and the 10-char rule.
     "messenger_check": "MsgCheck",
+    "mail_client": "Mail",
 }
 
 

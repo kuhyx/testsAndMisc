@@ -181,4 +181,13 @@ MORE_APPS: Final[tuple[AppIcon, ...]] = (
         # Android only: it reads the phone's own hosts file and resolver.
         linux=False,
     ),
+    AppIcon(
+        key="mail_client",
+        repo=_HOME / "src/mail-client",
+        accent="#B8862E",
+        glyph="envelope",
+        icon_name="mail-client",
+        # The same Flutter build runs on Android and the Linux desktop.
+        linux=True,
+    ),
 )

@@ -1,0 +1,30 @@
+{
+  "intent": "mail-client (kuhy's own Gmail and Proton client for Android and Linux) gets a family launcher icon and the launcher name Mail.",
+  "scope": [
+    "python_pkg/app_icons: new envelope glyph, mail_client app entry, label, registry test"
+  ],
+  "changes": [
+    "_glyph_art_late.py: _ENVELOPE, a stroked envelope with a pointed flap",
+    "glyphs.py, _apps_more.py, labels.py: register the glyph, the app (~/src/mail-client) and the label",
+    "tests/test_registry_late_apps.py: entry facts + negative space at final scale for the new glyph"
+  ],
+  "verification": [
+    {
+      "command": "python3 -m pytest python_pkg/app_icons --cov=python_pkg.app_icons",
+      "result": "pass",
+      "evidence": "208 passed, TOTAL 100%"
+    },
+    {
+      "command": "icon_qa.py <mail-client worktree> --check bw|px48|px16|bg|accent|svg",
+      "result": "pass",
+      "evidence": "IoU 0.996; 1 blob/2 holes at 1024 and 48px; 16px ratio 0.96; contrast 3.24/6.49; accent only; svg diff 0.00"
+    },
+    {
+      "command": "_row_gaps('envelope') on the fitted 1024px render",
+      "result": "pass",
+      "evidence": "centre-line gaps 134/72 down and 129/129 across (MIN_NEGATIVE_SPACE is 36)"
+    }
+  ],
+  "risks": ["None known: a new entry, no other app's icon changes"],
+  "rollback": ["git revert the commit", "re-run the app_icons tests"]
+}

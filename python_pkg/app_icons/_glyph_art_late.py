@@ -130,3 +130,15 @@ _BUBBLE_TICK = """\
 A 96 96 0 0 1 720 680 L 496 680 L 352 808 L 352 680 L 304 680 \
 A 96 96 0 0 1 208 584 L 208 328 A 96 96 0 0 1 304 232 Z"/>
     <path d="M 384 456 L 468 540 L 640 372"/>"""
+
+
+# A closed envelope -- mail-client, which reads and sends mail.
+#
+# Geometry: stroked body x=152..872, y=272..752 (rx 72); the flap runs from
+# just inside the top corners down to (512,560), 192px above the bottom wall
+# and 288px below the top one, so nothing closes up after the fit.
+_ENVELOPE = """\
+    <path d="M 224 272 L 800 272 A 72 72 0 0 1 872 344 L 872 680 \
+A 72 72 0 0 1 800 752 L 224 752 A 72 72 0 0 1 152 680 L 152 344 \
+A 72 72 0 0 1 224 272 Z"/>
+    <path d="M 176 300 L 512 560 L 848 300"/>"""

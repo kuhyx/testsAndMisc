@@ -1,4 +1,4 @@
-"""Tests for the five apps iconed on 2026-12-18 (see ``_glyph_art_late``).
+"""Tests for the apps iconed since 2026-12-18 (see ``_glyph_art_late``).
 
 Each glyph renders through the real pipeline into ``tmp_path`` (never the
 app's own repo), and its gaps are measured at the final fitted scale, where
@@ -59,6 +59,7 @@ _EXPECTED: dict[str, tuple[str, str, bool, str, str]] = {
         "src/messenger-check",
         "MsgCheck",
     ),
+    "mail_client": ("envelope", "mail-client", True, "src/mail-client", "Mail"),
 }
 
 
@@ -110,6 +111,7 @@ class TestLateAppEntries:
         ("wallet", 1, 1),  # left wall to the clasp
         ("bubble-tick", 0, 2),  # top wall to the tick, tick to bottom wall
         ("bubble-tick", 1, 2),  # left wall to the tick, tick to right wall
+        ("envelope", 0, 2),  # top wall to the flap, flap to bottom wall
         ("candles-down", 1, 2),  # body to body, twice  # roller cover to the arm
     ],
 )

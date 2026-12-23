@@ -1,0 +1,10 @@
+{
+  "title": "Family launcher icon for mail-client",
+  "objective": "Register mail-client in app_icons with a glyph that reads as mail and passes every family and QA rule.",
+  "acceptance_criteria": [
+    "app_icons tests pass at 100% coverage",
+    "icon_qa.py passes all six checks on the mail-client checkout"
+  ],
+  "out_of_scope": ["The app itself (kuhyx/mail-client)"],
+  "verifier": "pytest python_pkg/app_icons; icon_qa.py"
+}
