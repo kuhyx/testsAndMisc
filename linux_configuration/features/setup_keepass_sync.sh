@@ -5,7 +5,8 @@
 # working vault at ~/data/Keepass/Passwords.kdbx and syncs it to the canonical copy
 # on the dufs server over WebDAV, at the moment you open KeePass. You open the
 # vault with a single command — `keepass-open` — on every machine. The phone
-# uses KeePassDX (same idea: enter password → Synchronize over WebDAV → use).
+# uses KeePassDX, which has no network access: keepass_phone.sh merges its copy
+# over adb, on every keepass-open and on its own as `keepass-phone`.
 #
 # The vault MASTER password is never stored — you type it into keepass-open,
 # which holds it only in memory for that session. Only the dufs *server*
@@ -104,6 +105,8 @@ main() {
 	mkdir -p "$BIN_DIR"
 	ln -sf "$HERE/keepass-open.sh" "$BIN_DIR/keepass-open"
 	OK "installed keepass-open → $BIN_DIR/keepass-open"
+	ln -sf "$HERE/keepass_phone.sh" "$BIN_DIR/keepass-phone"
+	OK "installed keepass-phone → $BIN_DIR/keepass-phone"
 	local cons="$BIN_DIR/keepass-consolidate"
 	cat >"$cons" <<EOF
 #!/bin/bash
@@ -125,9 +128,8 @@ EOF
 
   • Make sure $BIN_DIR is on your PATH.
   • Always open via 'keepass-open' (not the raw KeePassXC icon) so it syncs.
-  • Phone: KeePassDX → open the database from URL (WebDAV):
-      $url
-    then use its Synchronize action after editing.
+  • Phone: plug it into the PC and run   keepass-phone --open
+    (keepass-open does the same merge whenever the phone is on adb).
 ────────────────────────────────────────────────────────────────────────────
 EOF
 }

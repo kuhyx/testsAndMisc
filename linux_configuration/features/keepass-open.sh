@@ -9,6 +9,7 @@
 #   3. reconcile with the cloud (pull remote + merge + push local) — bidirectional
 #   4. launch KeePassXC on the local vault and wait
 #   5. on close, reconcile once more so this session's edits are published
+#   6. merge with the phone's copy when the phone is on adb
 #
 # The dufs *server* password (transport only, not the vault key) comes from the
 # keyring. Config is read from ~/.config/keepass-sync/config.env (written by
@@ -22,7 +23,10 @@ readonly CONSOLIDATE="$HERE/keepass_consolidate.sh"
 readonly CONFIG="${KP_SYNC_CONFIG:-$HOME/.config/keepass-sync/config.env}"
 
 log() { printf '\033[1;34m[keepass-open]\033[0m %s\n' "$*"; }
-die() { printf '\033[1;31m[keepass-open] ERROR:\033[0m %s\n' "$*" >&2; exit 1; }
+die() {
+	printf '\033[1;31m[keepass-open] ERROR:\033[0m %s\n' "$*" >&2
+	exit 1
+}
 
 [[ -f "$CONFIG" ]] || die "config $CONFIG missing — run setup_keepass_sync.sh first"
 # shellcheck source=/dev/null
@@ -38,7 +42,8 @@ if pgrep -x keepassxc >/dev/null 2>&1; then
 fi
 
 # Prompt for the master password (never echoed, never written to disk).
-read -r -s -p "KeePass master password: " KP_MASTER_PW; echo
+read -r -s -p "KeePass master password: " KP_MASTER_PW
+echo
 [[ -n "$KP_MASTER_PW" ]] || die "no password entered"
 export KP_MASTER_PW
 
@@ -54,6 +59,9 @@ keepassxc "$LOCAL_DB" || true
 # 5: publish this session's edits.
 log "closing — publishing your changes…"
 bash "$SYNC" || log "final sync failed; changes will publish on next open"
+
+# 6: the phone copy (no phone on adb = nothing to do).
+bash "$HERE/keepass_phone.sh" || log "phone sync failed; it is retried on next open"
 
 unset KP_MASTER_PW
 log "done."
