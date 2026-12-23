@@ -77,6 +77,14 @@ done
 
 [[ -f "$HOME_A/.config/systemd/user/xfce4-notifyd.service.d/wait-for-x.conf" ]] ||
 	fail "the xfce4-notifyd drop-in is missing"
+cmp -s "$REPO_DIR/i3/systemd/i3-session.target" "$HOME_A/.config/systemd/user/i3-session.target" ||
+	fail "i3-session.target is missing"
+grep -q '^BindsTo=graphical-session.target$' "$HOME_A/.config/systemd/user/i3-session.target" ||
+	fail "i3-session.target does not pull graphical-session.target up"
+grep -qE '^exec .*systemctl --user start i3-session.target$' "$HOME_A/.config/i3/config" ||
+	fail "the i3 config does not start i3-session.target"
+# The user is not kuhy on every PC (EliteBook: kuchy), so no home path is fixed.
+! grep -n '/home/' "$HOME_A/.config/i3/config" || fail "the i3 config names a fixed home folder"
 grep -q '^i3-msg -t get_version' "$CALLS" || fail "the installer did not ask whether i3 runs"
 ! grep -q '^i3-msg reload' "$CALLS" || fail "reload was sent with no i3 running"
 

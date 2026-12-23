@@ -25,10 +25,11 @@ exec --no-startup-id dex --autostart --environment i3
 # dex is not installed, so ~/.config/autostart never runs: start the one entry that must
 # run at login directly (cc-token-lens cc_revive.py reopens the Claude sessions a reboot cut
 # off; kuhy, 2026-12-20). It skips sessions of this boot, so a second run does nothing.
-exec --no-startup-id sleep 8 && /usr/bin/python3 /home/kuhy/.claude/scripts/cc_revive.py boot
+exec --no-startup-id sleep 8 && /usr/bin/python3 $HOME/.claude/scripts/cc_revive.py boot
 # Refresh the DISPLAY/XAUTHORITY the systemd --user manager and D-Bus activation
-# hand to units (e.g. xfce4-notifyd) on every i3 start.
-exec --no-startup-id dbus-update-activation-environment --systemd DISPLAY XAUTHORITY
+# hand to units (e.g. xfce4-notifyd) on every i3 start. Then i3-session.target brings up
+# graphical-session.target: without it workout-locker counts as not armed (EliteBook, 2026-12-23).
+exec --no-startup-id dbus-update-activation-environment --systemd DISPLAY XAUTHORITY && systemctl --user start i3-session.target
 # The night lockdown and away mode close the desktop on purpose and save its windows first:
 # open them again (a no-op when nothing was closed; log: journalctl -t session-resume).
 exec --no-startup-id systemd-cat -t session-resume /usr/local/bin/session-resume restore --closed
@@ -87,17 +88,17 @@ exec --no-startup-id nm-applet
 # why a miscounted week went unnoticed for two of them.
 
 # Keep screen awake and unlocked; also treat controller input as activity
-exec --no-startup-id bash /home/kuhy/src/testsAndMisc/linux_configuration/utils/turn_off_auto_idle_screen_shutdown.sh --watch-controller
+exec --no-startup-id bash $HOME/src/testsAndMisc/linux_configuration/utils/turn_off_auto_idle_screen_shutdown.sh --watch-controller
 
 # Use pactl to adjust volume in PulseAudio.
 set $refresh_i3status killall -SIGUSR1 i3status
-bindsym XF86AudioRaiseVolume exec --no-startup-id /home/kuchy/volume_control.sh up
-bindsym XF86AudioLowerVolume exec --no-startup-id /home/kuchy/volume_control.sh down
+bindsym XF86AudioRaiseVolume exec --no-startup-id bash $HOME/src/testsAndMisc/linux_configuration/utils/volume_control.sh up
+bindsym XF86AudioLowerVolume exec --no-startup-id bash $HOME/src/testsAndMisc/linux_configuration/utils/volume_control.sh down
 bindsym XF86AudioMute exec --no-startup-id pactl set-sink-mute @DEFAULT_SINK@ toggle && $refresh_i3status
 bindsym XF86AudioMicMute exec --no-startup-id pactl set-source-mute @DEFAULT_SOURCE@ toggle && $refresh_i3status
 
 # Add a key binding to toggle the microphone
-bindsym $mod+m exec --no-startup-id /home/kuchy/linux-configuration/scripts/utils/toggle_mic.sh
+bindsym $mod+m exec --no-startup-id bash $HOME/src/testsAndMisc/linux_configuration/utils/toggle_mic.sh
 
 # Use Mouse+$mod to drag floating windows to their wanted position
 floating_modifier $mod
@@ -111,7 +112,7 @@ bindsym $mod+Return exec terminator
 
 # scratchpad calculator: floating popup running the live-calc widget (type
 # math, results appear as you type; Ctrl-D to close)
-bindsym $mod+c exec --no-startup-id /home/kuhy/src/testsAndMisc/linux_configuration/zsh/calc-popup.sh
+bindsym $mod+c exec --no-startup-id $HOME/src/testsAndMisc/linux_configuration/zsh/calc-popup.sh
 for_window [window_role="calc"] floating enable, border pixel 3, resize set 820 px 220 px, move position center
 
 # game recorder (gaming/game_rec.sh, linked by features/setup_game_rec.sh):
@@ -280,8 +281,8 @@ bindsym $mod+d exec "PATH=$HOME/.local/bin:$PATH dmenu_run -nf '#F8F8F2' -nb '#2
 
 # leetcode-guard status tray. Left-click TOGGLES the status window
 # (open/close); right-click gives refresh and quit.
-exec --no-startup-id /usr/bin/python3 /home/kuhy/.config/i3/scripts/leetcode_guard_tray.py
+exec --no-startup-id /usr/bin/python3 $HOME/.config/i3/scripts/leetcode_guard_tray.py
 
 # control-panel fleet tray. Left-click opens the dashboard;
 # right-click lists every service and its own dashboards.
-exec --no-startup-id /usr/bin/python3 /home/kuhy/.config/i3/scripts/control_panel_tray.py
+exec --no-startup-id /usr/bin/python3 $HOME/.config/i3/scripts/control_panel_tray.py

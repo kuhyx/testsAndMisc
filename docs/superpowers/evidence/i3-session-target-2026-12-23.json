@@ -1,0 +1,38 @@
+{
+  "intent": "An i3 login activates graphical-session.target on every PC, so the lock guards that hang on it count as armed, and the i3 config works for a user who is not kuhy (EliteBook: kuchy).",
+  "scope": [
+    "linux_configuration/i3/config",
+    "linux_configuration/i3/install.sh",
+    "linux_configuration/i3/systemd/i3-session.target",
+    "linux_configuration/tests/test_i3_install.sh",
+    "Non-goal: no change of the guards or of what the keys do"
+  ],
+  "changes": [
+    "New user target i3-session.target, BindsTo=graphical-session.target, installed by i3/install.sh and started by the i3 config after the DISPLAY refresh",
+    "Fixed home paths in the i3 config became $HOME; the volume and mic keys point at the scripts in linux_configuration/utils, since the old /home/kuchy paths are gone"
+  ],
+  "verification": [
+    {
+      "command": "bash linux_configuration/tests/test_i3_install.sh",
+      "result": "pass",
+      "evidence": "PASS: test_i3_install.sh; it failed on the three old /home/kuchy paths before they were changed"
+    },
+    {
+      "command": "i3 -C -c linux_configuration/i3/config",
+      "result": "pass",
+      "evidence": "rc 0, no error lines"
+    },
+    {
+      "command": "systemd-analyze --user verify linux_configuration/i3/systemd/i3-session.target",
+      "result": "pass",
+      "evidence": "rc 0, no output"
+    }
+  ],
+  "risks": [
+    "A unit WantedBy=graphical-session.target that never ran on a PC before starts at the next login there"
+  ],
+  "rollback": [
+    "git revert the commit, run linux_configuration/i3/install.sh, log in again",
+    "Check: systemctl --user is-active graphical-session.target"
+  ]
+}

@@ -1,0 +1,10 @@
+# i3 has no systemd session of its own, so nothing activates
+# graphical-session.target, and that target refuses a manual start. The i3
+# config starts this one at login, which pulls it up, and with it every unit
+# that is WantedBy=graphical-session.target (the lock guards among them).
+[Unit]
+Description=i3 session
+Documentation=man:systemd.special(7)
+BindsTo=graphical-session.target
+Wants=graphical-session-pre.target
+After=graphical-session-pre.target

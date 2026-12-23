@@ -86,6 +86,8 @@ done
 # (see wait_for_x.sh).
 mkdir -p "$HOME/.config/systemd/user/xfce4-notifyd.service.d"
 cp "$SCRIPT_DIR"/systemd/xfce4-notifyd.service.d/*.conf "$HOME/.config/systemd/user/xfce4-notifyd.service.d/"
+# The target the i3 config starts at login (see the file).
+cp "$SCRIPT_DIR/systemd/i3-session.target" "$HOME/.config/systemd/user/"
 systemctl --user daemon-reload
 
 # i3 config is copied (not symlinked) because it needs a per-machine font-size
