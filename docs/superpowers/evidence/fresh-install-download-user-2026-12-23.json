@@ -13,6 +13,11 @@
   ],
   "verification": [
     {
+      "command": "docker run --rm --cap-add SYS_ADMIN archlinux:base (a fresh Arch root, image made 2026-12-22, pacman 7.1.0): as root, 'pacman -Sy sudo git' with the pacman.conf of Arch, then lines 1 to 79 of main.sh as they are (all of it up to the package lists; lspci replaced by a stub that prints nothing, so no GPU drivers); two cases: the image as it is, and made like the Yoga (userdel alpm, no DownloadUser line)",
+      "result": "pass",
+      "evidence": "As it is (user alpm 979 there): the new lines are skipped, rc=0, /etc/pacman.conf is the file of the repo, 'reflector 2023-5' is installed by a real download. Like the Yoga: 'Creating group alpm with GID 979', 'Creating user alpm (Arch Linux Package Management) with UID 979', /etc/sysusers.d/alpm.conf has the line, rc=0, reflector installed. In both, 'pacman -Sw nano --debug' ends with rc=0, says 'sandboxuser: alpm' and 'filesystem access has been restricted to /var/cache/pacman/pkg/download-.../, Landlock ABI is 11', and the package and its .sig are in the cache. The image has no /etc/sysusers.d either. Without CAP_SYS_ADMIN docker refuses the Landlock step of pacman even with the pacman.conf of Arch itself ('the Landlock ruleset could not be applied: Operation not permitted'), so the capability is for docker, not for the change."
+    },
+    {
       "command": "unshare -rm bash ns_test.sh (fake root, a mount namespace of its own; a scratch folder is bound over /etc: passwd and group with no alpm, no /etc/sysusers.d, a pacman.conf with no DownloadUser line; sudo is a pass-through; the lines of main.sh from 'if ! id -u alpm' to 'sudo cp ./pacman.conf /etc/pacman.conf' run as they are)",
       "result": "pass",
       "evidence": "Before: 'id: alpm: no such user'. Then 'Creating group alpm with GID 973', 'Creating user alpm (Arch Linux Package Management) with UID 973', block rc=0, /etc/pacman.conf has 1 DownloadUser line, and 'pacman -T bash-not-there' with that file gives rc=127 and no error line (it ran). A second run on the same scratch /etc: rc=0, passwd is the same byte for byte, 1 alpm line in passwd and in group."
@@ -39,7 +44,8 @@
     }
   ],
   "risks": [
-    "Not run on a real fresh install. The scratch run used the real systemd-sysusers and the real pacman, but as fake root in a namespace.",
+    "The package lists of main.sh (lines 80 to 208: 301 pacman packages, 100 AUR builds) were not run: the container run stops before them. They call the same pacman with the same file.",
+    "A container that does not allow Landlock (seen with docker and its default rights) fails each download with this file, as it does with the pacman.conf of Arch. The file had no such limit before.",
     "On the main PC the user alpm is there (uid 973), so the new lines are skipped here.",
     "The hang itself was measured on the Yoga only, in a scratch root: pacman-git 7.1.0.r18 with no such line still ran after 40 s, with the line it was done in 2 s. Why that build differs from the pacman of Arch is not known.",
     "main.sh runs with set -e: when systemd-sysusers fails, the script stops before it copies pacman.conf, so pacman keeps its old file and still works."
