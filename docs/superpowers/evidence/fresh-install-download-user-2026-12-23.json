@@ -1,0 +1,52 @@
+{
+  "intent": "A fresh install gets a pacman.conf in which a user of its own (alpm) downloads the packages, and that user is there before the file is copied. kuhy chose 'add' on 2026-12-23 after a pacman-git build on the Yoga hung in a hook with no such line.",
+  "scope": [
+    "linux_configuration/fresh-install/pacman.conf (one new line: DownloadUser = alpm)",
+    "linux_configuration/fresh-install/main.sh (makes the user alpm before it copies pacman.conf)",
+    "Non-goal: pacman-git stays in aur_packages.txt",
+    "Non-goal: no other line of pacman.conf changes"
+  ],
+  "changes": [
+    "pacman.conf: DownloadUser = alpm under [options], as the pacman.conf of Arch has it.",
+    "main.sh: when the PC has no user alpm, it makes /etc/sysusers.d, writes the line of the pacman package (u! alpm - \"Arch Linux Package Management\" -) to /etc/sysusers.d/alpm.conf and runs systemd-sysusers on it. Only then it copies pacman.conf.",
+    "The first draft had no mkdir. The check below showed that it failed: no package of Arch makes /etc/sysusers.d."
+  ],
+  "verification": [
+    {
+      "command": "unshare -rm bash ns_test.sh (fake root, a mount namespace of its own; a scratch folder is bound over /etc: passwd and group with no alpm, no /etc/sysusers.d, a pacman.conf with no DownloadUser line; sudo is a pass-through; the lines of main.sh from 'if ! id -u alpm' to 'sudo cp ./pacman.conf /etc/pacman.conf' run as they are)",
+      "result": "pass",
+      "evidence": "Before: 'id: alpm: no such user'. Then 'Creating group alpm with GID 973', 'Creating user alpm (Arch Linux Package Management) with UID 973', block rc=0, /etc/pacman.conf has 1 DownloadUser line, and 'pacman -T bash-not-there' with that file gives rc=127 and no error line (it ran). A second run on the same scratch /etc: rc=0, passwd is the same byte for byte, 1 alpm line in passwd and in group."
+    },
+    {
+      "command": "the same ns_test.sh with main.sh as first drafted (no 'sudo mkdir -p /etc/sysusers.d')",
+      "result": "fail",
+      "evidence": "'tee: /etc/sysusers.d/alpm.conf: No such file or directory', block rc=1, no user alpm. This is why the mkdir is there. On the main PC 'ls -d /etc/sysusers.d' says no such folder and 'pacman -Qo' says no package owns it."
+    },
+    {
+      "command": "pacman -T bash-not-there with DownloadUser = nosuchuser_xyz in the config (scratch root and dbpath, pacman 7.1.0)",
+      "result": "pass",
+      "evidence": "rc=1 and 'error: problem setting DownloadUser nosuchuser_xyz (user does not exist)'; -Sy as fake root gives the same line. So pacman refuses each call when the line names a user the PC lacks, and the user has to come before the file."
+    },
+    {
+      "command": "pacman-conf --config linux_configuration/fresh-install/pacman.conf DownloadUser",
+      "result": "pass",
+      "evidence": "alpm"
+    },
+    {
+      "command": "shellcheck -x linux_configuration/fresh-install/main.sh; bash -n; shfmt -d",
+      "result": "pass",
+      "evidence": "0 findings, exit 0, no diff"
+    }
+  ],
+  "risks": [
+    "Not run on a real fresh install. The scratch run used the real systemd-sysusers and the real pacman, but as fake root in a namespace.",
+    "On the main PC the user alpm is there (uid 973), so the new lines are skipped here.",
+    "The hang itself was measured on the Yoga only, in a scratch root: pacman-git 7.1.0.r18 with no such line still ran after 40 s, with the line it was done in 2 s. Why that build differs from the pacman of Arch is not known.",
+    "main.sh runs with set -e: when systemd-sysusers fails, the script stops before it copies pacman.conf, so pacman keeps its old file and still works."
+  ],
+  "rollback": [
+    "git revert this commit",
+    "On a PC that already has the new file: remove the DownloadUser line from /etc/pacman.conf; the user alpm can stay",
+    "Check: pacman-conf DownloadUser prints nothing"
+  ]
+}

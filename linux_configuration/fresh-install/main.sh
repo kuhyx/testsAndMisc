@@ -26,6 +26,17 @@ fi
 sudo cp /etc/makepkg.conf /etc/makepkg.conf.bak
 sudo cp ./makepkg.conf /etc/makepkg.conf
 sudo cp /etc/pacman.conf /etc/pacman.conf.bak
+# pacman.conf names alpm as the user that downloads (DownloadUser): a PC with
+# no such user gets it first, made the way the pacman package makes it. With
+# the line and no such user pacman refuses each call ("problem setting
+# DownloadUser 'alpm' (user does not exist)"). Arch has no /etc/sysusers.d
+# until someone makes it.
+if ! id -u alpm >/dev/null 2>&1; then
+	sudo mkdir -p /etc/sysusers.d
+	printf '%s\n' 'u! alpm - "Arch Linux Package Management" -' |
+		sudo tee /etc/sysusers.d/alpm.conf >/dev/null
+	sudo systemd-sysusers /etc/sysusers.d/alpm.conf
+fi
 sudo cp ./pacman.conf /etc/pacman.conf
 # sudo cp /etc/mkinitcpio.conf /etc/mkinitcpio.conf.bak
 # sudo cp ./mkinitcpio.conf /etc/mkinitcpio.conf
