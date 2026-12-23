@@ -109,6 +109,9 @@ verify_files() {
 		"$BIN_TEMPLATES/session_resume.py" \
 		"$BIN_TEMPLATES/_session_resume_core.py" \
 		"$BIN_TEMPLATES/_session_resume_unwarned.py" \
+		"$BIN_TEMPLATES/_session_resume_plan.py" \
+		"$BIN_TEMPLATES/_session_resume_io.py" \
+		"$BIN_TEMPLATES/_session_resume_closed.py" \
 		"$SYSTEMD_TEMPLATES/gpu-hang-recover.service" \
 		"$SYSTEMD_TEMPLATES/session-resume-snapshot.service" \
 		"$SYSTEMD_TEMPLATES/session-resume-boot-restore.service" \

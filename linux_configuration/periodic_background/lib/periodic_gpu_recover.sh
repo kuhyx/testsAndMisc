@@ -30,6 +30,9 @@ install_gpu_hang_recover() {
 	install -m 0755 "$BIN_TEMPLATES/session_resume.py" "$lib/session_resume.py"
 	install -m 0644 "$BIN_TEMPLATES/_session_resume_core.py" "$lib/_session_resume_core.py"
 	install -m 0644 "$BIN_TEMPLATES/_session_resume_unwarned.py" "$lib/_session_resume_unwarned.py"
+	install -m 0644 "$BIN_TEMPLATES/_session_resume_plan.py" "$lib/_session_resume_plan.py"
+	install -m 0644 "$BIN_TEMPLATES/_session_resume_io.py" "$lib/_session_resume_io.py"
+	install -m 0644 "$BIN_TEMPLATES/_session_resume_closed.py" "$lib/_session_resume_closed.py"
 	ln -sfn "$lib/session_resume.py" /usr/local/bin/session-resume
 	install -m 0644 "$SYSTEMD_TEMPLATES/gpu-hang-recover.service" \
 		/etc/systemd/system/gpu-hang-recover.service

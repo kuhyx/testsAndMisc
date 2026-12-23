@@ -1,0 +1,30 @@
+{
+  "intent": "The desktop closed on purpose (night lockdown, away mode) comes back whole at the next login.",
+  "scope": [
+    "linux_configuration/periodic_background: installs the three modules session-resume was split into",
+    "linux_configuration/i3/config: one exec line; the session-resume code itself lives in system-maintenance"
+  ],
+  "changes": [
+    "install_gpu_hang_recover installs _session_resume_plan.py, _session_resume_io.py and _session_resume_closed.py; verify_files requires them",
+    "i3 runs 'session-resume restore --closed' at login (a no-op without a closed desktop)"
+  ],
+  "verification": [
+    {
+      "command": "bash -n linux_configuration/periodic_background/lib/periodic_gpu_recover.sh",
+      "result": "pass",
+      "evidence": "no output, exit 0"
+    },
+    {
+      "command": "i3 -C -c ~/.config/i3/config (same exec line as the tracked copy)",
+      "result": "pass",
+      "evidence": "exit 0, no config error"
+    }
+  ],
+  "risks": [
+    "A module missing from the list breaks session-resume at import; verify_files stops the setup first"
+  ],
+  "rollback": [
+    "Revert the commit and rerun setup_periodic_system.sh",
+    "session-resume --help still runs"
+  ]
+}

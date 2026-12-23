@@ -29,6 +29,9 @@ exec --no-startup-id sleep 8 && /usr/bin/python3 /home/kuhy/.claude/scripts/cc_r
 # Refresh the DISPLAY/XAUTHORITY the systemd --user manager and D-Bus activation
 # hand to units (e.g. xfce4-notifyd) on every i3 start.
 exec --no-startup-id dbus-update-activation-environment --systemd DISPLAY XAUTHORITY
+# The night lockdown and away mode close the desktop on purpose and save its windows first:
+# open them again (a no-op when nothing was closed; log: journalctl -t session-resume).
+exec --no-startup-id systemd-cat -t session-resume /usr/local/bin/session-resume restore --closed
 
 # OpenTabletDriver daemon (Huion HS64 -> DP-0 mapping). Started here because i3
 # does not reliably activate graphical-session.target, which the packaged
