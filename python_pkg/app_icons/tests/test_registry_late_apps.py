@@ -74,6 +74,13 @@ _EXPECTED: dict[str, tuple[str, str, bool, str, str]] = {
         "src/google-calendar-client",
         "Calendar",
     ),
+    "pc_status": (
+        "screen-pulse",
+        "pc-status",
+        False,
+        "src/pc-status/app",
+        "PcStatus",
+    ),
 }
 
 
@@ -129,6 +136,7 @@ class TestLateAppEntries:
         ("lens-keyhole", 0, 2),  # rim to the keyhole, keyhole to rim
         ("lens-keyhole", 1, 2),
         ("calendar-day", 0, 2),  # top edge to the month line, line to bottom edge
+        ("screen-pulse", 0, 3),  # top wall, pulse, bottom wall, stand bar
         ("candles-down", 1, 2),  # body to body, twice  # roller cover to the arm
     ],
 )

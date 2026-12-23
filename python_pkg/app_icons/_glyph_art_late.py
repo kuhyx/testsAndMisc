@@ -173,3 +173,18 @@ A 72 72 0 0 1 264 256 Z"/>
     <path d="M 192 440 L 832 440 M 352 168 L 352 256 M 672 168 L 672 256"/>
     <rect fill="{{ACCENT}}" stroke="none" x="564" y="564" width="152" \
 height="152" rx="28"/>"""
+
+
+# A screen with a pulse line in it -- pc-status, which shows how the PC is
+# doing.
+#
+# Geometry: stroked body x=208..816, y=232..672 (rx 72), stand bar at y=812;
+# the pulse runs x=352..672 and swings 80px to each side of y=452. The fit
+# shrinks the drawing to 0.82 but not the stroke, so 140px between two centre
+# lines is what leaves a gap above MIN_NEGATIVE_SPACE.
+_SCREEN_PULSE = """\
+    <path d="M 280 232 L 744 232 A 72 72 0 0 1 816 304 L 816 600 \
+A 72 72 0 0 1 744 672 L 280 672 A 72 72 0 0 1 208 600 L 208 304 \
+A 72 72 0 0 1 280 232 Z"/>
+    <path d="M 352 452 L 424 452 L 488 372 L 552 532 L 608 452 L 672 452"/>
+    <path d="M 392 812 L 632 812"/>"""

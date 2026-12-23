@@ -54,6 +54,7 @@ from python_pkg.app_icons._glyph_art_late import (
     _LENS_KEYHOLE,
     _PAINT_ROLLER,
     _PELLET_EATER,
+    _SCREEN_PULSE,
     _WALLET,
 )
 from python_pkg.app_icons._glyph_art_more import (
@@ -99,6 +100,11 @@ GLYPHS: Final[dict[str, Glyph]] = {
         Glyph("envelope", "Closed envelope with a pointed flap", _ENVELOPE),
         Glyph("lens-keyhole", "Magnifier with a keyhole in its lens", _LENS_KEYHOLE),
         Glyph("calendar-day", "Calendar leaf with one marked day", _CALENDAR_DAY),
+        Glyph(
+            "screen-pulse",
+            "Screen with a pulse line on a stand bar",
+            _SCREEN_PULSE,
+        ),
         Glyph("cloud-down", "Cloud with a download arrow", _CLOUD_DOWN),
         Glyph("barbell", "Barbell with plates and collars", _BARBELL),
         Glyph("clock", "Clock face with hands", _CLOCK),

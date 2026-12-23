@@ -208,4 +208,13 @@ MORE_APPS: Final[tuple[AppIcon, ...]] = (
         # The same Flutter build runs on Android and the Linux desktop.
         linux=True,
     ),
+    AppIcon(
+        key="pc_status",
+        repo=_HOME / "src/pc-status/app",
+        accent="#B8862E",
+        glyph="screen-pulse",
+        icon_name="pc-status",
+        # Android only: it shows the PC from afar.
+        linux=False,
+    ),
 )
