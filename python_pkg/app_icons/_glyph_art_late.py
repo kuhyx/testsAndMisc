@@ -157,3 +157,19 @@ _LENS_KEYHOLE = """\
     <path fill="{{ACCENT}}" stroke="none" d="\
 M 440 346 A 60 60 0 0 1 468 459 L 484 540 L 396 540 L 412 459 \
 A 60 60 0 0 1 440 346 Z"/>"""
+
+
+# A calendar leaf with one marked day -- google-calendar-client, which shows
+# and edits every event of the calendars.
+#
+# Geometry: stroked sheet x=192..832, y=256..840 (rx 72), the line under the
+# month at y=440, two binder rings at x=352 and x=672 from y=168 to y=256;
+# the marked day is a filled 152px square at (564..716, 564..716), off centre
+# so that the leaf does not read as a window or a chest.
+_CALENDAR_DAY = """\
+    <path d="M 264 256 L 760 256 A 72 72 0 0 1 832 328 L 832 768 \
+A 72 72 0 0 1 760 840 L 264 840 A 72 72 0 0 1 192 768 L 192 328 \
+A 72 72 0 0 1 264 256 Z"/>
+    <path d="M 192 440 L 832 440 M 352 168 L 352 256 M 672 168 L 672 256"/>
+    <rect fill="{{ACCENT}}" stroke="none" x="564" y="564" width="152" \
+height="152" rx="28"/>"""

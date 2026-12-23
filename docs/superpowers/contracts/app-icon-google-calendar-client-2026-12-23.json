@@ -1,0 +1,10 @@
+{
+  "title": "Family launcher icon for google-calendar-client",
+  "objective": "Register google-calendar-client in app_icons with a glyph that reads as a calendar and passes every family and QA rule.",
+  "acceptance_criteria": [
+    "app_icons tests pass at 100% coverage",
+    "icon_qa.py passes all six checks on the google-calendar-client checkout"
+  ],
+  "out_of_scope": ["The app itself (kuhyx/google-calendar-client)"],
+  "verifier": "pytest python_pkg/app_icons; icon_qa.py"
+}

@@ -199,4 +199,13 @@ MORE_APPS: Final[tuple[AppIcon, ...]] = (
         # Android only: on the PC foss-audit is the Astro UI.
         linux=False,
     ),
+    AppIcon(
+        key="google_calendar_client",
+        repo=_HOME / "src/google-calendar-client",
+        accent="#B8862E",
+        glyph="calendar-day",
+        icon_name="google-calendar-client",
+        # The same Flutter build runs on Android and the Linux desktop.
+        linux=True,
+    ),
 )

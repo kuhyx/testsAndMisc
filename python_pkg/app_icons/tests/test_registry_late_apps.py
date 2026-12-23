@@ -67,6 +67,13 @@ _EXPECTED: dict[str, tuple[str, str, bool, str, str]] = {
         "src/foss-audit/app",
         "FossAudit",
     ),
+    "google_calendar_client": (
+        "calendar-day",
+        "google-calendar-client",
+        True,
+        "src/google-calendar-client",
+        "Calendar",
+    ),
 }
 
 
@@ -121,6 +128,7 @@ class TestLateAppEntries:
         ("envelope", 0, 2),  # top wall to the flap, flap to bottom wall
         ("lens-keyhole", 0, 2),  # rim to the keyhole, keyhole to rim
         ("lens-keyhole", 1, 2),
+        ("calendar-day", 0, 2),  # top edge to the month line, line to bottom edge
         ("candles-down", 1, 2),  # body to body, twice  # roller cover to the arm
     ],
 )

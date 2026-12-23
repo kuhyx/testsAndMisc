@@ -72,6 +72,7 @@ LABELS: Final[dict[str, str]] = {
     "messenger_check": "MsgCheck",
     "mail_client": "Mail",
     "foss_audit": "FossAudit",
+    "google_calendar_client": "Calendar",
 }
 
 
