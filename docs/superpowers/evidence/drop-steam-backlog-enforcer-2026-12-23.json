@@ -1,0 +1,28 @@
+{
+  "intent": "The core system installer no longer installs the Steam backlog enforcer: kuhy dropped it (2026-12-23), and its GitHub repo is gone.",
+  "scope": [
+    "linux_configuration/install_core_system.sh",
+    "AGENTS.md (the list of extracted repos)",
+    "Not in scope: a copy that is installed on a PC already"
+  ],
+  "changes": [
+    "Remove the secondary module 'Steam backlog enforcer' (repo vapor) from install_core_system.sh and its header",
+    "Remove the vapor link from AGENTS.md"
+  ],
+  "verification": [
+    {
+      "command": "gh repo view kuhyx/vapor; gh repo view kuhyx/steam-backlog-enforcer",
+      "result": "both refused",
+      "evidence": "GraphQL: Could not resolve to a Repository with the name 'kuhyx/vapor' (and the same for 'kuhyx/steam-backlog-enforcer'), so --all could only fail to clone this module on a new PC"
+    },
+    {
+      "command": "bash -n linux_configuration/install_core_system.sh && bash linux_configuration/install_core_system.sh --help",
+      "result": "pass",
+      "evidence": "The help lists seven modules, 0 to 6 without a gap, and none is the enforcer"
+    }
+  ],
+  "risks": ["None known: no other script calls the module"],
+  "rollback": [
+    "git revert this commit; the module fails again until the vapor repo exists"
+  ]
+}
