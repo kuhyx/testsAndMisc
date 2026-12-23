@@ -188,3 +188,25 @@ A 72 72 0 0 1 744 672 L 280 672 A 72 72 0 0 1 208 600 L 208 304 \
 A 72 72 0 0 1 280 232 Z"/>
     <path d="M 352 452 L 424 452 L 488 372 L 552 532 L 608 452 L 672 452"/>
     <path d="M 392 812 L 632 812"/>"""
+
+
+# A map pin with a bus front cut out of it -- osm-transit-planner, which plans
+# trips by public transport on an OpenStreetMap map: the place, and the bus
+# that goes there. Filled, because a bus drawn in strokes inside a stroked pin
+# is a speck at 48dp.
+#
+# Geometry: filled pin, head r=296 about (512,436), tip rounded at y=908. The
+# bus is an ``evenodd`` hole x=352..672, y=236..664 (body with two wheels);
+# the windscreen and two r=36 headlights are filled again inside it. The fit
+# shrinks it to 0.89: the narrowest gap, headlight to windscreen, wall or
+# bottom edge (52px here), stays 46px, clear of MIN_NEGATIVE_SPACE=36.
+_PIN_BUS = """\
+    <path fill="{{ACCENT}}" stroke="none" fill-rule="evenodd" d="\
+M 512 908 A 36 36 0 0 1 485 896 C 384 776 216 624 216 436 \
+A 296 296 0 0 1 808 436 C 808 624 640 776 539 896 A 36 36 0 0 1 512 908 Z \
+M 424 236 A 72 72 0 0 0 352 308 L 352 572 A 40 40 0 0 0 376 609 L 376 628 \
+A 36 36 0 0 0 448 628 L 448 612 L 576 612 L 576 628 A 36 36 0 0 0 648 628 \
+L 648 609 A 40 40 0 0 0 672 572 L 672 308 A 72 72 0 0 0 600 236 Z \
+M 408 300 L 616 300 L 616 436 L 408 436 Z \
+M 408 524 A 36 36 0 1 0 480 524 A 36 36 0 1 0 408 524 Z \
+M 544 524 A 36 36 0 1 0 616 524 A 36 36 0 1 0 544 524 Z"/>"""

@@ -81,6 +81,13 @@ _EXPECTED: dict[str, tuple[str, str, bool, str, str]] = {
         "src/pc-status/app",
         "PcStatus",
     ),
+    "osm_transit_planner": (
+        "pin-bus",
+        "osm-transit-planner",
+        False,
+        "src/osm-transit-planner",
+        "Transit",
+    ),
 }
 
 
@@ -137,6 +144,8 @@ class TestLateAppEntries:
         ("lens-keyhole", 1, 2),
         ("calendar-day", 0, 2),  # top edge to the month line, line to bottom edge
         ("screen-pulse", 0, 3),  # top wall, pulse, bottom wall, stand bar
+        ("pin-bus", 0, 2),  # roof to windscreen, windscreen to bumper
+        ("pin-bus", 1, 3),  # bus side, headlight, headlight, bus side
         ("candles-down", 1, 2),  # body to body, twice  # roller cover to the arm
     ],
 )

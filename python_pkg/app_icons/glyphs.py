@@ -54,6 +54,7 @@ from python_pkg.app_icons._glyph_art_late import (
     _LENS_KEYHOLE,
     _PAINT_ROLLER,
     _PELLET_EATER,
+    _PIN_BUS,
     _SCREEN_PULSE,
     _WALLET,
 )
@@ -105,6 +106,7 @@ GLYPHS: Final[dict[str, Glyph]] = {
             "Screen with a pulse line on a stand bar",
             _SCREEN_PULSE,
         ),
+        Glyph("pin-bus", "Map pin with a bus front cut out of it", _PIN_BUS),
         Glyph("cloud-down", "Cloud with a download arrow", _CLOUD_DOWN),
         Glyph("barbell", "Barbell with plates and collars", _BARBELL),
         Glyph("clock", "Clock face with hands", _CLOCK),

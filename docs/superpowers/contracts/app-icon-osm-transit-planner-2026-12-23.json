@@ -1,0 +1,10 @@
+{
+  "title": "Family launcher icon for osm-transit-planner",
+  "objective": "Register osm-transit-planner in app_icons with a glyph that reads as public transport on a map and passes every family and QA rule.",
+  "acceptance_criteria": [
+    "app_icons tests pass at 100% coverage",
+    "icon_qa.py passes all six checks on the app"
+  ],
+  "out_of_scope": ["The app itself (kuhyx/osm-transit-planner)"],
+  "verifier": "pytest python_pkg/app_icons; icon_qa.py"
+}

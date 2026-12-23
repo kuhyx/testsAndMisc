@@ -74,6 +74,9 @@ LABELS: Final[dict[str, str]] = {
     "foss_audit": "FossAudit",
     "google_calendar_client": "Calendar",
     "pc_status": "PcStatus",
+    # Provisional (kuhy decides later): "OSM Transit" has a space and "OsmTransit"
+    # is 3 units too wide.
+    "osm_transit_planner": "Transit",
 }
 
 

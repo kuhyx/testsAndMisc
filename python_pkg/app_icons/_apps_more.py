@@ -217,4 +217,13 @@ MORE_APPS: Final[tuple[AppIcon, ...]] = (
         # Android only: it shows the PC from afar.
         linux=False,
     ),
+    AppIcon(
+        key="osm_transit_planner",
+        repo=_HOME / "src/osm-transit-planner",
+        accent="#B8862E",
+        glyph="pin-bus",
+        icon_name="osm-transit-planner",
+        # Android and the browser; no Linux build.
+        linux=False,
+    ),
 )
