@@ -71,6 +71,7 @@ LABELS: Final[dict[str, str]] = {
     # the letters-only and the 10-char rule.
     "messenger_check": "MsgCheck",
     "mail_client": "Mail",
+    "foss_audit": "FossAudit",
 }
 
 

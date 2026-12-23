@@ -60,6 +60,13 @@ _EXPECTED: dict[str, tuple[str, str, bool, str, str]] = {
         "MsgCheck",
     ),
     "mail_client": ("envelope", "mail-client", True, "src/mail-client", "Mail"),
+    "foss_audit": (
+        "lens-keyhole",
+        "foss-audit",
+        False,
+        "src/foss-audit/app",
+        "FossAudit",
+    ),
 }
 
 
@@ -112,6 +119,8 @@ class TestLateAppEntries:
         ("bubble-tick", 0, 2),  # top wall to the tick, tick to bottom wall
         ("bubble-tick", 1, 2),  # left wall to the tick, tick to right wall
         ("envelope", 0, 2),  # top wall to the flap, flap to bottom wall
+        ("lens-keyhole", 0, 2),  # rim to the keyhole, keyhole to rim
+        ("lens-keyhole", 1, 2),
         ("candles-down", 1, 2),  # body to body, twice  # roller cover to the arm
     ],
 )

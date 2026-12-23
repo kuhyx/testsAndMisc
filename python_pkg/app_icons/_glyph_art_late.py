@@ -1,8 +1,8 @@
 """Glyphs of the apps made after the lean-session switch (2026-12-18).
 
-remont, app-store, cs2-coach, pacman-yay-gui, ksiegowosc, personal-finance and
-messenger-check shipped with no icon because nothing told the session to draw
-one. The repo-contract gate now fails a Flutter app with no family foreground,
+remont, app-store, cs2-coach, pacman-yay-gui, ksiegowosc, personal-finance,
+messenger-check and foss-audit came with no family icon because nothing told
+the session to draw one. The repo-contract gate now fails a Flutter app with no family foreground,
 so each got a glyph here.
 """
 
@@ -142,3 +142,18 @@ _ENVELOPE = """\
 A 72 72 0 0 1 800 752 L 224 752 A 72 72 0 0 1 152 680 L 152 344 \
 A 72 72 0 0 1 224 272 Z"/>
     <path d="M 176 300 L 512 560 L 848 300"/>"""
+
+
+# A magnifier with a keyhole in its lens -- foss-audit, which looks at each
+# app on the phone and says whether it is open or locked.
+#
+# Geometry: stroked lens centre (440,440) r=200, handle on the 45-degree line
+# from the rim to (670,670); filled keyhole: disc r=60 at (440,406) over a
+# stem that widens to 88 at y=540. The drawing fits at a scale near 1, which
+# leaves 56px between keyhole and rim: clear of MIN_NEGATIVE_SPACE=36.
+_LENS_KEYHOLE = """\
+    <circle cx="440" cy="440" r="200"/>
+    <path d="M 581.4 581.4 L 670 670"/>
+    <path fill="{{ACCENT}}" stroke="none" d="\
+M 440 346 A 60 60 0 0 1 468 459 L 484 540 L 396 540 L 412 459 \
+A 60 60 0 0 1 440 346 Z"/>"""

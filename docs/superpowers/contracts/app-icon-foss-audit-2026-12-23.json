@@ -1,0 +1,11 @@
+{
+  "title": "Family launcher icon for the foss-audit phone app",
+  "objective": "Register foss-audit/app in app_icons with a glyph that reads as looking whether something is open or locked, and passes every family and QA rule.",
+  "acceptance_criteria": [
+    "app_icons tests pass at 100% coverage",
+    "icon_qa.py passes all six checks on foss-audit/app",
+    "the repo-contract gate passes on foss-audit"
+  ],
+  "out_of_scope": ["The KUHY favicon of the foss-audit web UI"],
+  "verifier": "pytest python_pkg/app_icons; icon_qa.py; scripts/check_repo_contract.sh"
+}

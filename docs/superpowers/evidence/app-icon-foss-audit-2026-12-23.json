@@ -1,0 +1,30 @@
+{
+  "intent": "The new foss-audit phone app (which apps on this phone are free, and what replaces the others) gets a family launcher icon. Its first icon was the KUHY wordmark, which filled 412px instead of 340px and named no app.",
+  "scope": [
+    "python_pkg/app_icons: new lens-keyhole glyph, foss_audit app entry, label FossAudit, registry test"
+  ],
+  "changes": [
+    "_glyph_art_late.py: _LENS_KEYHOLE, a stroked magnifier with a filled keyhole in the lens",
+    "glyphs.py, _apps_more.py, labels.py: register the glyph, the app (~/src/foss-audit/app) and the label",
+    "tests/test_registry_late_apps.py: entry facts + negative space at final scale for the new glyph"
+  ],
+  "verification": [
+    {
+      "command": "python3 -m pytest python_pkg/app_icons --cov=python_pkg.app_icons",
+      "result": "pass",
+      "evidence": "209 passed, TOTAL 100%"
+    },
+    {
+      "command": "icon_qa.py foss-audit/app",
+      "result": "pass",
+      "evidence": "IoU 0.990; 2 blobs/1 hole at 1024 and 48px; 16px ratio 0.99; contrast 3.24/6.49; accent only; svg diff 0.00"
+    },
+    {
+      "command": "scipy distance transform between keyhole and rim on the 1024px foreground",
+      "result": "pass",
+      "evidence": "smallest gap 55.9px (MIN_NEGATIVE_SPACE is 36)"
+    }
+  ],
+  "risks": ["kuhy may want another glyph"],
+  "rollback": ["git revert the commit", "re-run the app_icons tests"]
+}

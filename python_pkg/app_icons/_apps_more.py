@@ -190,4 +190,13 @@ MORE_APPS: Final[tuple[AppIcon, ...]] = (
         # The same Flutter build runs on Android and the Linux desktop.
         linux=True,
     ),
+    AppIcon(
+        key="foss_audit",
+        repo=_HOME / "src/foss-audit/app",
+        accent="#B8862E",
+        glyph="lens-keyhole",
+        icon_name="foss-audit",
+        # Android only: on the PC foss-audit is the Astro UI.
+        linux=False,
+    ),
 )
