@@ -88,6 +88,13 @@ _EXPECTED: dict[str, tuple[str, str, bool, str, str]] = {
         "src/osm-transit-planner",
         "Transit",
     ),
+    "foss_messenger_client": (
+        "bubble-dots",
+        "foss-messenger-client",
+        True,
+        "src/foss-messenger-client",
+        "Messenger",
+    ),
 }
 
 
@@ -139,6 +146,8 @@ class TestLateAppEntries:
         ("wallet", 1, 1),  # left wall to the clasp
         ("bubble-tick", 0, 2),  # top wall to the tick, tick to bottom wall
         ("bubble-tick", 1, 2),  # left wall to the tick, tick to right wall
+        ("bubble-dots", 0, 2),  # top wall to the dot, dot to bottom wall
+        ("bubble-dots", 1, 4),  # left wall, three dots, right wall
         ("envelope", 0, 2),  # top wall to the flap, flap to bottom wall
         ("lens-keyhole", 0, 2),  # rim to the keyhole, keyhole to rim
         ("lens-keyhole", 1, 2),

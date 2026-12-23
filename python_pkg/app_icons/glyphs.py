@@ -45,6 +45,7 @@ from python_pkg.app_icons._glyph_art_extra import (
 )
 from python_pkg.app_icons._glyph_art_late import (
     _BAG_DOWN,
+    _BUBBLE_DOTS,
     _BUBBLE_TICK,
     _CALCULATOR,
     _CALENDAR_DAY,
@@ -98,6 +99,7 @@ GLYPHS: Final[dict[str, Glyph]] = {
         Glyph("candles-down", "Three falling candlesticks", _CANDLES_DOWN),
         Glyph("wallet", "Wallet with a card tucked in and a clasp", _WALLET),
         Glyph("bubble-tick", "Speech bubble holding a tick", _BUBBLE_TICK),
+        Glyph("bubble-dots", "Round speech bubble holding three dots", _BUBBLE_DOTS),
         Glyph("envelope", "Closed envelope with a pointed flap", _ENVELOPE),
         Glyph("lens-keyhole", "Magnifier with a keyhole in its lens", _LENS_KEYHOLE),
         Glyph("calendar-day", "Calendar leaf with one marked day", _CALENDAR_DAY),

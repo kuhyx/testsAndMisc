@@ -210,3 +210,20 @@ L 648 609 A 40 40 0 0 0 672 572 L 672 308 A 72 72 0 0 0 600 236 Z \
 M 408 300 L 616 300 L 616 436 L 408 436 Z \
 M 408 524 A 36 36 0 1 0 480 524 A 36 36 0 1 0 408 524 Z \
 M 544 524 A 36 36 0 1 0 616 524 A 36 36 0 1 0 544 524 Z"/>"""
+
+
+# A round speech bubble with three dots -- foss-messenger-client, which reads
+# and sends Messenger messages. Round, so that it does not read as one of the
+# two square bubbles (prompt-bubble, bubble-tick).
+#
+# Geometry: stroked circle centre (512,480) r=320, its tail between 115 and
+# 160 degrees with the tip at (216,800); three filled dots r=46 on y=480,
+# 156px apart. The fit shrinks it to about 0.85, which leaves some 54px
+# between two dots and between dot and wall: clear of MIN_NEGATIVE_SPACE=36.
+_BUBBLE_DOTS = """\
+    <path d="M 376.8 770 L 216 800 L 211.3 589.4 \
+A 320 320 0 1 1 376.8 770 Z"/>
+    <path fill="{{ACCENT}}" stroke="none" d="\
+M 310 480 A 46 46 0 1 0 402 480 A 46 46 0 1 0 310 480 Z \
+M 466 480 A 46 46 0 1 0 558 480 A 46 46 0 1 0 466 480 Z \
+M 622 480 A 46 46 0 1 0 714 480 A 46 46 0 1 0 622 480 Z"/>"""

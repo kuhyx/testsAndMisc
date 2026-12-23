@@ -226,4 +226,13 @@ MORE_APPS: Final[tuple[AppIcon, ...]] = (
         # Android and the browser; no Linux build.
         linux=False,
     ),
+    AppIcon(
+        key="foss_messenger_client",
+        repo=_HOME / "src/foss-messenger-client",
+        accent="#B8862E",
+        glyph="bubble-dots",
+        icon_name="foss-messenger-client",
+        # The Linux desktop is the only build so far.
+        linux=True,
+    ),
 )

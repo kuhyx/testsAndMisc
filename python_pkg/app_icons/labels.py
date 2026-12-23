@@ -77,6 +77,7 @@ LABELS: Final[dict[str, str]] = {
     # Provisional (kuhy decides later): "OSM Transit" has a space and "OsmTransit"
     # is 3 units too wide.
     "osm_transit_planner": "Transit",
+    "foss_messenger_client": "Messenger",
 }
 
 

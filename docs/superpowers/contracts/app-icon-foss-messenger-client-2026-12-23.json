@@ -1,0 +1,10 @@
+{
+  "title": "Family launcher icon for foss-messenger-client",
+  "objective": "Register foss-messenger-client in app_icons with a glyph that reads as a chat, differs from the two square bubbles, and passes every family and QA rule.",
+  "acceptance_criteria": [
+    "app_icons tests pass at 100% coverage",
+    "icon_qa.py passes all six checks on the app"
+  ],
+  "out_of_scope": ["The app itself (kuhyx/foss-messenger-client)"],
+  "verifier": "pytest python_pkg/app_icons; icon_qa.py"
+}
