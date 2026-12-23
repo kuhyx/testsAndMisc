@@ -1,0 +1,16 @@
+{
+  "title": "The KeePass vault syncs by itself",
+  "objective": "kuhy opens and closes KeePassXC and KeePassDX in any way he likes and never runs a sync command; the copies on the PC, in the cloud and on the phone still become the same and no password is lost.",
+  "acceptance_criteria": [
+    "One changed copy reaches the two others without a password",
+    "Two changed copies are never overwritten: one window asks for the master password and both are merged",
+    "A phone that was away gets the new vault and does not bring the old one back",
+    "A half-written file never replaces a complete one",
+    "The vault is not replaced while KeePassXC may hold an open edit"
+  ],
+  "out_of_scope": [
+    "Reaching the phone without adb",
+    "Storing the master password"
+  ],
+  "verifier": "bats linux_configuration/tests/test_keepass_autosync.bats linux_configuration/tests/test_keepass_phone.bats linux_configuration/tests/test_keepass_sync.bats"
+}

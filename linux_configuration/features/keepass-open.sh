@@ -1,7 +1,7 @@
 #!/bin/bash
 # keepass-open.sh — open the KeePass vault with sync, WITHOUT storing the master
-# password anywhere. This is the laptop/remote-device entry point: you run this
-# instead of clicking KeePassXC directly.
+# password anywhere. Optional: keepass_autosync.sh syncs
+# the vault by itself, however KeePassXC is opened.
 #
 # Flow (the master password lives only in this process's memory):
 #   1. prompt for the vault master password

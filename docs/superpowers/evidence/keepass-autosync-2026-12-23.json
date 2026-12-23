@@ -1,0 +1,37 @@
+{
+  "intent": "The KeePass vault syncs by itself: however KeePassXC or KeePassDX is opened, the copies on the PC, in the cloud and on the phone become the same, so there is no command kuhy has to remember.",
+  "scope": [
+    "linux_configuration/features/keepass_autosync.sh (new), systemd user units keepass-autosync.{service,path,timer}, installed by setup_keepass_sync.sh",
+    "keepass_lib.sh (new): cloud and phone access moved out of keepass_sync.sh and keepass_phone.sh",
+    "Non-goal: reaching the phone without adb (KeePassDX has no network access)"
+  ],
+  "changes": [
+    "One changed copy replaces the others without a password; the hash of the last equal state is kept per copy, so a phone that was away cannot bring an old vault back",
+    "Two changed copies: one window asks for the master password (never stored) and both are merged",
+    "Half-written files never spread; the vault is not replaced while KeePassXC may hold an open edit"
+  ],
+  "verification": [
+    {
+      "command": "bats linux_configuration/tests/test_keepass_autosync.bats linux_configuration/tests/test_keepass_phone.bats linux_configuration/tests/test_keepass_sync.bats",
+      "result": "pass",
+      "evidence": "31 ok, 0 not ok; five deliberate mistakes in the script each fail a test"
+    },
+    {
+      "command": "keepass_autosync.sh with the real keepassxc-cli 2.8.0 on throwaway vaults (PC, cloud, folder as phone), three different edits, then --merge",
+      "result": "pass",
+      "evidence": "all three list base oncloud onpc onphone onphone2"
+    },
+    {
+      "command": "real KeePassXC 2.8.0 under Xvfb, throwaway vault replaced while open",
+      "result": "pass",
+      "evidence": "it reloads, a later save keeps both entries; during an open edit it asks Merge/Overwrite/Discard, hence gui_busy; --lock refuses during an edit"
+    }
+  ],
+  "risks": [
+    "Two copies changed and KeePassXC left open with an unsaved edit: the merge waits for him"
+  ],
+  "rollback": [
+    "systemctl --user disable --now keepass-autosync.path keepass-autosync.timer",
+    "Every replaced vault is in ~/data/Keepass/.backup_<time>_auto/ (newest 30)"
+  ]
+}

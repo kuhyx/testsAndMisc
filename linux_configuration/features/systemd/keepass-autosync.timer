@@ -1,0 +1,10 @@
+[Unit]
+Description=KeePass: look for changes in the cloud and on the phone every two minutes
+
+[Timer]
+OnStartupSec=1min
+OnUnitInactiveSec=2min
+AccuracySec=10s
+
+[Install]
+WantedBy=timers.target

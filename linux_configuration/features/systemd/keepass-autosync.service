@@ -1,0 +1,6 @@
+[Unit]
+Description=KeePass: keep the vault here, in the cloud and on the phone the same
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/keepass-autosync

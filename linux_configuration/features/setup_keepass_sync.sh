@@ -3,13 +3,12 @@
 #
 # IDENTICAL on every Linux device (PC and laptop alike): each keeps one local
 # working vault at ~/data/Keepass/Passwords.kdbx and syncs it to the canonical copy
-# on the dufs server over WebDAV, at the moment you open KeePass. You open the
-# vault with a single command — `keepass-open` — on every machine. The phone
-# uses KeePassDX, which has no network access: keepass_phone.sh merges its copy
-# over adb, on every keepass-open and on its own as `keepass-phone`.
+# on the dufs server over WebDAV. keepass_autosync.sh does that by itself (user
+# units keepass-autosync.{path,timer}), so the vault may be opened in any way. The
+# phone uses KeePassDX, which has no network access: its copy goes over adb.
 #
-# The vault MASTER password is never stored — you type it into keepass-open,
-# which holds it only in memory for that session. Only the dufs *server*
+# The vault MASTER password is never stored — a window asks for it only when two
+# copies were changed and have to be merged. Only the dufs *server*
 # password (transport, not the vault key) is cached in the keyring.
 #
 # Cross-distro (pacman / apt). Run as your normal user; sudo is used only for
@@ -40,10 +39,10 @@ usage() {
 install_deps() {
 	C "Installing dependencies"
 	if command -v pacman >/dev/null; then
-		sudo pacman -S --needed --noconfirm keepassxc fd curl inotify-tools libsecret
+		sudo pacman -S --needed --noconfirm keepassxc fd curl inotify-tools libsecret zenity xdotool xprintidle xorg-xprop
 	elif command -v apt-get >/dev/null; then
 		sudo apt-get update -qq
-		sudo apt-get install -y keepassxc fd-find curl inotify-tools libsecret-tools
+		sudo apt-get install -y keepassxc fd-find curl inotify-tools libsecret-tools zenity xdotool xprintidle x11-utils
 	else
 		die "no supported package manager (pacman/apt) found"
 	fi
@@ -101,6 +100,15 @@ main() {
 		OK "old one-way sync retired"
 	fi
 
+	# --- install the automatic sync ----------------------------------------
+	local unit_dir="$HOME/.config/systemd/user"
+	mkdir -p "$BIN_DIR" "$unit_dir"
+	ln -sf "$HERE/keepass_autosync.sh" "$BIN_DIR/keepass-autosync"
+	cp -f "$HERE"/systemd/keepass-autosync.{service,path,timer} "$unit_dir/"
+	systemctl --user daemon-reload
+	systemctl --user enable --now keepass-autosync.path keepass-autosync.timer
+	OK "the vault now syncs by itself (keepass-autosync.path, .timer)"
+
 	# --- install the two commands -------------------------------------------
 	mkdir -p "$BIN_DIR"
 	ln -sf "$HERE/keepass-open.sh" "$BIN_DIR/keepass-open"
@@ -122,14 +130,13 @@ EOF
 	cat <<EOF
 
 ────────────────────────────────────────────────────────────────────────────
-  Done. Same on every device. Open your vault with:   keepass-open
-  It: asks your master password (never stored) → folds in strays → pulls+merges
-  the latest → opens KeePassXC on $LOCAL_DB → publishes your edits on close.
+  Done. Same on every device. Open and close KeePassXC however you like: every
+  saved change goes to the cloud and to the phone (while it is on adb), and
+  their changes come here, within two minutes.
 
-  • Make sure $BIN_DIR is on your PATH.
-  • Always open via 'keepass-open' (not the raw KeePassXC icon) so it syncs.
-  • Phone: plug it into the PC and run   keepass-phone --open
-    (keepass-open does the same merge whenever the phone is on adb).
+  • If two copies were changed, a window asks for your master password once and
+    merges them.
+  • Look at what it did:   journalctl --user -u keepass-autosync
 ────────────────────────────────────────────────────────────────────────────
 EOF
 }

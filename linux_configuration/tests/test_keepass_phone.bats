@@ -39,6 +39,8 @@ mv "$1.new" "$1"
 printf '\tAdded: x\n'
 STUB
 	printf '#!/bin/bash\n[[ -n "${GUI_OPEN:-}" ]]\n' >"$BIN/pgrep"
+	printf '#!/bin/bash\nexit 1\n' >"$BIN/xdotool"
+	printf '#!/bin/bash\necho 0\n' >"$BIN/xprintidle"
 	chmod +x "$BIN"/*
 	export PATH="$BIN:$PATH"
 	PC="$BATS_TEST_TMPDIR/vault/Passwords.kdbx"

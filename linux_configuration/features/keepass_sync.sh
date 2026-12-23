@@ -11,9 +11,9 @@
 #   4. uploads the merged local back to remote, guarded by a hash compare-and-swap
 #      so a concurrent remote change is never clobbered (it retries instead)
 #
-# It is self-contained (no repo lib deps) so it runs identically on the Arch PC
-# and the Ubuntu work laptop. Triggered by keepass-sync.{path,timer}. Idempotent
-# and flock-guarded — safe to run at any time, in parallel invocations queue.
+# It needs only keepass_lib.sh beside it, so it runs identically on the Arch PC
+# and the Ubuntu work laptop. Called by keepass-open, keepass_phone.sh and
+# keepass_autosync.sh. Idempotent and flock-guarded — safe to run at any time.
 #
 # Config (non-secret) is read from $KP_SYNC_CONFIG (default ~/.config/keepass-sync/config.env):
 #   LOCAL_DB=/home/<you>/Keepass/Passwords.kdbx
@@ -75,62 +75,9 @@ if [[ "$REMOTE_MODE" == "webdav" ]]; then
 	[[ -n "$DUFS_PASS" ]] || skip "no dufs password (KP_DUFS_PW unset, keyring empty)"
 fi
 
-sha() { sha256sum "$1" | cut -d' ' -f1; }
-
-# --- remote transport abstraction (file mode vs webdav mode) -----------------
-# remote_get <dest>   -> 0 if fetched, 1 if remote does not exist yet
-# remote_hash         -> prints remote sha256, or empty if remote missing
-# remote_put <src>    -> upload src as the new remote (atomic where possible)
-remote_get() {
-	local dest="$1"
-	case "$REMOTE_MODE" in
-	file)
-		[[ -f "$REMOTE_FILE" ]] || return 1
-		cp -f "$REMOTE_FILE" "$dest"
-		;;
-	webdav)
-		curl -fsS -u "$DUFS_USER:$DUFS_PASS" -o "$dest" "$REMOTE_URL" 2>/dev/null || return 1
-		;;
-	*) die "unknown REMOTE_MODE: $REMOTE_MODE" ;;
-	esac
-}
-remote_hash() {
-	case "$REMOTE_MODE" in
-	file) if [[ -f "$REMOTE_FILE" ]]; then sha "$REMOTE_FILE" || true; fi ;;
-	webdav)
-		# Only a real 404 means "no remote yet"; an outage (000) or any other
-		# status is unknowable and must not be read as an empty remote.
-		local out code
-		out="$(mktemp)"
-		code="$(curl -sS -u "$DUFS_USER:$DUFS_PASS" -o "$out" -w '%{http_code}' "${REMOTE_URL}?hash" 2>/dev/null || true)"
-		case "$code" in
-		200)
-			cat "$out"
-			rm -f "$out"
-			;;
-		404) rm -f "$out" ;;
-		*)
-			rm -f "$out"
-			return 2
-			;;
-		esac
-		;;
-	esac
-}
-remote_put() {
-	local src="$1"
-	case "$REMOTE_MODE" in
-	file)
-		local dir
-		dir="$(dirname "$REMOTE_FILE")"
-		mkdir -p "$dir"
-		cp -f "$src" "$REMOTE_FILE.tmp.$$" && mv -f "$REMOTE_FILE.tmp.$$" "$REMOTE_FILE"
-		;;
-	webdav)
-		curl -fsS -u "$DUFS_USER:$DUFS_PASS" -T "$src" "$REMOTE_URL" -o /dev/null
-		;;
-	esac
-}
+# sha, remote_get, remote_hash, remote_put
+# shellcheck source=keepass_lib.sh
+source "$(dirname "$(readlink -f "$0")")/keepass_lib.sh"
 
 # --- validate the master password against the local DB before touching it ----
 verify_pw() {

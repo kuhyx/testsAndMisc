@@ -1,0 +1,8 @@
+[Unit]
+Description=KeePass: sync as soon as the vault is saved
+
+[Path]
+PathChanged=%h/data/Keepass/Passwords.kdbx
+
+[Install]
+WantedBy=default.target

@@ -11,14 +11,13 @@
 # Usage: keepass_phone.sh [--open]     --open: show the vault in KeePassDX after
 # The master password comes from KP_MASTER_PW (keepass-open passes it), else it
 # is asked for. If the phone copy has another password, that one is asked too;
-# afterwards the PC's master password opens both.
+# afterwards the PC's master password opens both. Nobody has to run this:
+# keepass_autosync.sh does, when both copies were changed.
 
 set -euo pipefail
 
 HERE="$(dirname "$(readlink -f "$0")")"
 readonly CONFIG="${KP_SYNC_CONFIG:-$HOME/.config/keepass-sync/config.env}"
-readonly SERIAL="${ADB_SERIAL:-${ANDROID_SERIAL:-23181JEGR08034}}"
-readonly PHONE_DB=/sdcard/Documents/Passwords.kdbx
 readonly PHONE_URI="content://com.android.externalstorage.documents/document/primary%3ADocuments%2FPasswords.kdbx"
 readonly KEEPASSDX=com.kunzisoft.keepass.libre
 
@@ -36,23 +35,28 @@ OPEN=0
 source "$CONFIG"
 : "${LOCAL_DB:?LOCAL_DB not set in config}"
 
-phone() { adb -s "$SERIAL" "$@" </dev/null; }
-if [[ "$(phone get-state 2>/dev/null || true)" != device ]]; then
+# sha, phone, phone_there, gui_busy
+# shellcheck source=keepass_lib.sh
+source "$HERE/keepass_lib.sh"
+if ! phone_there; then
 	log "phone not on adb — skipped"
 	exit 0
 fi
 
-# KeePassXC would write its own, older state over the merge on its next save.
-pgrep -x keepassxc >/dev/null 2>&1 && die "KeePassXC is open — close it, then run this again"
+# An edit that is still open in KeePassXC could be lost.
+gui_busy && die "KeePassXC is open — close or lock it, then run this again"
 
-ask() { # ask <prompt> -> stdout
+ask() { # ask <prompt> -> stdout; in a window when there is no terminal (KP_ASK_GUI)
 	local pw
+	if [[ -n "${KP_ASK_GUI:-}" ]]; then
+		zenity --forms --title="KeePass" --text="$1" --add-password="Password" 2>/dev/null
+		return
+	fi
 	read -r -s -p "$1: " pw
 	echo >&2
 	printf '%s' "$pw"
 }
 opens() { printf '%s\n' "$2" | keepassxc-cli ls "$1" >/dev/null 2>&1; }
-sha() { sha256sum "$1" | cut -d' ' -f1; }
 phone_sha() { phone shell "sha256sum $PHONE_DB 2>/dev/null" | cut -d' ' -f1; }
 
 KP_MASTER_PW="${KP_MASTER_PW:-$(ask "KeePass master password")}"
