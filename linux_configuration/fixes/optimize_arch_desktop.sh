@@ -4,7 +4,7 @@
 #
 # Tuning areas:
 #  1. CPU scheduler — performance governor on all cores
-#  2. I/O scheduler — optimal scheduler per drive type (none for NVMe, mq-deadline for SATA SSD)
+#  2. I/O scheduler — optimal scheduler per drive type (bfq for NVMe, mq-deadline for SATA SSD)
 #  3. Memory / swap — high swappiness for compressed-RAM swap (zram or zswap), tune dirty page writeback for responsiveness
 #  4. Kernel network — TCP BBR, fastopen, larger buffers
 #  5. Filesystem — fstrim timer, noatime advisory
@@ -13,6 +13,7 @@
 #  8. Keep NetworkManager-wait-online enabled (boot units need the network)
 #  9. Journal housekeeping — cap at 300M
 # 10. Process scheduler — install ananicy-cpp for automatic nice/ionice/scheduling
+# 11. Desktop priority — the desktop's apps get the disk and RAM before background builds
 #
 # Usage:
 #   ./optimize_arch_desktop.sh                  # Apply safe optimizations
@@ -58,7 +59,7 @@ Options:
 
 Optimizations applied:
    1. Set CPU governor to performance on all cores
-   2. Set optimal I/O scheduler per drive (none/mq-deadline)
+   2. Set optimal I/O scheduler per drive (bfq/mq-deadline)
    3. Tune vm.swappiness, dirty ratios, vfs_cache_pressure via sysctl
    4. Enable TCP BBR congestion control + fastopen + buffer tuning
    5. Enable fstrim.timer for SSD TRIM maintenance
@@ -67,6 +68,7 @@ Optimizations applied:
    8. Keep NetworkManager-wait-online.service enabled
    9. Vacuum & cap systemd journal at 300M
   10. Install/enable ananicy-cpp for automatic process prioritization
+  11. Give the desktop's apps the disk and 8 GB of RAM before background builds
 
 All optimizations are idempotent. Re-run safely at any time.
 EOF
@@ -119,47 +121,53 @@ source "$SCRIPT_DIR/lib/arch_cpu.sh"
 source "$SCRIPT_DIR/lib/arch_sysctl.sh"
 # shellcheck source=lib/arch_hardware.sh
 source "$SCRIPT_DIR/lib/arch_hardware.sh"
+# shellcheck source=lib/arch_priority.sh
+source "$SCRIPT_DIR/lib/arch_priority.sh"
 
 main() {
 	apply_tweak \
-		"Tweak  1/10: Set CPU governor to performance on all cores" \
+		"Tweak  1/11: Set CPU governor to performance on all cores" \
 		tweak_cpu_governor
 
 	apply_tweak \
-		"Tweak  2/10: Optimize I/O scheduler per drive type" \
+		"Tweak  2/11: Optimize I/O scheduler per drive type" \
 		tweak_io_scheduler
 
 	apply_tweak \
-		"Tweak  3/10: Tune VM/memory sysctl for desktop responsiveness" \
+		"Tweak  3/11: Tune VM/memory sysctl for desktop responsiveness" \
 		tweak_vm_sysctl
 
 	apply_tweak \
-		"Tweak  4/10: Enable TCP BBR + fastopen + larger buffers" \
+		"Tweak  4/11: Enable TCP BBR + fastopen + larger buffers" \
 		tweak_network_sysctl
 
 	apply_tweak \
-		"Tweak  5/10: Enable fstrim.timer for SSD TRIM maintenance" \
+		"Tweak  5/11: Enable fstrim.timer for SSD TRIM maintenance" \
 		tweak_fstrim
 
 	apply_tweak \
-		"Tweak  6/10: NVIDIA GPU persistence mode + max performance" \
+		"Tweak  6/11: NVIDIA GPU persistence mode + max performance" \
 		tweak_nvidia_gpu
 
 	apply_tweak \
-		"Tweak  7/10: CPU vulnerability mitigations (--aggressive only)" \
+		"Tweak  7/11: CPU vulnerability mitigations (--aggressive only)" \
 		tweak_mitigations
 
 	apply_tweak \
-		"Tweak  8/10: Keep NetworkManager-wait-online enabled" \
+		"Tweak  8/11: Keep NetworkManager-wait-online enabled" \
 		tweak_nm_wait_online
 
 	apply_tweak \
-		"Tweak  9/10: Vacuum & cap systemd journal at 300M" \
+		"Tweak  9/11: Vacuum & cap systemd journal at 300M" \
 		tweak_journal
 
 	apply_tweak \
-		"Tweak 10/10: Enable ananicy-cpp process prioritization" \
+		"Tweak 10/11: Enable ananicy-cpp process prioritization" \
 		tweak_ananicy
+
+	apply_tweak \
+		"Tweak 11/11: Desktop apps before background builds" \
+		tweak_desktop_priority
 
 	# ---------------------------------------------------------------
 	# Summary
@@ -183,7 +191,7 @@ main() {
 	# Advisory: check for noatime
 	local root_mount_opts
 	root_mount_opts=$(findmnt -n -o OPTIONS / 2>/dev/null || true)
-	if [[ -n $root_mount_opts ]] && ! echo "$root_mount_opts" | grep -q 'noatime'; then
+	if [[ -n $root_mount_opts ]] && ! grep -q 'noatime' <<<"$root_mount_opts"; then
 		log_info "Tip: Your root filesystem does not use 'noatime'."
 		log_info "  Adding 'noatime' to /etc/fstab can reduce unnecessary disk writes."
 		log_info "  (Change 'relatime' or 'atime' to 'noatime' in /etc/fstab, then reboot)"

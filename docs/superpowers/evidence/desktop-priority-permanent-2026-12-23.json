@@ -1,0 +1,36 @@
+{
+  "intent": "kuhy asked to make the disk and RAM priority settings that ended the PC lag permanent; they were runtime-only and lost at reboot.",
+  "scope": [
+    "linux_configuration/fixes: optimize_arch_desktop.sh, lib/arch_cpu.sh, new lib/arch_priority.sh and their tests"
+  ],
+  "changes": [
+    "arch_cpu.sh: NVMe drives get bfq (the only scheduler with cgroup weights) instead of none; the script's own old udev rule is replaced, a hand-made one stays",
+    "arch_priority.sh: tweak_desktop_priority writes drop-ins that delegate io to user managers, give app.slice and session.slice IOWeight=4500 (bfq weight 500) and keep MemoryLow=8G from user.slice down to app.slice",
+    "optimize_arch_desktop.sh: runs it as tweak 11/11"
+  ],
+  "verification": [
+    {
+      "command": "bash linux_configuration/fixes/lib/tests/test_arch_cpu.sh",
+      "result": "pass",
+      "evidence": "30 passed, 0 failed"
+    },
+    {
+      "command": "bash linux_configuration/fixes/lib/tests/test_arch_priority.sh",
+      "result": "pass",
+      "evidence": "11 passed, 0 failed"
+    },
+    {
+      "command": "sudo: tweak_io_scheduler and tweak_desktop_priority on the PC, then a temporary user's fresh user manager",
+      "result": "pass",
+      "evidence": "nvme0n1 [bfq]; io.bfq.weight 500 for app.slice, 20 for a slice with IOWeight=20; memory.low 8G; user deleted afterwards"
+    }
+  ],
+  "risks": [
+    "bfq costs more CPU per request than none on a fast NVMe drive",
+    "No real reboot was done; the fresh user manager stands in for it"
+  ],
+  "rollback": [
+    "git revert the commit",
+    "sudo rm the five 60-desktop-priority.conf drop-ins and /etc/udev/rules.d/60-io-scheduler.rules, then systemctl daemon-reload and reboot"
+  ]
+}

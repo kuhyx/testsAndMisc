@@ -104,12 +104,12 @@ _t_contains "$out" "All I/O schedulers already optimal" \
 _t_contains "$(_t_udev 60-io-scheduler.rules)" "mq-deadline" \
 	"tweak_io_scheduler: writes the persistence udev rule regardless"
 
-# Case 8: an NVMe drive wants 'none'.
+# Case 8: an NVMe drive wants bfq, the only scheduler with cgroup weights.
 arch_desktop_reset
-_t_make_block nvme0n1 0 '[mq-deadline] none'
+_t_make_block nvme0n1 0 '[none] bfq'
 _t_run tweak_io_scheduler
-_t_eq "none" "$(_t_sched nvme0n1)" "tweak_io_scheduler: sets NVMe to none"
-_t_contains "$out" "scheduler changed from 'mq-deadline' to 'none'" \
+_t_eq "bfq" "$(_t_sched nvme0n1)" "tweak_io_scheduler: sets NVMe to bfq"
+_t_contains "$out" "scheduler changed from 'none' to 'bfq'" \
 	"tweak_io_scheduler: logs the NVMe change"
 
 # Case 9: a SATA SSD (rotational=0) wants mq-deadline.
@@ -126,20 +126,20 @@ _t_eq "bfq" "$(_t_sched sdb)" "tweak_io_scheduler: sets HDD to bfq"
 
 # Case 11: a device already on its target is left alone.
 arch_desktop_reset
-_t_make_block nvme1n1 0 'mq-deadline [none]'
+_t_make_block nvme1n1 0 'none [bfq]'
 _t_run tweak_io_scheduler
-_t_contains "$out" "already using 'none' scheduler" \
+_t_contains "$out" "already using 'bfq' scheduler" \
 	"tweak_io_scheduler: reports an already-optimal device"
 _t_contains "$out" "All I/O schedulers already optimal" \
 	"tweak_io_scheduler: counts it as no change"
 
 # Case 12: several devices of different kinds in one pass.
 arch_desktop_reset
-_t_make_block nvme0n1 0 '[mq-deadline] none'
+_t_make_block nvme0n1 0 '[none] bfq'
 _t_make_block sda 0 '[bfq] mq-deadline'
 _t_make_block sdb 1 '[mq-deadline] bfq'
 _t_run tweak_io_scheduler
-_t_eq "none" "$(_t_sched nvme0n1)" "tweak_io_scheduler: NVMe handled in a mixed pass"
+_t_eq "bfq" "$(_t_sched nvme0n1)" "tweak_io_scheduler: NVMe handled in a mixed pass"
 _t_eq "mq-deadline" "$(_t_sched sda)" "tweak_io_scheduler: SSD handled in a mixed pass"
 _t_eq "bfq" "$(_t_sched sdb)" "tweak_io_scheduler: HDD handled in a mixed pass"
 
@@ -155,6 +155,17 @@ printf 'CUSTOM RULE\n' >"${UDEV_RULES_DIR}/60-io-scheduler.rules"
 _t_run tweak_io_scheduler
 _t_eq "CUSTOM RULE" "$(_t_udev 60-io-scheduler.rules)" \
 	"tweak_io_scheduler: leaves an existing udev rule alone"
+
+# Case 15: the rule an older version wrote (NVMe "none") is replaced.
+arch_desktop_reset
+printf '# NVMe: no scheduler (multi-queue hardware handles it)\nOLD\n' \
+	>"${UDEV_RULES_DIR}/60-io-scheduler.rules"
+_t_run tweak_io_scheduler
+_t_contains "$(_t_udev 60-io-scheduler.rules)" \
+	'KERNEL=="nvme[0-9]*", ENV{DEVTYPE}=="disk", ATTR{queue/scheduler}="bfq"' \
+	"tweak_io_scheduler: the rule sets NVMe to bfq"
+_t_lacks "$(_t_udev 60-io-scheduler.rules)" "OLD" \
+	"tweak_io_scheduler: replaces its own old rule"
 
 printf '\narch_cpu: %d passed, %d failed\n' "$PASS" "$FAIL"
 [[ $FAIL -eq 0 ]]

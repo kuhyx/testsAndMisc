@@ -86,7 +86,9 @@ tweak_io_scheduler() {
 
 		local target
 		if [[ $dev_name == nvme* ]]; then
-			target="none"
+			# "none" has no weights, so a dozen builds took the disk from the
+			# browser (2026-12-23). Only bfq reads the weights of tweak_desktop_priority.
+			target="bfq"
 		elif [[ $rotational -eq 0 ]]; then
 			target="mq-deadline"
 		else
@@ -103,12 +105,13 @@ tweak_io_scheduler() {
 		changed=true
 	done
 
-	# Persist via udev rule
+	# Persist via udev rule. A hand-made rule stays; the old one of this script,
+	# which set NVMe to "none", is replaced.
 	local udev_rule="${UDEV_RULES_DIR:-/etc/udev/rules.d}/60-io-scheduler.rules"
-	if [[ ! -f $udev_rule ]]; then
+	if [[ ! -f $udev_rule ]] || grep -q '^# NVMe: no scheduler' "$udev_rule"; then
 		cat >"$udev_rule" <<'IOEOF'
-# NVMe: no scheduler (multi-queue hardware handles it)
-ACTION=="add|change", KERNEL=="nvme[0-9]*", ATTR{queue/scheduler}="none"
+# NVMe: BFQ (the only scheduler with cgroup weights: the desktop goes before builds)
+ACTION=="add|change", KERNEL=="nvme[0-9]*", ENV{DEVTYPE}=="disk", ATTR{queue/scheduler}="bfq"
 # SATA SSD: mq-deadline (low latency)
 ACTION=="add|change", KERNEL=="sd[a-z]", ATTR{queue/rotational}=="0", ATTR{queue/scheduler}="mq-deadline"
 # HDD: BFQ (fair bandwidth allocation)

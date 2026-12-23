@@ -1,0 +1,14 @@
+{
+  "title": "Desktop apps before background builds, permanently",
+  "objective": "The disk and RAM priorities set by hand on 2026-12-23 against PC lag hold after a reboot.",
+  "acceptance_criteria": [
+    "NVMe drives use bfq after udev's add event",
+    "A freshly started user manager has io delegated, app.slice and session.slice at bfq weight 500, and MemoryLow 8G down to app.slice",
+    "A second run of the tweak changes nothing",
+    "A hand-made 60-io-scheduler.rules is left alone"
+  ],
+  "out_of_scope": [
+    "todoimpl.slice (todoImplementer deploy/) and capped.slice (~/.claude/scripts/capped.sh), which set their own weight of 20"
+  ],
+  "verifier": "bash linux_configuration/fixes/lib/tests/test_arch_priority.sh; test_arch_cpu.sh; a temporary user's fresh user manager on the PC"
+}

@@ -49,6 +49,7 @@ export LOADER_ENTRIES_DIR="${TEST_TMPDIR}/loader_entries"
 export GRUB_DEFAULT_FILE="${TEST_TMPDIR}/grub_default"
 export GRUB_CFG_FILE="${TEST_TMPDIR}/grub.cfg"
 export SYSTEMD_UNIT_DIR="${TEST_TMPDIR}/systemd_units"
+export SYSTEMD_USER_UNIT_DIR="${TEST_TMPDIR}/systemd_user_units"
 export JOURNALD_CONF_DIR="${TEST_TMPDIR}/journald.conf.d"
 export DRY_RUN="false"
 export AGGRESSIVE="false"
@@ -105,6 +106,7 @@ arch_desktop_reset() {
 	INTERACTIVE_MODE="false"
 	export DRY_RUN AGGRESSIVE INTERACTIVE_MODE
 	rm -rf "${SYSCTL_DROPIN_DIR}" "${UDEV_RULES_DIR}" "${SYSTEMD_UNIT_DIR}" \
+		"${SYSTEMD_USER_UNIT_DIR}" \
 		"${JOURNALD_CONF_DIR}" "${CPU_SYSFS_ROOT}" "${BLOCK_SYSFS_ROOT}"
 	mkdir -p "${SYSCTL_DROPIN_DIR}" "${UDEV_RULES_DIR}" "${SYSTEMD_UNIT_DIR}" \
 		"${JOURNALD_CONF_DIR}" "${CPU_SYSFS_ROOT}" "${BLOCK_SYSFS_ROOT}"
