@@ -49,4 +49,3 @@ names:
   Survivors: Reverse Survivors names a game in this repo.
   Ruff: Ruff checks the style of Python code.
   Pytest: Pytest runs the tests for Python code.
-  Actions: GitHub Actions runs the CI jobs.

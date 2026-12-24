@@ -2,8 +2,8 @@
 # Runs every linux_configuration/lib test.
 #
 # The glob is test_*.sh, NOT one prefix per subject: a prefix glob silently
-# skips every suite added after it — including in the CI discovery step in
-# shell-tests.yml, which runs this file. Only common_datetime is left here
+# skips every suite added after it — including in the discovery step in
+# scripts/nightly.sh, which runs this file. Only common_datetime is left here
 # since the mtk_* libraries moved to github.com/kuhyx/mtk-root, but the glob
 # stays generic for the same reason it was generic before.
 #

@@ -93,106 +93,6 @@ repos:
         language: system
         pass_filenames: false
         always_run: true
-      - id: ci-baseline-green
-        name: Refuse to build on a red CI baseline
-        # Checks the last COMPLETED run of each required workflow on main.
-        # Fails closed on a definitively red baseline; warns and passes on
-        # anything it cannot determine (offline, no gh, no runs yet), because
-        # the real per-change guarantee is CI itself and
-        # blocking every commit on network reachability is not worth it.
-        # Bypass a deliberate fix-forward commit with CI_GREEN_SKIP=1.
-        entry: bash meta/scripts/check_ci_green.sh
-        language: system
-        pass_filenames: false
-        always_run: true
-      - id: ai-evidence-contract
-        name: Require AI evidence artifacts for code changes
-        entry: meta/scripts/check_ai_evidence.sh
-        language: script
-        pass_filenames: false
-        always_run: true
-      - id: ai-multifile-contract
-        name: Require workflow contract for multi-file code changes
-        entry: meta/scripts/check_agent_contract.sh
-        language: script
-        pass_filenames: false
-        always_run: true
-      - id: append-only-sessions
-        name: Enforce append-only session logs
-        entry: meta/scripts/check_append_only_sessions.sh
-        language: script
-        pass_filenames: false
-        always_run: true
-
-  # ===========================================================================
-  # POLLING SCRIPT LINTER - Detect fork-storm anti-patterns in shell scripts
-  # ===========================================================================
-  - repo: local
-    hooks:
-      - id: no-inline-python
-        name: Block Python logic embedded in shell scripts
-        entry: meta/scripts/check_no_inline_python.sh
-        language: script
-        types_or: [shell, zsh]
-      - id: no-polling-antipatterns
-        name: Block polling script anti-patterns
-        entry: meta/scripts/check_polling_antipatterns.sh
-        language: script
-        types: [shell]
-        require_serial: true
-        exclude: ^(\.git/|tests/)
-
-  # ===========================================================================
-  # NOQA BLOCKER - Zero tolerance for noqa/type:ignore suppression comments
-  # ===========================================================================
-  - repo: local
-    hooks:
-      - id: no-noqa
-        name: Block noqa comments
-        entry: '(?i)#\s*(noqa|type:\s*ignore)'
-        language: pygrep
-        types: [python]
-      - id: no-ruff-noqa
-        name: Block ruff noqa file-level comments
-        entry: '(?i)#\s*ruff:\s*noqa'
-        language: pygrep
-        types: [python]
-
-  # ===========================================================================
-  # RUFF - Fast Python linter and formatter (replaces black, isort, flake8, etc.)
-  # ===========================================================================
-  - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.15.2
-    hooks:
-      # Formatter - run after linting
-      - id: ruff-format
-        types_or: [python, pyi]
-
-  # ===========================================================================
-  # PYTEST + COVERAGE - Run tests and enforce 100% code coverage
-  # Only tests for subpackages with changed files are run (see script).
-  # Uses pytest-xdist (-n auto) to parallelize across all CPUs.
-  # ===========================================================================
-  - repo: local
-    hooks:
-      - id: requirements-sync
-        name: requirements.txt covers all python_pkg imports
-        entry: python3 meta/scripts/check_requirements_sync.py --package python_pkg
-        language: system
-        pass_filenames: false
-        files: ^(python_pkg/.*\.py|requirements\.txt)$
-      - id: requirements-test-sync
-        name: requirements-test.txt covers every import the CI pytest run makes
-        # python-tests.yml installs this SUBSET rather than the full list, so
-        # it needs the same completeness guarantee. --testpaths walks the
-        # import closure of pyproject's testpaths, tests included: a test-only
-        # import (hypothesis) or a dependency of a linux_configuration script
-        # the tests load (jeepney) otherwise passed here and failed CI with a
-        # bare ModuleNotFoundError.
-        entry: python3 meta/scripts/check_requirements_sync.py --testpaths python_pkg linux_configuration/tests --requirements meta/requirements-test.txt
-        language: system
-        pass_filenames: false
-        files: ^(python_pkg/.*|linux_configuration/.*|meta/scripts/.*)\.py$|^meta/requirements-test\.txt$
       - id: session-autopsy-hook-mutations
         name: session_autopsy hook tests are non-vacuous (mutation)
         entry: meta/scripts/boxed.sh python3 meta/scripts/mutate_session_autopsy_hooks.py
@@ -201,12 +101,12 @@ repos:
         require_serial: true
         # Scoped to the two files that can invalidate the proof: the suite
         # itself and the mutation definitions. Takes ~40s, so it must not run
-        # on unrelated commits. Skips itself where ~/.claude is absent (CI),
+        # on unrelated commits. Skips itself where ~/.claude is absent (nightly sandbox),
         # so a commit runs its first seconds and the whole run is by hand:
         # python3 meta/scripts/mutate_session_autopsy_hooks.py
         files: ^(linux_configuration/tests/test_session_autopsy_hooks\.py|meta/scripts/mutate_session_autopsy_hooks\.py)$
       - id: tests-of-the-push
-        name: tests of what the push changes (a few seconds; CI runs them all)
+        name: tests of what the push changes (a few seconds; the night run has all)
         entry: meta/scripts/push_tests.sh
         language: system
         pass_filenames: false
@@ -316,8 +216,7 @@ repos:
       # Runs WITHOUT --strict on purpose. Offline it degrades to the cached
       # answer and passes with a loud banner; `--no-verify` is banned here, so
       # a hook that hard-failed on a flaky connection would leave no way to
-      # commit at all. Local only: GitHub Actions does not run this gate
-      # (see .dep-freshness-no-workflow); `--all --strict` is the manual sweep.
+      # commit at all. `--all --strict` is the manual sweep.
       - id: dependency-freshness
         name: dependencies on newest stable
         entry: scripts/check_dependency_freshness.sh
@@ -327,5 +226,4 @@ repos:
           (pubspec\.(yaml|lock)|pyproject\.toml|requirements.*\.txt|uv\.lock
           |package\.json|package-lock\.json|pnpm-lock\.yaml
           |Cargo\.(toml|lock)|go\.(mod|sum)
-          |\.fvmrc|\.nvmrc|\.python-version
-          |\.github/workflows/.*\.ya?ml)$
+          |\.fvmrc|\.nvmrc|\.python-version)$

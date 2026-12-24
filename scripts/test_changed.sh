@@ -6,7 +6,7 @@
 # one-line summary. Python falls back to the full suite when a change cannot
 # be mapped to tests. Shell: a changed .bats file, the .bats file named after a
 # changed script, and the lib/tests suite next to it (not one that needs the
-# kcov jail: over a minute, CI runs it). Coverage is NOT measured
+# kcov jail: over a minute, nightly.sh runs it). Coverage is NOT measured
 # here (the full gate is meta/scripts/pytest_changed_packages.py); addopts is
 # overridden to drop the -v/--cov flags from meta/pyproject.toml.
 # ============================================================================

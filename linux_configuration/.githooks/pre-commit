@@ -88,8 +88,8 @@ fi
 printf '  ✓ pre-commit framework hooks passed\n'
 
 # Duplicate shell code: read only when a shell file is in the commit. It comes
-# last, so it gets just the seconds the checks above left over. CI
-# (shell-tests.yml) always reads all of it.
+# last, so it gets just the seconds the checks above left over. The
+# night run (scripts/nightly.sh) always reads all of it.
 if [[ ${#staged_files[@]} -gt 0 ]]; then
   printf 'Running duplicate code detection...\n'
   scan=(meta/scripts/check_shell_duplicates.sh)

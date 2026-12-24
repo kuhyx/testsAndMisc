@@ -1,9 +1,9 @@
 # ==============================================================================
 # testsAndMisc — the dependencies needed to RUN THE TEST SUITE, and no others.
 #
-# python-tests.yml runs pytest and nothing else, but installed the full
+# A pytest run needs nothing else, but once installed the full
 # meta/requirements.txt: ~79 packages, of which ~62 are linters, formatters and
-# type checkers that job never invokes. That install was the workflow's slowest
+# type checkers it never invokes. That install was its slowest
 # step (49s, against 35s actually running pytest).
 #
 # Derived by static import analysis over python_pkg/ and
@@ -15,21 +15,20 @@
 # a limit, sugar changes reporting, xdist provides -n. Dropping one silently
 # changes how the suite runs.
 #
-# The linting job (pre-commit.yml) still installs the full requirements.txt --
-# it needs every formatter. Keep this file in sync when python_pkg gains a new
+# Keep this file in sync when python_pkg gains a new
 # runtime import; check_requirements_sync.py gates the full list, and the
 # suite itself fails loudly here on a missing import.
 # ==============================================================================
 
-anthropic==2.20.0
+anthropic==2.25.0
 beautifulsoup4==4.15.0
 coverage==7.18.0
 defusedxml==0.7.1
-fastmcp==4.2.8
+fastmcp==4.2.11
 genanki==0.13.1
-hypothesis==6.171.0
+hypothesis==6.178.0
 jeepney==0.9.0
-kuhy-credit @ git+https://github.com/kuhyx/utils@kuhy-credit-v0.3.4#subdirectory=kuhy_credit
+kuhy-credit @ git+https://github.com/kuhyx/utils@kuhy-credit-v0.3.7#subdirectory=kuhy_credit
 markdownify==1.2.4
 numpy==2.5.5
 pillow==13.0.0
@@ -38,9 +37,9 @@ pytest-cov==7.1.0
 pytest-randomly==5.1.0
 pytest-sugar==1.1.1
 pytest-timeout==2.4.0
-pytest-xdist==3.8.0
+pytest-xdist==3.9.0
 requests==2.34.2
 rich==15.0.0
 sql_drills @ git+https://github.com/kuhyx/utils@sql-drills-v0.2.2#subdirectory=sql_drills
-typer==0.29.3
+typer==0.29.5
 typing_extensions==4.16.0

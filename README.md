@@ -72,6 +72,6 @@ The twin repo [`testsAndMisc-archive`](https://github.com/kuhyx/testsAndMisc-arc
   The file `meta/pyproject.toml` holds those rules.
 - You get each Python package with `pip install -r meta/requirements.txt`.
   That one file lists the code to run and to build the repo.
-- CI runs on GitHub Actions: it checks style, builds, and tests on each push.
+- This PC runs `scripts/nightly.sh` each night to check style and tests.
 - Pytest tests the Python code.
 - We test the scripts with our own test rig in shell.

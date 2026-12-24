@@ -119,7 +119,7 @@ type(mock_obj).property_name = PropertyMock(side_effect=TypeError())
 - `pyproject.toml` - All tool configs (ruff, ty, pylint, pytest, coverage)
 - `.pre-commit-config.yaml` - Pre-commit hook definitions
 - `requirements.txt` - Runtime dependencies
-- `.github/workflows/python-tests.yml` - CI pipeline
+- `scripts/nightly.sh` - the full checks, run each night
 
 ## Per-File Ignores (in `pyproject.toml`)
 

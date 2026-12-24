@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Find every module the CI pytest run imports, for check_requirements_sync.
+"""Find every module the pytest run imports, for check_requirements_sync.
 
-python-tests.yml installs only ``meta/requirements-test.txt`` and runs pytest
+scripts/nightly.sh installs ``meta/requirements-test.txt`` and runs pytest
 over the ``testpaths`` in ``meta/pyproject.toml``. The package-wide check
 skips ``tests/`` directories and never looks at ``linux_configuration``, so a
 test-only import (``hypothesis``) or a dependency of a script that
 ``linux_configuration/tests`` loads (``jeepney`` via ``game_rec_dbus``) passed
-locally and failed CI with ``ModuleNotFoundError``.
+locally and failed the full run with ``ModuleNotFoundError``.
 
 This module walks the import closure instead: it starts from every ``.py``
 file under the test paths (tests included) and follows bare first-party

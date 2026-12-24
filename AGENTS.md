@@ -64,7 +64,7 @@ icons fail silently:
    fails silently on `git add` rather than erroring.
 
 Icons come from the shared generator in `python_pkg/app_icons/`. Dart style
-needs its own CI workflow; there is no local hook for it. Keep app dirs free of
+has no local hook and no nightly check. Keep app dirs free of
 Python: the `check-python-location` hook requires every `.py` to sit under
 `python_pkg/` (or `linux_configuration/`, `meta/scripts/`), so an app's coverage
 gate lives in `python_pkg/`.
@@ -78,7 +78,8 @@ hooks travel with the repo. `.git/hooks/` is unused — **never run
 `pre-commit install`**.
 
 Both hooks stop at 10 s, 2 GiB and 3 threads (`kuhyx/utils` `gate_cap`; over
-the cap = failed). They check only the change; CI runs everything.
+the cap = failed). They check only the change; `scripts/nightly.sh` runs
+everything.
 
 - **pre-commit**: shfmt + shellcheck, jscpd when a shell file is in the commit
   (fails above 2% duplication), then `pre-commit run --hook-stage pre-commit`.
@@ -87,7 +88,7 @@ the cap = failed). They check only the change; CI runs everything.
   without a failure passes).
   `prettier` caches its verdict per file content + prettier version + config,
   so unchanged files never start Node.
-- **A red main**: `ci-baseline-green` refuses the next commit.
+- **nightly**: this PC runs `scripts/nightly.sh` each night; no GitHub Actions.
 
 Bootstrap a clone or new machine:
 
@@ -101,7 +102,7 @@ auto-installed via pacman where possible. A missing tool aborts the commit —
 it never means "skip the check". Extend `REQUIRED_TOOLS` in
 `linux_configuration/.githooks/lib/common.sh` when adding a `language: system`
 hook. `common.sh` also warns when local shellcheck/prettier/shfmt/zsh drift
-from the versions pinned in `.github/workflows/pre-commit.yml`.
+from the versions pinned in that file.
 
 ## Development Workflow
 
@@ -169,8 +170,7 @@ Full linting/coverage configuration lives in `meta/pyproject.toml`
 - `linux_configuration/.githooks/` — the tracked git hooks
 - `meta/requirements.txt` — runtime + dev dependencies
 - `docs/superpowers/evidence/template.json` — evidence template
-- `.github/workflows/` — `pre-commit`, `python-tests`, `shell-tests`, and one
-  CI workflow per app
+- `scripts/nightly.sh` — the full checks, run each night
 
 ## Commands
 
@@ -178,6 +178,7 @@ Full linting/coverage configuration lives in `meta/pyproject.toml`
 - deploy: `scripts/deploy.sh` (fast-forwards the live `~/src/testsAndMisc` checkout to origin/main, keeping unrelated local edits; exits non-zero unless HEAD = origin/main and the tracked hooks are wired)
 - test: `python3 -m pytest -q -o addopts="--strict-markers --strict-config"`
 - test-changed: `scripts/test_changed.sh`
+- nightly: `scripts/nightly.sh`
 - lint: n/a: dropped (kuhy, 2026-11-27)
 - coverage: n/a: dropped (kuhy, 2026-11-27)
 - coverage-gaps: n/a: dropped (kuhy, 2026-11-27)

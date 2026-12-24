@@ -102,16 +102,16 @@ Run this yourself, then retry:
 # because the failure was invisible on the developer's machine.
 #
 # Two distinct risks are covered here. The linters (shellcheck and zsh) run
-# in CI, so drift there shows up as an unreproducible CI failure. The
-# formatters (prettier and shfmt) never run in CI -- they are pre-push and
+# in the nightly run too. The
+# formatters (prettier and shfmt) do not run there -- they are pre-push and
 # local-git-hook only -- but they REWRITE files, so drift between two
 # developers silently reformats the repo back and forth, producing diff churn
 # nobody intended.
 readonly PINNED_TOOL_VERSIONS=(
-	"shellcheck:0.11.0:.github/workflows/pre-commit.yml (SHELLCHECK_VERSION)"
-	"prettier:3.9.10:.github/workflows/pre-commit.yml (PRETTIER_VERSION)"
-	"shfmt:3.14.1:.github/workflows/pre-commit.yml (SHFMT_VERSION)"
-	"zsh:5.9:.github/workflows/pre-commit.yml (zsh comes from apt; major.minor only)"
+	"shellcheck:0.11.0"
+	"prettier:3.9.10"
+	"shfmt:3.14.1"
+	"zsh:5.9"
 )
 
 # Print the version of a pinned tool, normalised to bare digits.
@@ -127,7 +127,7 @@ _tool_version() {
 	prettier) raw="$(prettier --version 2>/dev/null)" ;;
 	shfmt) raw="$(shfmt --version 2>/dev/null)" ;;
 	# zsh patch releases are not selectable via apt, so compare major.minor
-	# only -- 5.9.2 locally and 5.9 in CI are not a meaningful divergence.
+	# only -- 5.9.2 locally and 5.9 pinned are not a meaningful divergence.
 	zsh) raw="$(zsh --version 2>/dev/null | awk '{ print $2 }' | cut -d. -f1,2)" ;;
 	*) return 1 ;;
 	esac
@@ -135,19 +135,17 @@ _tool_version() {
 	printf '%s' "${raw#v}"
 }
 
-# Warn when a local tool disagrees with the version pinned for CI.
+# Warn when a local tool disagrees with the version pinned here.
 #
 # Deliberately warnings, not aborts: these arrive via pacman on a rolling
 # distro, so bumps are routine and must not block a commit. What must not
 # happen silently is the disagreement itself.
 check_pinned_tool_versions() {
-	local entry cmd expected where installed drifted=0
+	local entry cmd expected installed drifted=0
 
 	for entry in "${PINNED_TOOL_VERSIONS[@]}"; do
 		cmd="${entry%%:*}"
-		where="${entry##*:}"
 		expected="${entry#*:}"
-		expected="${expected%%:*}"
 
 		command -v "$cmd" >/dev/null 2>&1 || continue
 
@@ -156,13 +154,12 @@ check_pinned_tool_versions() {
 		[[ $installed == "$expected" ]] && continue
 
 		hook_log "⚠ ${cmd} ${installed} locally, pinned ${expected}"
-		hook_log "  update: ${where}"
 		hook_log "  update: linux_configuration/.githooks/lib/common.sh (PINNED_TOOL_VERSIONS)"
 		drifted=1
 	done
 
 	if [[ $drifted -eq 1 ]]; then
-		hook_log "  Results may differ between this machine and CI/other developers."
+		hook_log "  Results may differ between this machine and other developers."
 	fi
 }
 

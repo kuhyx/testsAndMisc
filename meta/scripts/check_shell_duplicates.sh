@@ -2,8 +2,8 @@
 
 # ============================================================================
 # Fail when more than 2 % of the repo's shell code is a copy (jscpd).
-# Run by the pre-commit hook when a shell file is in the commit, and by CI
-# (shell-tests.yml) on every push.
+# Run by the pre-commit hook when a shell file is in the commit, and by
+# scripts/nightly.sh.
 #
 # A clone is at least 14 lines and 25 tokens, so small boilerplate is ignored.
 # Left out of the scan, and why:
