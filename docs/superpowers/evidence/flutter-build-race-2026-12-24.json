@@ -1,0 +1,37 @@
+{
+  "intent": "Two Android builds of Flutter apps can run at the same time: before, one or both failed because they deleted each other's copy of Flutter's own Gradle plugin in the shared SDK folder.",
+  "scope": [
+    "linux_configuration/scripts/flutter-tools-own-build-dir.gradle",
+    "linux_configuration/fixes/fix_flutter_build_race.sh",
+    "linux_configuration/tests/test_fix_flutter_build_race.bats",
+    "Non-goal: the Flutter SDK is not patched, and no app's own build folder moves"
+  ],
+  "changes": [
+    "A Gradle init script puts the build folder of packages/flutter_tools/gradle under the android/.gradle of the app that is built",
+    "fix_flutter_build_race.sh links it into ~/.gradle/init.d, with --check and --uninstall, and refuses to overwrite someone else's file"
+  ],
+  "verification": [
+    {
+      "command": "flutter build apk --release, clean trees of pc-status and personal-finance, overlapping 14:33:21-14:33:53 on 2026-12-24",
+      "result": "pass",
+      "evidence": "both rc=0 and both logs end with 'Built build/app/outputs/flutter-apk/app-release.apk' (18.1 MB and 22.6 MB); earlier overlapping builds ended with 'Unable to delete directory .../flutter_tools/gradle/build/classes/kotlin/main'"
+    },
+    {
+      "command": "bats linux_configuration/tests/test_fix_flutter_build_race.bats",
+      "result": "pass",
+      "evidence": "3 of 3, one of them asks a real Gradle where two projects build the plugin"
+    },
+    {
+      "command": "shellcheck and shfmt -d on the script and its test",
+      "result": "pass",
+      "evidence": "no findings"
+    }
+  ],
+  "risks": [
+    "A Flutter upgrade that renames packages/flutter_tools/gradle makes the init script do nothing: the clash would be back, no build breaks"
+  ],
+  "rollback": [
+    "fix_flutter_build_race.sh --uninstall, then git revert the commit",
+    "Check: flutter build apk --release in one app"
+  ]
+}

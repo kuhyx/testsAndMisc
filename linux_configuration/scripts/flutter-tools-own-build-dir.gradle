@@ -1,0 +1,15 @@
+// Flutter's own Gradle plugin is an included build in the one shared SDK folder, and every Android build with a clean
+// android/.gradle writes it there again. Two such builds at once deleted each other's files: "Unable to delete
+// directory .../flutter_tools/gradle/build/classes/kotlin/main", or "applying plugin dev.flutter.flutter-gradle-plugin".
+// Here each Android project gets its own copy, next to the task history that belongs to it (kuhy, 2026-12-24).
+// Installed by linux_configuration/fixes/fix_flutter_build_race.sh of kuhyx/testsAndMisc.
+if (gradle.parent != null) {
+    def root = gradle
+    while (root.parent != null) root = root.parent
+    def android = root.startParameter.projectDir ?: root.startParameter.currentDir
+    allprojects { Project p ->
+        if (p.projectDir.path.endsWith('/packages/flutter_tools/gradle')) {
+            p.layout.buildDirectory.set(new File(android, '.gradle/flutter-tools'))
+        }
+    }
+}
