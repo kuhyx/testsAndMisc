@@ -1,7 +1,8 @@
 #!/bin/bash
 # Behaviour tests for the i3blocks tutor block: today's credited
 # minutes against earned_time's ask, the per-day ask cache, the hidden
-# met-ask state, the unreadable-ledger and no-ask warnings and the click.
+# met-ask state, another PC's share, the unreadable-ledger and no-ask warnings
+# and the click.
 # The ledger is a fixture, run.sh and python are stubs (the python stub
 # prints $STUB_ASK, or fails when it is empty), so nothing reads the real
 # ledger or key and no tutor or browser is ever started.
@@ -46,13 +47,14 @@ cat >"$BIN_DIR/python" <<STUB
 #!/bin/bash
 echo call >>"$TMP_DIR/python_calls"
 [[ -n \${STUB_ASK:-} ]] || exit 1
-echo "\$STUB_ASK"
+echo "\$STUB_ASK 60"
 STUB
 chmod +x "$BIN_DIR/python"
 CACHE="$TMP_DIR/target-cache"
 STUB_ASK=60
 
 LEDGER="$TMP_DIR/ledger.json"
+SHARED="$TMP_DIR/gate_facts.json"
 
 TODAY=$(date +%Y-%m-%d)
 YESTERDAY=$(date -d yesterday +%Y-%m-%d)
@@ -74,6 +76,7 @@ run_block() {
 	TUTOR_LEDGER="$LEDGER" TUTOR_RUN="$BIN_DIR/run.sh" \
 		TUTOR_PYTHON="$BIN_DIR/python" TUTOR_TARGET_CACHE="$CACHE" \
 		TUTOR_LEDGER_KEY="$TMP_DIR/no.key" STUB_ASK="$STUB_ASK" \
+		TUTOR_SHARED="$SHARED" \
 		bash "$BLOCK"
 }
 
@@ -111,13 +114,57 @@ rm -f "$CACHE" "$TMP_DIR/python_calls"
 STUB_ASK=43
 ledger "$TODAY:credit:3"
 assert_eq '⚙ tutor 3/43' "$(line 1 "$(run_block)")" 'the ask is earned_time'"'"'s'
-assert_eq "$TODAY 43" "$(cat "$CACHE")" 'the ask is cached for today'
+assert_eq "$TODAY 43 60" "$(cat "$CACHE")" 'the ask is cached for today'
 STUB_ASK=99
 assert_eq '⚙ tutor 3/43' "$(line 1 "$(run_block)")" 'today reads the cache'
 assert_eq 1 "$(wc -l <"$TMP_DIR/python_calls")" 'one python call a day'
 
-printf '%s 43\n' "$YESTERDAY" >"$CACHE"
+printf '%s 43 60\n' "$YESTERDAY" >"$CACHE"
 assert_eq '⚙ tutor 3/99' "$(line 1 "$(run_block)")" 'a stale cache is asked again'
+
+printf '%s 43\n' "$TODAY" >"$CACHE"
+assert_eq '⚙ tutor 3/99' "$(line 1 "$(run_block)")" 'a cache without units is asked again'
+
+printf 'Checking what another PC earned...\n'
+
+# shared <day:units>...  (one PC each, as screen-locker writes them)
+shared() {
+	local spec
+	for spec in "$@"; do
+		jq -n --arg day "${spec%%:*}" --argjson units "${spec##*:}" \
+			'{day: $day, gates: {tutor: {answer: $units}}}'
+	done | jq -s '{devices: (to_entries | map({key: "pc\(.key)", value: .value}) | from_entries)}' >"$SHARED"
+}
+
+rm -f "$CACHE"
+STUB_ASK=47
+ledger "$YESTERDAY:credit:50"
+shared "$TODAY:24" "$TODAY:5"
+out=$(run_block)
+assert_eq '⚙ tutor 40%' "$(line 1 "$out")" 'the most another PC earned'
+assert_eq '⚙ 40%' "$(line 2 "$out")" 'share short text'
+assert_eq '#F1FA8C' "$(line 3 "$out")" 'share is yellow'
+
+shared "$TODAY:60"
+assert_eq '' "$(line 1 "$(run_block)")" 'a full reward elsewhere hides the block'
+
+shared "$YESTERDAY:60"
+assert_eq '⚙ tutor 0/47' "$(line 1 "$(run_block)")" 'yesterday elsewhere does not count'
+
+rm -f "$CACHE"
+STUB_ASK=22
+ledger "$TODAY:credit:9"
+shared "$TODAY:24"
+assert_eq '⚙ tutor 9/22' "$(line 1 "$(run_block)")" 'the same amount shows minutes'
+
+printf '{"devices": {"pc": {"day": "%s", "gates": {"cs2": {"answer": 45}}}}}' "$TODAY" >"$SHARED"
+assert_eq '⚙ tutor 9/22' "$(line 1 "$(run_block)")" 'a PC without a tutor'
+
+printf '{' >"$SHARED"
+out=$(run_block 2>"$TMP_DIR/stderr")
+assert_eq '⚙ tutor 9/22' "$(line 1 "$out")" 'an unreadable share keeps the minutes'
+grep -q 'cannot read' "$TMP_DIR/stderr" || fail 'an unreadable share is reported'
+rm -f "$SHARED"
 
 printf 'Checking failure states are never blank or green...\n'
 

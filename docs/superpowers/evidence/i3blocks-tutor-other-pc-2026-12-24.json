@@ -1,0 +1,36 @@
+{
+  "intent": "The tutor block on the standby laptop shows what the tutor earned on the main PC, instead of 0 minutes from a ledger that stopped there a day ago.",
+  "scope": [
+    "linux_configuration/i3blocks/tutor.sh and its test only",
+    "No new sync: it reads the per-PC gate results screen-locker already syncs"
+  ],
+  "changes": [
+    "When another PC's tutor earned more units today than this ledger's minutes are worth, the block shows the share of the full reward ('tutor 40%'); a full reward elsewhere hides it",
+    "A share, not minutes: the ask comes from the same stale ledger and is wrong there (47 instead of 22 on 2026-12-24)",
+    "The units of a full reward come from earned_time.TUTOR.max_units, cached with the day's ask"
+  ],
+  "verification": [
+    {
+      "command": "bash linux_configuration/tests/test_i3blocks_tutor.sh",
+      "result": "pass",
+      "evidence": "tutor block: all checks passed (share, full elsewhere, yesterday's, same amount, no tutor there, unreadable file)"
+    },
+    {
+      "command": "TUTOR_LEDGER=~/.local/share/tutor/ledger.json.bak-20261224-standby bash linux_configuration/i3blocks/tutor.sh",
+      "result": "pass",
+      "evidence": "'⚙ tutor 40%' with the real stale ledger and real gate_facts.json; '⚙ tutor 9/22' with the current ledger"
+    },
+    {
+      "command": "shellcheck + shfmt -d on both files",
+      "result": "pass",
+      "evidence": "no findings"
+    }
+  ],
+  "risks": [
+    "The share is as fresh as screen-locker's last sync",
+    "Like the ledger sum, the block does not check the file's signature; it is a display only"
+  ],
+  "rollback": [
+    "git revert this commit; the old cache format is asked again by itself"
+  ]
+}
