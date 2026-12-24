@@ -81,11 +81,11 @@ probe() {
 
 case "${1:-}" in
 website)
-	HOST="kuhy.duckdns.org" PORT=18088 SRC_DIST="${HOME}/src/personal-website/dist"
+	HOST="kuhy.duckdns.org" PORT=18088 SRC_DIST="${SRC_DIST:-${HOME}/src/personal-website/dist}"
 	PAGE="/blog/hello-world" PAGE_FILE="blog/hello-world/index.html" MIRROR="/blog/hello-world.md"
 	;;
 dice)
-	HOST="dice.kuhy.duckdns.org" PORT=18089 SRC_DIST="${HOME}/src/archive/kcd2-dice-solver/dist"
+	HOST="dice.kuhy.duckdns.org" PORT=18089 SRC_DIST="${SRC_DIST:-${HOME}/src/archive/kcd2-dice-solver/dist}"
 	PAGE="/how-it-works/" PAGE_FILE="how-it-works/index.html" MIRROR="/how-it-works/index.md"
 	;;
 *)
@@ -161,6 +161,27 @@ else
 	_t_fail "404 body is dist/404.html"
 fi
 _t_has "$(probe /nope.md)" "404 text/html" "missing .md is a 404 html page, not markdown"
+
+# A browser asks for Brotli. "<status> <encoding> <bytes on the wire>".
+packed() {
+	curl -s -o "$TEST_TMPDIR/body" -D "$TEST_TMPDIR/headers" -w '%{http_code} %header{content-encoding} %{size_download}' \
+		--max-time 5 -H "Host: ${HOST}" -H "Accept-Encoding: gzip, deflate, br, zstd" "http://127.0.0.1:${PORT}$1"
+}
+if [[ -f $TEST_TMPDIR/dist/index.html.br ]]; then
+	printf '== first response\n'
+	for path in / "$PAGE" /agentready-e2e-nope; do
+		want=200
+		[[ $path == *nope ]] && want=404
+		read -r status encoding bytes <<<"$(packed "$path")"
+		_t_eq "$want br" "$status $encoding" "$path is sent as Brotli"
+		_t_has "$(cat "$TEST_TMPDIR/headers")" "Content-Type: text/html" "  ...still as html"
+		if ((bytes <= 14000)); then
+			_t_pass "  ...in $bytes bytes, one round trip"
+		else
+			_t_fail "  ...in $bytes bytes, over 14000"
+		fi
+	done
+fi
 
 if [[ $1 == website ]]; then
 	printf '== browser apps\n'

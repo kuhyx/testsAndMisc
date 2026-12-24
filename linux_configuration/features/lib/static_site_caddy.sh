@@ -19,6 +19,7 @@ static_site_require_dist() {
 static_site_caddy_body() {
 	cat <<'EOF'
 	root * /srv
+	# Only for a file the build left unpacked: see "precompressed" below.
 	encode gzip
 	# AgentReady FIND-04: advertise the AI catalog in an HTTP header as well
 	# as in the page head.
@@ -69,13 +70,20 @@ static_site_caddy_body() {
 	# fallback answered every unknown path, robots.txt typo or probe with
 	# "200 text/html", which agents read as a soft 404.
 	try_files {path} {path}/index.html
-	file_server
+	# The build writes a Brotli copy next to each text file: a page then fits
+	# in the 14 KB a server may send before it must wait for the browser.
+	file_server {
+		precompressed br gzip
+	}
 	# The prerendered 404 page, keeping the 404 status.
 	# Its own root: an error below /apps/ arrives with that handler's root set.
+	# "encode" does not reach in here, so without the packed copy it goes out raw.
 	handle_errors 404 {
 		root * /srv
 		rewrite * /404.html
-		file_server
+		file_server {
+			precompressed br gzip
+		}
 	}
 EOF
 }

@@ -1,0 +1,34 @@
+{
+  "intent": "A page of kuhy.duckdns.org or dice.kuhy.duckdns.org arrives in the first 10 packets (about 14 KB) a server sends before it must wait for the browser.",
+  "scope": [
+    "linux_configuration/features/lib/static_site_caddy.sh, used by website_build.sh and kcd2_serve.sh",
+    "Non-goal: building the .br files, which each site's own build does; without them Caddy answers as before"
+  ],
+  "changes": [
+    "file_server sends the .br or .gz copy next to a file, on normal pages and in handle_errors 404, where encode does not reach and the page went out raw (19 KB)",
+    "The end-to-end test asks for Brotli and fails a page over 14,000 bytes; SRC_DIST points it at a build that is not deployed yet"
+  ],
+  "verification": [
+    {
+      "command": "SRC_DIST=<new personal-website build> linux_configuration/features/lib/tests/e2e_agent_ready_caddy.sh website",
+      "result": "pass",
+      "evidence": "37 passed, 0 failed; / 13451 bytes, /blog/hello-world 9374, 404 page 7721, all br"
+    },
+    {
+      "command": "linux_configuration/features/lib/tests/e2e_agent_ready_caddy.sh dice",
+      "result": "pass",
+      "evidence": "19 passed, 0 failed, with a build that has no .br files"
+    },
+    {
+      "command": "linux_configuration/features/lib/tests/test_static_site_serve.sh",
+      "result": "pass",
+      "evidence": "30 passed, 0 failed"
+    }
+  ],
+  "risks": [
+    "A .br left over from an older build would be sent instead of the new file; both builds empty dist/ first"
+  ],
+  "rollback": [
+    "Revert the commit and rerun the site's installer with serve; both sites must still answer 200"
+  ]
+}
