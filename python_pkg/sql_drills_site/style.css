@@ -109,7 +109,7 @@ td.wrong {
     display: block;
     margin-bottom: 16px;
   }
-  nav ol {
+  nav ol.side-bar {
     display: none;
   }
 }
