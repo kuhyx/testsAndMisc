@@ -30,7 +30,7 @@
     {
       "command": "linux_configuration/features/lib/tests/test_keepass_ask_password.sh",
       "result": "pass",
-      "evidence": "ok keepass_ask_password: 4 dots for 4 typed characters, Polish letters and backspace come through, no character is shown"
+      "evidence": "ok keepass_ask_password: 4 dots for 4 typed characters, Polish letters and backspace come through, no character is shown; also with SYSTEMD_UTF8=0, where systemd draws * as on the CI runner"
     },
     {
       "command": "bats linux_configuration/tests/test_keepass_*.bats",

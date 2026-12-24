@@ -34,7 +34,8 @@ while time.time() < end:
 os.waitpid(pid, 0)
 text = screen.decode()
 assert "MATCH" in text, text
-assert text.count("•") == 4, text  # q ż x w; the x is erased again
+# q ż x w; the x is erased again. Older systemd draws * for the dot.
+assert text.count("•") + text.count("*") == 4, text
 assert not set("qżwx") & set(text.split("Vault:")[1].replace("(press TAB for no echo)", "")), text
 PY
 echo "ok keepass_ask_password"
