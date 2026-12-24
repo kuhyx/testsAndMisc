@@ -40,7 +40,7 @@
 # run_all.sh, which no one has done.
 #
 # The jail is NOT deleted. shell_coverage_jail.sh remains the tool for
-# measuring a lib on purpose, and ci_mirror.sh still runs jailed suites. Only
+# measuring a lib on purpose, and the shell-tests workflow runs the jailed suites. Only
 # the automatic per-lib percentage gate is gone.
 
 is_covered() {

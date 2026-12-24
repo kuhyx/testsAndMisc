@@ -84,17 +84,10 @@ jobs:
             printf '\n=== %s ===\n' "$r"
             # A suite that writes to real system paths ships a `jail_args`
             # file and REFUSES to run bare, because running it bare would
-            # rewrite the runner's own /etc. It needs shell_coverage_jail.sh,
-            # which needs kcov -- and kcov is NOT packaged for Ubuntu 24.04
-            # ("E: Unable to locate package kcov", measured) and upstream
-            # ships no prebuilt binary, so it would have to be built from
-            # source on every run.
-            #
-            # These suites are therefore SKIPPED here and run for real by the
-            # ci-mirror pre-push hook on the developer machine, which has
-            # kcov. That is the same trade the arch-tests job below makes:
-            # declare what this runner cannot do rather than pretend to check
-            # it. A skip is announced, never silent.
+            # rewrite the runner's own /etc. It needs shell_coverage_jail.sh
+            # and so kcov, which Ubuntu 24.04 does not package: the
+            # jailed-lib-tests job below runs it on 22.04. A skip here is
+            # announced, never silent.
             #
             # Empty marker = configuration error, still a hard failure.
             args_file="${r%/run_all.sh}/jail_args"
@@ -104,7 +97,7 @@ jobs:
                 failed=$((failed + 1))
                 continue
               fi
-              printf 'SKIP %s (needs the kcov jail; enforced by pre-push)\n' "$r"
+              printf 'SKIP %s (needs the kcov jail: see jailed-lib-tests)\n' "$r"
               continue
             fi
             if "$r"; then
@@ -118,6 +111,41 @@ jobs:
             printf '\n%d lib/tests suite(s) failed\n' "$failed"
             exit 1
           fi
+
+  # The suites that need the kcov jail (a jail_args file next to run_all.sh).
+  # Ubuntu 22.04 is the last one that packages kcov.
+  jailed-lib-tests:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends kcov python3-defusedxml
+      # The jail puts empty folders over /etc and /usr/local/bin. On Ubuntu awk
+      # is a link through /etc/alternatives and node sits in /usr/local/bin.
+      - name: Keep awk and node inside the jail
+        run: |
+          sudo ln -sf "$(readlink -f /usr/bin/awk)" /usr/bin/awk
+          sudo cp "$(readlink -f "$(command -v node)")" /usr/bin/node
+      - name: Run the jailed suites
+        env:
+          JAIL_SHOW_OUTPUT: 1
+        run: |
+          set -euo pipefail
+          mapfile -t files < <(git ls-files '*/lib/tests/jail_args')
+          [ "${#files[@]}" -gt 0 ] || { echo "no jail_args found: the glob is wrong"; exit 1; }
+          for f in "${files[@]}"; do
+            mapfile -t args < <(grep -v '^#\|^$' "$f" | tr ' ' '\n')
+            [ "${#args[@]}" -gt 0 ] || { echo "$f is empty"; exit 1; }
+            bash meta/scripts/shell_coverage_jail.sh --subject "${f%/jail_args}/run_all.sh" \
+              "${args[@]}" --min 0 --fail-on-case-error -- ""
+          done
+
+  duplicates:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: meta/scripts/check_shell_duplicates.sh
 
   # Tests that assume Arch: they exercise the pacman wrapper, makepkg wrapper
   # and hosts-guard hooks, so they need an Arch userland rather than Ubuntu.

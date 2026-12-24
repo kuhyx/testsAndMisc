@@ -6,8 +6,8 @@
 #
 # No jail_args file sits beside this runner, and that is deliberate: these
 # suites intercept every package manager and sudo call with a PATH stub dir,
-# so they touch nothing outside their own mktemp -d. Both ci_mirror.sh and
-# the shell-tests workflow therefore run this runner directly.
+# so they touch nothing outside their own mktemp -d. The shell-tests
+# workflow therefore runs this runner directly.
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

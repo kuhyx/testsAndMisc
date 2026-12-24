@@ -12,7 +12,7 @@ tweak_cpu_governor() {
 	local gov_files
 	# CPU_SYSFS_ROOT and the two write targets below default to the real
 	# locations and are overridden only by the test harness, which runs
-	# un-jailed in ci_mirror.sh and in CI.
+	# un-jailed in CI.
 	gov_files=$(find "${CPU_SYSFS_ROOT:-/sys/devices/system/cpu}" -maxdepth 3 -name scaling_governor 2>/dev/null || true)
 
 	if [[ -z $gov_files ]]; then

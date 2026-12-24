@@ -110,7 +110,7 @@ fi
 #     covers it;
 #   * the udev rule path is the UDEV_RULES_DIR override the lib exposes for
 #     exactly this. A bind mount was rejected: run_all.sh runs UN-jailed in
-#     ci_mirror.sh and in CI, so binding /etc would make the coverage run
+#     the hooks and in CI, so binding /etc would make the coverage run
 #     safe and leave every bare run writing to the real file.
 #
 # udevadm is already stubbed by _bt_default_stubs.

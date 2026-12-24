@@ -77,18 +77,17 @@ Work directly on `main`; commit and push straight there.
 hooks travel with the repo. `.git/hooks/` is unused — **never run
 `pre-commit install`**.
 
-- **pre-commit**: shfmt + shellcheck + jscpd (fails above 2% duplication),
-  then `pre-commit run --hook-stage pre-commit`.
-- **pre-push**: `pre-commit run --hook-stage pre-push` — `prettier` and
-  `ci-mirror`. `ci-mirror` runs a clean-venv install, `pre-commit run` over all
-  files, and pytest for changed packages — but **not on the push's critical
-  path**. The push spawns a detached, niced worker and returns in well under a
-  second; the worker records a verdict for the tree it checked. A recorded
-  failure refuses the _next_ push until the tree is verified in the foreground
-  with `CI_MIRROR_SYNC=1 git push`, so a broken tree reaches GitHub at most
-  once. A tree that already passed costs nothing to re-push.
+Both hooks stop at 10 s, 2 GiB and 3 threads (`kuhyx/utils` `gate_cap`; over
+the cap = failed). They check only the change; CI runs everything.
+
+- **pre-commit**: shfmt + shellcheck, jscpd when a shell file is in the commit
+  (fails above 2% duplication), then `pre-commit run --hook-stage pre-commit`.
+- **pre-push**: `pre-commit run --hook-stage pre-push`: `prettier` and
+  `tests-of-the-push` (`scripts/test_changed.sh` for a few seconds; out of time
+  without a failure passes).
   `prettier` caches its verdict per file content + prettier version + config,
   so unchanged files never start Node.
+- **A red main**: `ci-baseline-green` refuses the next commit.
 
 Bootstrap a clone or new machine:
 

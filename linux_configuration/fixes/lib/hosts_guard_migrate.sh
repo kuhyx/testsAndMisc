@@ -10,7 +10,7 @@
 validate_requirements() {
 	# SYSTEMD_UNIT_DIR and PACMAN_DB_LCK default to the real locations and
 	# are overridden only by the test harness, which runs un-jailed in
-	# ci_mirror.sh and in CI where a bind mount would protect nothing.
+	# CI where a bind mount would protect nothing.
 	[[ -x $GUARDCTL ]] || {
 		err "guardctl not found at $GUARDCTL - run guard-lib's install.sh first"
 		exit 1

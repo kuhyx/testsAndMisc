@@ -10,7 +10,7 @@
 # No jail_args file sits beside this runner, and that is deliberate: the
 # harness confines every write to its own `mktemp -d` and intercepts each
 # external command with a PATH stub dir, so these suites touch nothing outside
-# it. Both ci_mirror.sh and the shell-tests workflow therefore run this runner
+# it. The hooks and the shell-tests workflow therefore run this runner
 # directly rather than wrapping it in the namespace jail.
 set -euo pipefail
 

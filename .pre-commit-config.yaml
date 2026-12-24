@@ -13,7 +13,7 @@ default_language_version:
 
 # By default every hook runs ONLY at commit-time. Pre-push runs only the
 # hooks that explicitly opt in via `stages: [pre-push]` (currently
-# pytest-coverage + prettier). This keeps `git push` cheap; commit-time
+# tests-of-the-push + prettier). This keeps `git push` cheap; commit-time
 # already enforces the full lint suite.
 default_stages: [pre-commit]
 
@@ -98,7 +98,7 @@ repos:
         # Checks the last COMPLETED run of each required workflow on main.
         # Fails closed on a definitively red baseline; warns and passes on
         # anything it cannot determine (offline, no gh, no runs yet), because
-        # the real per-change guarantee is the pre-push ci-mirror hook and
+        # the real per-change guarantee is CI itself and
         # blocking every commit on network reachability is not worth it.
         # Bypass a deliberate fix-forward commit with CI_GREEN_SKIP=1.
         entry: bash meta/scripts/check_ci_green.sh
@@ -195,17 +195,19 @@ repos:
         files: ^(python_pkg/.*|linux_configuration/.*|meta/scripts/.*)\.py$|^meta/requirements-test\.txt$
       - id: session-autopsy-hook-mutations
         name: session_autopsy hook tests are non-vacuous (mutation)
-        entry: python3 meta/scripts/mutate_session_autopsy_hooks.py
+        entry: meta/scripts/boxed.sh python3 meta/scripts/mutate_session_autopsy_hooks.py
         language: system
         pass_filenames: false
         require_serial: true
         # Scoped to the two files that can invalidate the proof: the suite
         # itself and the mutation definitions. Takes ~40s, so it must not run
-        # on unrelated commits. Skips itself where ~/.claude is absent (CI).
+        # on unrelated commits. Skips itself where ~/.claude is absent (CI),
+        # so a commit runs its first seconds and the whole run is by hand:
+        # python3 meta/scripts/mutate_session_autopsy_hooks.py
         files: ^(linux_configuration/tests/test_session_autopsy_hooks\.py|meta/scripts/mutate_session_autopsy_hooks\.py)$
-      - id: ci-mirror
-        name: CI mirror (background; a failed verdict blocks the next push)
-        entry: bash meta/scripts/ci_mirror.sh
+      - id: tests-of-the-push
+        name: tests of what the push changes (a few seconds; CI runs them all)
+        entry: meta/scripts/push_tests.sh
         language: system
         pass_filenames: false
         always_run: true

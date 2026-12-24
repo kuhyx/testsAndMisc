@@ -14,7 +14,7 @@
 #   * the quota helper is a stub python that keeps one "<limit> <used>" file
 #     per uid, in KiB, like the real tmp_quota.py prints.
 #
-# run_all.sh runs UN-jailed in ci_mirror.sh and in CI, so these overrides are
+# run_all.sh runs UN-jailed in CI, so these overrides are
 # the only thing between the suite and the real /etc/fstab.
 set -uo pipefail
 

@@ -10,7 +10,7 @@
 # ===================================================================
 tweak_vm_sysctl() {
 	# SYSCTL_DROPIN_DIR defaults to the real directory and is overridden only
-	# by the test harness, which runs un-jailed in ci_mirror.sh and in CI.
+	# by the test harness, which runs un-jailed in CI.
 	local dropin="${SYSCTL_DROPIN_DIR:-/etc/sysctl.d}/90-desktop-performance.conf"
 
 	# Desktop workloads: high swappiness (swap is compressed RAM first, zram or

@@ -2,6 +2,12 @@
 
 set -euo pipefail
 
+# At most 10 s, 2 GiB and 3 threads for the whole hook (kuhyx/utils gate_cap).
+gate_caps="${UTILS_ROOT:-$HOME/src/utils}/gate_cap"
+if [[ -x $gate_caps/gate_cap.sh && -z ${GATE_CAP_END:-} ]]; then
+  exec "$gate_caps/gate_cap.sh" pre-commit -- "$0" "$@"
+fi
+
 repo_root=$(git rev-parse --show-toplevel)
 cd "$repo_root"
 
@@ -69,62 +75,6 @@ done
 
 printf 'shell_check passed.\n'
 
-# Run duplicate code detection
-printf 'Running duplicate code detection...\n'
-
-JSCPD_BIN="${HOME}/.local/node_modules/.bin/jscpd"
-
-# Install jscpd if not present
-if [[ ! -x $JSCPD_BIN ]]; then
-  printf '  → jscpd not found, installing...\n'
-  if ! npm install --prefix ~/.local jscpd 2>&1; then
-    printf '\nCommit aborted: failed to install jscpd.\n' >&2
-    printf 'Please install manually: npm install --prefix ~/.local jscpd\n' >&2
-    exit 1
-  fi
-  printf '  ✓ jscpd installed\n'
-fi
-
-# Run jscpd and capture output
-# --min-lines 14: minimum 14 lines to consider a clone (ignores small boilerplate)
-# --min-tokens 25: minimum 25 tokens to consider a clone
-# --threshold 2: fail if more than 2% duplication
-# Excluded from the scan, and why:
-#   .venv/       vendored third-party shell (virtualenv, tqdm completions).
-#   .ci-mirror-venv/
-#                Not ours, and it alone pushed the repo over the bar: the
-#                same scan reads 2.50% with it and 1.67% without.
-#                .ci-mirror-venv/ is the SAME third-party shell under a
-#                different name -- the clean-venv the ci-mirror pre-push gate
-#                builds. It is untracked and generated, but jscpd walks the
-#                working tree, not the index, so it was still being scanned.
-#                Extracting digital_wellbeing shrank the denominator enough
-#                for those virtualenv/tqdm clones to push the total to 2.09%
-#                and block a commit that added no duplication at all.
-#   .claude/worktrees/
-#                Full checkouts of this repo (gitignored, but jscpd walks the
-#                working tree): every file clones itself, 1.77% -> 50%.
-#   lib/tests/   a fixture IS repetitive by design; the 2% rule exists to
-#                stop duplicated production logic, not shared test setup.
-#                Needed headroom for the Phase 3 coverage campaign.
-jscpd_output=$("$JSCPD_BIN" \
-  --pattern "**/*.sh" \
-  --min-lines 14 \
-  --min-tokens 25 \
-  --threshold 2 \
-  --reporters "console" \
-  --ignore "**/node_modules/**,**/.git/**,**/misc/**,**/*.txt,**/.venv/**,**/.ci-mirror-venv/**,**/lib/tests/**,**/tests/**,**/.claude/worktrees/**" \
-  . 2>&1) || jscpd_exit=$?
-
-if [[ ${jscpd_exit:-0} -ne 0 ]]; then
-  printf '\n%s\n' "$jscpd_output"
-  printf '\nCommit aborted: duplicate code exceeds 2%% threshold.\n' >&2
-  printf 'Consider extracting common code to scripts/lib/common.sh\n' >&2
-  printf 'To see all duplicates: %s --pattern "**/*.sh" --min-lines 5 .\n' "$JSCPD_BIN" >&2
-  exit 1
-fi
-printf '  ✓ Duplication check passed (under 2%% threshold)\n'
-
 # Run pre-commit framework hooks (.pre-commit-config.yaml)
 # This covers: Python (ruff, ty, pylint, bandit, flake8, autoflake),
 # C/C++ (clang-format, cppcheck, flawfinder), TypeScript (eslint),
@@ -136,5 +86,18 @@ if ! pre-commit run --hook-stage pre-commit; then
   exit 1
 fi
 printf '  ✓ pre-commit framework hooks passed\n'
+
+# Duplicate shell code: read only when a shell file is in the commit. It comes
+# last, so it gets just the seconds the checks above left over. CI
+# (shell-tests.yml) always reads all of it.
+if [[ ${#staged_files[@]} -gt 0 ]]; then
+  printf 'Running duplicate code detection...\n'
+  scan=(meta/scripts/check_shell_duplicates.sh)
+  [[ -x $gate_caps/fit.sh ]] && scan=("$gate_caps/fit.sh" -t 5 -- "${scan[@]}")
+  if ! "${scan[@]}"; then
+    printf '\nCommit aborted: duplicate shell code (see above).\n' >&2
+    exit 1
+  fi
+fi
 
 printf 'All checks passed. Proceeding with commit.\n'

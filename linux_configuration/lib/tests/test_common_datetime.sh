@@ -4,7 +4,7 @@
 # zero-fork time readers, and the two predicates built on them.
 #
 # NO ASSERTION HERE DEPENDS ON THE WALL CLOCK. This suite runs in
-# shell-tests.yml and again on every pre-push via ci-mirror, so
+# shell-tests.yml and again before a push that touches it, so
 # `is_hour_in_range 9 17` would pass during the working day and fail at
 # night — a flake that blocks a push for reasons unrelated to the change.
 # The predicates are tested by shimming get_hour/get_day_of_week to fixed

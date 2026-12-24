@@ -118,7 +118,7 @@ _disable_usb_autosuspend() {
 
 	# Persistent udev rule. UDEV_RULES_DIR defaults to the real directory and
 	# is only overridden by the test suite, which cannot be allowed to write
-	# to /etc: lib/tests/run_all.sh runs UN-jailed in ci_mirror.sh and in CI,
+	# to /etc: lib/tests/run_all.sh runs UN-jailed in CI,
 	# so a bind mount would protect the coverage run and nothing else.
 	local rule_file="${UDEV_RULES_DIR:-/etc/udev/rules.d}/50-bluetooth-no-autosuspend.rules"
 	local rule="ACTION==\"add\", SUBSYSTEM==\"usb\", ATTR{idVendor}==\"$vendor\", ATTR{idProduct}==\"$product\", ATTR{power/control}=\"on\""

@@ -1,7 +1,7 @@
 # Presence of this file next to run_all.sh declares: this suite executes its
 # subjects FOR REAL (root writes to /etc, /var, /usr/local/bin) and MUST run
 # inside shell_coverage_jail.sh. Running it bare is refused by the suite
-# itself; both ci_mirror.sh and shell-tests.yml read this file and wrap the
+# itself; shell-tests.yml reads this file and wrap the
 # runner instead of invoking it directly.
 #
 # One shell-word per line, blank lines and #-comments ignored. These are the

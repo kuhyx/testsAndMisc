@@ -1,0 +1,13 @@
+{
+  "title": "Git hooks stop at 10 s",
+  "objective": "A commit or push in this repo takes at most 10 s, 2 GiB and 3 threads, also on a small laptop, and nothing runs on in the background after a push.",
+  "acceptance_criteria": [
+    "Both tracked hooks run under kuhyx/utils gate_cap; a hook that is too slow is stopped at 10 s and fails",
+    "A push runs only the tests of what it changes, for a few seconds",
+    "Every check taken out of the hooks runs in CI: the jailed shell suites and the duplicate scan"
+  ],
+  "out_of_scope": [
+    "The session-autopsy mutation run (about 40 s, needs ~/.claude): a commit runs its first seconds, the whole run is by hand"
+  ],
+  "verifier": "bats linux_configuration/tests/test_check_ci_green.bats && meta/scripts/push_tests.sh"
+}

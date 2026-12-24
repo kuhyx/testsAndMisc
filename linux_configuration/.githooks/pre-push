@@ -2,9 +2,9 @@
 
 # ============================================================================
 # Pre-push gate: runs the `stages: [pre-push]` hooks from
-# .pre-commit-config.yaml (prettier, ci-mirror, pytest-coverage).
+# .pre-commit-config.yaml (prettier, tests-of-the-push). CI runs every test.
 #
-# Before this hook existed there was no pre-push gate at all, so those three
+# Before this hook existed there was no pre-push gate at all, so prettier
 # never ran locally — which is how a completely absent `prettier` binary went
 # unnoticed while unformatted markdown reached main.
 #
@@ -13,6 +13,12 @@
 # ============================================================================
 
 set -euo pipefail
+
+# At most 10 s, 2 GiB and 3 threads for the whole hook (kuhyx/utils gate_cap).
+gate_caps="${UTILS_ROOT:-$HOME/src/utils}/gate_cap"
+if [[ -x $gate_caps/gate_cap.sh && -z ${GATE_CAP_END:-} ]]; then
+  exec "$gate_caps/gate_cap.sh" pre-push -- "$0" "$@"
+fi
 
 repo_root="$(git rev-parse --show-toplevel)"
 cd "$repo_root"
@@ -41,9 +47,10 @@ resolve_push_range() {
       continue
     fi
 
-    # New branch on the remote: no common ancestor to diff against, so check
-    # every file rather than silently checking nothing.
-    if [[ $remote_sha == "$ZERO_SHA" ]]; then
+    # New branch on the remote: check what it adds to main. With no main to
+    # diff against, check every file rather than silently checking nothing.
+    if [[ $remote_sha == "$ZERO_SHA" ]] &&
+      ! remote_sha="$(git merge-base origin/main "$local_sha" 2> /dev/null)"; then
       printf 'Pushing a new branch (%s) — checking all files.\n' "$remote_ref"
       RANGE_ARGS=(--all-files)
       return 0
@@ -69,7 +76,7 @@ if [[ ${#RANGE_ARGS[@]} -eq 0 ]]; then
   exit 0
 fi
 
-printf '\nRunning pre-push hooks (prettier, ci-mirror, pytest-coverage)...\n'
+printf '\nRunning pre-push hooks (prettier, tests of the push)...\n'
 
 if ! pre-commit run --hook-stage pre-push "${RANGE_ARGS[@]}"; then
   printf '\nPush aborted: pre-push hooks failed.\n' >&2

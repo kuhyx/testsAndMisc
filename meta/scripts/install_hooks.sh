@@ -137,8 +137,8 @@ main() {
 	pre-commit install-hooks
 
 	echo ""
-	echo "Done. Commits run the pre-commit stage; pushes run prettier, ci-mirror,"
-	echo "and pytest-coverage. Verify any time with:"
+	echo "Done. Commits run the pre-commit stage; pushes run prettier and"
+	echo "the tests of the change. Verify any time with:"
 	echo "  ./meta/scripts/install_hooks.sh --check"
 }
 

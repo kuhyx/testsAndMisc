@@ -83,7 +83,7 @@ while IFS= read -r line; do
         timeout --kill-after=10s "$case_timeout" \
             kcov --include-pattern="$measure_base" "$jail/cov" \
             "./$subject_base" ${case_args[@]+"${case_args[@]}"} \
-            >/dev/null 2>&1 </dev/null
+            >"$jail/case.out" 2>&1 </dev/null
         rc=$?
     else
         # PS4 carries the full BASH_SOURCE, not ${BASH_SOURCE##*/}: two libs
@@ -97,7 +97,7 @@ while IFS= read -r line; do
         timeout --kill-after=10s "$case_timeout" \
             env "BASH_XTRACEFD=199" "BASH_ENV=$jail/xtrace_env.sh" \
             "./$subject_base" ${case_args[@]+"${case_args[@]}"} \
-            >/dev/null 2>&1 </dev/null 199>>"$jail/trace/case.$case_index"
+            >"$jail/case.out" 2>&1 </dev/null 199>>"$jail/trace/case.$case_index"
         rc=$?
     fi
     if [[ $rc -eq 124 || $rc -eq 137 ]]; then
@@ -110,6 +110,8 @@ while IFS= read -r line; do
         # caller decide; swallowing it made a deliberately-broken assertion
         # exit 0 through the push gate.
         printf 'warn: case exited %d: %s\n' "$rc" "$line" >&2
+        # What it said, for a machine nobody can log in to (CI).
+        if [[ -n ${JAIL_SHOW_OUTPUT:-} ]]; then cat "$jail/case.out" >&2; fi
         printf '%s\n' "$rc" >>"$jail/case_failures.$pass"
     fi
 done <"$jail/cases"

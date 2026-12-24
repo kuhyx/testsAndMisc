@@ -11,7 +11,7 @@
 fix_journal() {
 	# Create permanent size cap via drop-in. JOURNALD_CONF_DIR defaults to the
 	# real path and is only overridden by the test suite, which must not write
-	# to /etc: lib/tests/run_all.sh runs un-jailed in ci_mirror.sh and in CI.
+	# to /etc: lib/tests/run_all.sh runs un-jailed in CI.
 	local dropin_dir="${JOURNALD_CONF_DIR:-/etc/systemd/journald.conf.d}"
 	local dropin_file="$dropin_dir/size-limit.conf"
 

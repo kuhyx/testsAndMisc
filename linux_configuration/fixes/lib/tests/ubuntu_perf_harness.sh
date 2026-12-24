@@ -11,7 +11,7 @@
 #
 # JOURNALD_CONF_DIR and UNDO_DIR are the overrides ubuntu_perf_more.sh exposes
 # so its two absolute write targets (/etc/systemd/journald.conf.d and /root)
-# stay out of reach. run_all.sh runs UN-jailed in ci_mirror.sh and in CI, so a
+# stay out of reach. run_all.sh runs UN-jailed in CI, so a
 # bind mount would protect only the coverage run.
 set -uo pipefail
 

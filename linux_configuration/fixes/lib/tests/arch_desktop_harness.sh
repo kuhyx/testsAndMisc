@@ -17,7 +17,7 @@
 # fix for that.
 #
 # Every absolute write target of these libs is behind an override defaulting
-# to the real location, because run_all.sh runs UN-jailed in ci_mirror.sh and
+# to the real location, because run_all.sh runs UN-jailed in the hooks and
 # in CI, where a bind mount would protect nothing.
 set -uo pipefail
 

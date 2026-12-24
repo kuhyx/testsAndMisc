@@ -26,8 +26,8 @@
 #   The measured pattern holds: decision logic reaches ~90%, effecting code 0%.
 #
 # TIME AND HOST DEPENDENCE
-#   This suite runs in shell-tests.yml and again on every pre-push via
-#   ci-mirror, so a wall-clock assertion would pass locally and fail at some
+#   This suite runs in shell-tests.yml and again before a push that
+#   touches it, so a wall-clock assertion would pass locally and fail at some
 #   other hour on some other machine. get_hour and get_day_of_week are
 #   therefore shimmed where a specific value is needed, and the readers of
 #   /proc/uptime are asserted on SHAPE, never on value.

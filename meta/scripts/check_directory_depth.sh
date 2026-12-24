@@ -127,8 +127,8 @@ depth_of() {
 		echo 0
 		return
 	}
-	local dir="${path%/*}"
-	echo $(($(tr -cd '/' <<<"$dir" | wc -c) + 1))
+	local slashes="${path//[!\/]/}"
+	echo "${#slashes}"
 }
 
 # Print "<depth>\t<path>" for each in-scope file that exceeds the cap.

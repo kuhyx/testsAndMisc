@@ -1,0 +1,40 @@
+{
+  "intent": "Commits and pushes check only the change and stop at 10 s; CI runs everything (kuhy, 24 Dec 2026).",
+  "scope": [
+    "linux_configuration/.githooks/pre-commit and pre-push",
+    "meta/scripts: push_tests.sh, boxed.sh, check_shell_duplicates.sh (new), ci_mirror*.sh (removed), check_ci_green.sh, check_directory_depth.sh",
+    "scripts/test_changed.sh, .github/workflows/shell-tests.yml"
+  ],
+  "changes": [
+    "The background CI mirror is gone: it ran a clean install, all hooks and the tests after each push with no limit",
+    "scripts/test_changed.sh takes a base commit and also picks shell suites",
+    "The duplicate scan runs only when a shell file is in the commit, and always in CI",
+    "check_ci_green.sh asks both workflows at once, 2 s at most; the depth check starts no process per path"
+  ],
+  "verification": [
+    {
+      "command": "bats linux_configuration/tests/test_check_ci_green.bats",
+      "result": "pass",
+      "evidence": "8 ok, 0 not ok"
+    },
+    {
+      "command": "gate_cap.sh push-tests -- meta/scripts/push_tests.sh, on 2 cores",
+      "result": "pass",
+      "evidence": "6.1 s, stopped by its time box with no failure"
+    },
+    {
+      "command": "git commit in a throwaway repo with this pre-commit hook and a check that sleeps 30 s",
+      "result": "pass",
+      "evidence": "stopped after 10.1 s, no commit made"
+    },
+    {
+      "command": "meta/scripts/check_shell_duplicates.sh",
+      "result": "pass",
+      "evidence": "under 2 %, about 2 s on 2 cores"
+    }
+  ],
+  "risks": [
+    "A test that does not fit in the few seconds fails only in CI, after the push; ci-baseline-green then refuses the next commit"
+  ],
+  "rollback": ["git revert this commit"]
+}
