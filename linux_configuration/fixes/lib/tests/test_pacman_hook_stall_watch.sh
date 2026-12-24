@@ -9,23 +9,39 @@
 # window, then kill it and assert on what it left behind ($DEV/calls,
 # $OUT_DIR dump dirs) -- STALLS itself doesn't propagate out of a background
 # subshell.
+#
+# Job control (set -m) gives the loop its own process group, so stop_watch
+# kills the fake tools it started too. Killing the loop alone left one alive to
+# write into $DEV while the EXIT trap deleted it ("Directory not empty", CI
+# run 51590339947).
 set -uo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=pacman_hook_stall_harness.sh
 . "${SCRIPT_DIR}/pacman_hook_stall_harness.sh"
 
+# start_watch — run watch_forever in its own process group; its pid is $wpid.
+start_watch() {
+	set -m
+	watch_forever >/dev/null 2>&1 &
+	wpid=$!
+	set +m
+}
+
+# stop_watch — kill the whole group and reap it.
+stop_watch() {
+	kill -9 -- "-${wpid}" 2>/dev/null || true
+	wait "$wpid" 2>/dev/null || true
+}
+
 # run_watch_for SECONDS — start watch_forever in the background, let it run
 # for SECONDS of wall-clock time (using the real sleep, not the fake one),
 # then kill it. Dump directories and $DEV/calls reflect whatever it did.
 run_watch_for() {
 	local secs="$1"
-	watch_forever >/dev/null 2>&1 &
-	local wpid=$!
-	disown "$wpid" 2>/dev/null || true
+	start_watch
 	/usr/bin/sleep "$secs"
-	kill -9 "$wpid" 2>/dev/null || true
-	wait "$wpid" 2>/dev/null || true
+	stop_watch
 }
 
 dump_count() { find "${OUT_DIR}" -mindepth 1 -maxdepth 1 -type d 2>/dev/null | wc -l; }
@@ -74,14 +90,11 @@ reset_state
 : >"${PACMAN_LOG}"
 STALL_TIMEOUT=100
 echo "$$" >"${DEV}/pgrep_pid"
-watch_forever >/dev/null 2>&1 &
-wpid=$!
-disown "$wpid" 2>/dev/null || true
+start_watch
 /usr/bin/sleep 0.5
 echo "line" >>"${PACMAN_LOG}"
 /usr/bin/sleep 1
-kill -9 "$wpid" 2>/dev/null || true
-wait "$wpid" 2>/dev/null || true
+stop_watch
 _t_eq "0" "$(dump_count)" "watch_forever: log activity prevents a capture"
 
 echo

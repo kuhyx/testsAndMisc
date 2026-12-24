@@ -1,0 +1,27 @@
+{
+  "intent": "The Shell tests no longer fail at random in test_pacman_hook_stall_watch.sh, which turned main red for an icon commit (run 51590339947).",
+  "scope": [
+    "linux_configuration/fixes/lib/tests/test_pacman_hook_stall_watch.sh",
+    "The watch code itself is not changed"
+  ],
+  "changes": [
+    "The watch loop runs in its own process group and the whole group is killed, so no fake tool writes into the temp dir while the EXIT trap deletes it"
+  ],
+  "verification": [
+    {
+      "command": "300 start/kill rounds each with the old and the new kill, counting rounds where a file in $DEV changed after the kill",
+      "result": "pass",
+      "evidence": "old: 104 of 300, new: 0 of 300"
+    },
+    {
+      "command": "test_pacman_hook_stall_watch.sh, 72 runs, 24 at a time",
+      "result": "pass",
+      "evidence": "72 of 72 exit 0. The old file also passed 72 of 72, so this run alone does not show the fix"
+    }
+  ],
+  "risks": ["None known: test code only"],
+  "rollback": [
+    "git revert the commit",
+    "run linux_configuration/fixes/lib/tests/run_all.sh"
+  ]
+}
