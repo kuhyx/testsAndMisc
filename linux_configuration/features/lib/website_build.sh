@@ -31,7 +31,7 @@ write_website_stack() {
 # Managed by setup_personal_website.sh — do not edit by hand.
 services:
   personal-website:
-    image: caddy:2.8
+    image: caddy:2.11
     container_name: personal-website
     restart: unless-stopped
     network_mode: host

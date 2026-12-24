@@ -29,7 +29,7 @@ ruleset` + fixed heredoc). **Never hand-edit `/etc/nftables.conf` directly or
 
 For any new publicly-exposed service:
 
-1. **Caddy** (`caddy:2.8` image) is the only container bound to host `80`/`443`.
+1. **Caddy** (`caddy:2.11` image) is the only container bound to host `80`/`443`.
    A ~5-line Caddyfile (`domain { reverse_proxy target:port }`) gets you automatic
    Let's Encrypt HTTPS with no manual cert handling.
 2. The app container itself is **never** bound to a public port — only reachable

@@ -13,7 +13,7 @@ set -euo pipefail
 
 readonly SITES_DIR="${SITES_DIR:-${HOME}/services/gitea/sites}"
 readonly CONTAINER="${CONTAINER:-gitea-caddy}"
-readonly IMAGE="${CADDY_IMAGE:-caddy:2.8}"
+readonly IMAGE="${CADDY_IMAGE:-caddy:2.11}"
 
 die() {
 	echo "Error: $*" >&2

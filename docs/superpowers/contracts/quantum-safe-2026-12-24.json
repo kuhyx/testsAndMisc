@@ -1,0 +1,14 @@
+{
+  "title": "Quantum-safe home tunnel and web server",
+  "objective": "Traffic to the home PC recorded today cannot be read by a future quantum computer, and changing over cannot cut off a machine nobody is next to.",
+  "acceptance_criteria": [
+    "Every new WireGuard peer gets a preshared key; an existing one can get it without the tunnel dropping",
+    "When the new key does not work, both ends return to the old config by themselves",
+    "The Caddy version in use negotiates X25519MLKEM768 and serves the sites as before",
+    "The tunnel recovers from a new home IP on a failed handshake, not on a timer"
+  ],
+  "out_of_scope": [
+    "Signatures and certificates: a future computer cannot fake a past login"
+  ],
+  "verifier": "linux_configuration/features/lib/tests/test_wg_peers.sh"
+}

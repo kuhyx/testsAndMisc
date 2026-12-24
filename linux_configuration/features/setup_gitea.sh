@@ -80,7 +80,8 @@ services:
       - /etc/localtime:/etc/localtime:ro
 
   caddy:
-    image: caddy:2.8
+    # 2.10 is the oldest with quantum-safe TLS (X25519MLKEM768).
+    image: caddy:2.11
     container_name: gitea-caddy
     restart: unless-stopped
     network_mode: host
@@ -138,7 +139,7 @@ wait_for_gitea() {
 }
 
 bootstrap_admin() {
-	if docker exec -u git gitea gitea admin user list 2>/dev/null | grep -q "$GITEA_ADMIN_USER"; then
+	if grep -q "$GITEA_ADMIN_USER" < <(docker exec -u git gitea gitea admin user list 2>/dev/null); then
 		log_info "Admin user '${GITEA_ADMIN_USER}' already exists -- not recreating."
 		return 0
 	fi

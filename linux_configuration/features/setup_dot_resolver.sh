@@ -12,7 +12,7 @@
 #
 # Why stunnel rather than Caddy:
 #   DoT is a raw TLS stream, not HTTPS. Terminating it in Caddy needs the
-#   `layer4` module, which the stock `caddy:2.8` image does not ship -- that
+#   `layer4` module, which the stock `caddy:2.11` image does not ship -- that
 #   would mean an xcaddy rebuild of a container currently serving five live
 #   sites. stunnel does exactly this one job, and it can reuse the Let's
 #   Encrypt certificate Caddy already renews, so there is no second ACME
@@ -81,10 +81,10 @@ verify_prerequisites() {
 	# A DoT endpoint in front of a resolver that is not running would answer
 	# every query with a connection error, which looks exactly like a network
 	# fault on the phone. Check first.
-	ss -lnu 2>/dev/null | grep -qE '127\.0\.0\.1:53' ||
+	grep -qE '127\.0\.0\.1:53' < <(ss -lnu 2>/dev/null) ||
 		die "dnsmasq is not listening on 127.0.0.1:53 - run setup_dns_blocker.sh first"
 
-	docker ps --format '{{.Names}}' 2>/dev/null | grep -qx "$CADDY_CONTAINER" ||
+	grep -qx "$CADDY_CONTAINER" < <(docker ps --format '{{.Names}}' 2>/dev/null) ||
 		die "container '$CADDY_CONTAINER' is not running; it owns the certificates"
 
 	local resolved
@@ -95,7 +95,7 @@ verify_prerequisites() {
 	# Binding to an address that does not exist yet makes stunnel fail at
 	# start with an opaque error, so check before installing anything.
 	if [[ "$BIND_ADDR" != "0.0.0.0" ]]; then
-		ip -brief addr show 2>/dev/null | grep -q "$BIND_ADDR" ||
+		grep -q "$BIND_ADDR" < <(ip -brief addr show 2>/dev/null) ||
 			die "$BIND_ADDR is not assigned to any interface - is wg0 up?"
 		log "Binding to $BIND_ADDR (reachable over WireGuard only)"
 	else

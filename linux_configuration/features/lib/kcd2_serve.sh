@@ -15,7 +15,7 @@ write_serve_stack() {
 # Managed by setup_kcd2_dice_solver.sh — do not edit by hand.
 services:
   ${DICE_CONTAINER}:
-    image: caddy:2.8
+    image: caddy:2.11
     container_name: ${DICE_CONTAINER}
     restart: unless-stopped
     # host networking is REQUIRED, not a style choice: the nftables forward

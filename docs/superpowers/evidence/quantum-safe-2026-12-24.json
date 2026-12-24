@@ -1,0 +1,54 @@
+{
+  "intent": "The home tunnel and the home web server resist a future quantum computer, also for traffic recorded today, and the tunnel follows a new home IP by itself without a timer.",
+  "scope": [
+    "linux_configuration/features: WireGuard peers, the WireGuard client side, the Caddy image version",
+    "Non-goal: SSH and DNS-over-TLS, which already use ML-KEM",
+    "Non-goal: the desktop itself, which has to pull this, upgrade its containers and run add-psk"
+  ],
+  "changes": [
+    "lib/wg_peers.sh (split out of wg_sshd.sh): new peers get a preshared key; add-psk gives one to an existing peer on both ends over SSH, and each end puts its old config back when no handshake follows",
+    "setup_wireguard_reresolve.sh: a service that looks the server's name up again when the kernel logs a failed handshake",
+    "caddy:2.8 -> caddy:2.11 in every script that pins it: 2.10 is the oldest with X25519MLKEM768",
+    "setup_dot_resolver.sh and setup_gitea.sh: four `cmd | grep -q` checks that could fail at random under pipefail"
+  ],
+  "verification": [
+    {
+      "command": "linux_configuration/features/lib/tests/test_wg_peers.sh",
+      "result": "pass",
+      "evidence": "25 passed, 0 failed"
+    },
+    {
+      "command": "features/lib/tests/run_all.sh in shell_coverage_jail.sh",
+      "result": "pass",
+      "evidence": "no failing suite (the failure lines of run_all.sh stayed unexecuted)"
+    },
+    {
+      "command": "add-psk on a real tunnel between two network namespaces",
+      "result": "pass",
+      "evidence": "without a handshake both ends went back and the tunnel stayed up; normally 104 pings, 0% loss, same key on both ends"
+    },
+    {
+      "command": "setup_wireguard_reresolve.sh on a test tunnel whose server changed address",
+      "result": "pass",
+      "evidence": "back by itself after 136 s"
+    },
+    {
+      "command": "openssl s_client -groups X25519MLKEM768 against caddy:2.11",
+      "result": "pass",
+      "evidence": "Negotiated TLS1.3 group: X25519MLKEM768; the live server on 2.8 refuses it"
+    },
+    {
+      "command": "both rendered static-site Caddyfiles on caddy:2.8 and caddy:2.11",
+      "result": "pass",
+      "evidence": "24 replies each (status, headers, body), identical"
+    }
+  ],
+  "risks": [
+    "Not run on the desktop yet; its other sites (Gitea, dufs, MCP) were not tried on Caddy 2.11",
+    "A peer without SSH access (a phone) is cut off after add-psk until it scans the new QR code"
+  ],
+  "rollback": [
+    "Revert the commit, set caddy:2.8 in the compose files and run docker compose up -d",
+    "A peer's key: remove its PresharedKey line on both ends and run wg syncconf"
+  ]
+}

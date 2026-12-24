@@ -7,6 +7,7 @@
 # Usage:
 #   sudo ./setup_wireguard_ssh.sh setup             - full first-time setup
 #   sudo ./setup_wireguard_ssh.sh add-peer <name>    - provision a new phone/laptop
+#   sudo ./setup_wireguard_ssh.sh add-psk <name> [user@host] - quantum-safe key for an existing peer
 #   ./setup_wireguard_ssh.sh status                 - show current state
 #   sudo ./setup_wireguard_ssh.sh revoke <name>      - remove a peer
 #   ./setup_wireguard_ssh.sh help
@@ -95,6 +96,8 @@ source "$SCRIPT_DIR/lib/wg_gateway.sh"
 source "$SCRIPT_DIR/lib/wg_firewall.sh"
 # shellcheck source=lib/wg_sshd.sh
 source "$SCRIPT_DIR/lib/wg_sshd.sh"
+# shellcheck source=lib/wg_peers.sh
+source "$SCRIPT_DIR/lib/wg_peers.sh"
 # shellcheck source=lib/wg_verify_units.sh
 source "$SCRIPT_DIR/lib/wg_verify_units.sh"
 
@@ -105,7 +108,7 @@ main() {
 	# off -- exec sudo "$0" "$@" inside require_root must re-launch with the
 	# subcommand still present, or sudo would silently run with no args.
 	case "$cmd" in
-	setup | add-peer | revoke | allow-web | allow-dns | allow-homeassistant | allow-dot | allow-workout-poke | allow-cs2-coach | allow-tunedeck-encoder | allow-lan-gateway | deny-lan-gateway | verify | install-verify)
+	setup | add-peer | add-psk | revoke | allow-web | allow-dns | allow-homeassistant | allow-dot | allow-workout-poke | allow-cs2-coach | allow-tunedeck-encoder | allow-lan-gateway | deny-lan-gateway | verify | install-verify)
 		require_root "$@"
 		;;
 	esac
@@ -129,6 +132,9 @@ main() {
 	add-peer)
 		add_phone_peer "${1:-}"
 		print_android_instructions
+		;;
+	add-psk)
+		add_peer_psk "$@"
 		;;
 	allow-web)
 		allow_web

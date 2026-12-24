@@ -9,7 +9,7 @@
 #
 # It renders the inner Caddyfile with the real lib function into a temp dir,
 # serves a COPY of the site's built dist/ (dotfiles included, as the live bind
-# mount does) from a throwaway caddy:2.8 container -- the image production pins
+# mount does) from a throwaway caddy:2.11 container -- the image production pins
 # -- on a spare loopback port, then runs the checker in url mode plus exact
 # asserts the checker is too lenient to make (it also accepts text/xml,
 # application/json and text/plain where the spec here demands more).
@@ -26,7 +26,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=./features_harness.sh
 . "$SCRIPT_DIR/features_harness.sh"
 
-readonly IMAGE="caddy:2.8"
+readonly IMAGE="caddy:2.11"
 readonly CHECKER="${HOME}/src/utils/agent_ready/check.sh"
 CONTAINER=""
 
