@@ -103,6 +103,14 @@ EOF
 	cat >"$CADDYFILE" <<'EOF'
 # Managed by setup_gitea.sh — do not edit by hand.
 # Each service on this edge owns one snippet in sites/*.caddy.
+{
+	servers {
+		# Default 15s: the phone keeps lines open all day (phone.kuhy.duckdns.org),
+		# and each probe would wake its radio.
+		keepalive_idle 4m
+		keepalive_interval 4m
+	}
+}
 import /etc/caddy/sites/*.caddy
 EOF
 

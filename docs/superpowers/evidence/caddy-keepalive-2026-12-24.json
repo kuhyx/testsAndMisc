@@ -1,0 +1,24 @@
+{
+  "intent": "The phone keeps lines open to this PC all day (phone.kuhy.duckdns.org); the web server must not wake its radio each 15 s.",
+  "scope": [
+    "linux_configuration/features/setup_gitea.sh (the root Caddyfile it writes)",
+    "No site and no route changes"
+  ],
+  "changes": [
+    "Global servers option: keepalive_idle and keepalive_interval 4m instead of Caddy's default 15s"
+  ],
+  "verification": [
+    {
+      "command": "caddy validate + caddy reload in gitea-caddy, then ss -tno on a new connection to :443",
+      "result": "pass",
+      "evidence": "timer before: keepalive,13sec; after: keepalive,3min58sec. keepalive_interval alone left it at 13sec."
+    }
+  ],
+  "risks": [
+    "The server notices a client that vanished without a goodbye minutes later than before"
+  ],
+  "rollback": [
+    "Drop the global block from the Caddyfile and reload Caddy",
+    "ss -tno on :443 shows keepalive timers below 15 s again"
+  ]
+}
