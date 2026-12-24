@@ -42,6 +42,7 @@ from python_pkg.app_icons._glyph_art_extra import (
     _HEADPHONES,
     _LIGHTBULB,
     _MAHJONG_TILE,
+    _MITRE,
     _PROMPT_BUBBLE,
 )
 from python_pkg.app_icons._glyph_art_late import (
@@ -132,6 +133,7 @@ GLYPHS: Final[dict[str, Glyph]] = {
         Glyph("factory", "Factory with a saw-tooth roof", _FACTORY),
         Glyph("castle-gate", "Castle wall with its gate open", _CASTLE_GATE),
         Glyph("howitzer", "Howitzer on its wheel", _HOWITZER),
+        Glyph("mitre", "Mitre with a cross", _MITRE),
         Glyph("board-columns", "Board with three columns of work", _BOARD_COLUMNS),
         Glyph("envelope", "Closed envelope with a pointed flap", _ENVELOPE),
         Glyph("lens-keyhole", "Magnifier with a keyhole in its lens", _LENS_KEYHOLE),

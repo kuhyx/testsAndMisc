@@ -1,0 +1,10 @@
+{
+  "title": "Icon and name for the pielgrzymka phone app",
+  "objective": "The app has a family icon and a name the Pixel launcher shows whole.",
+  "acceptance_criteria": [
+    "app_icons tests pass",
+    "the rendered icon was looked at, also at 48 px"
+  ],
+  "out_of_scope": ["The app's own code"],
+  "verifier": "pytest python_pkg/app_icons"
+}

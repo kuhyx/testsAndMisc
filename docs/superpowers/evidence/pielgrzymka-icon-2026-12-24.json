@@ -1,0 +1,19 @@
+{
+  "intent": "pielgrzymka is a new phone app (todo 5e8ed832). It needs a launcher icon and a name of the family.",
+  "scope": [
+    "python_pkg/app_icons: one glyph, one entry, one label",
+    "The app itself is not changed here"
+  ],
+  "changes": [
+    "_glyph_art_extra.py: mitre; _apps_web.py: pielgrzymka; labels.py: Pielgrzym"
+  ],
+  "verification": [
+    {
+      "command": "python -m pytest python_pkg/app_icons",
+      "result": "pass",
+      "evidence": "316 passed: the name fits the launcher, six files each, gaps of 36 px or more on the centre lines"
+    }
+  ],
+  "risks": ["None known: a new entry, no other app's icon changes"],
+  "rollback": ["git revert the commit", "re-run the app_icons tests"]
+}

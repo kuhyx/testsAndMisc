@@ -2,7 +2,8 @@
 
 utils ``site_app/android.py`` packs that build into an APK and reads the icon
 from the repo; the factory and the siege are Godot games, exported by Godot itself.
-issue-dashboard is a Flutter app around the page that the PC serves. None has a
+issue-dashboard is a Flutter app around the page that the PC serves, and
+pielgrzymka is a Flutter app for the phone alone. None has a
 Linux desktop build that takes icons from here.
 """
 
@@ -32,6 +33,7 @@ _ROWS: Final[tuple[tuple[str, str, str], ...]] = (
     ("fifteen_dollar_siege", "fifteen-dollar-siege", "castle-gate"),
     ("d30_artillery_sim", "d30-artillery-sim", "howitzer"),
     ("issue_dashboard", "issue-dashboard/app", "board-columns"),
+    ("pielgrzymka", "pielgrzymka", "mitre"),
 )
 
 WEB_APPS: Final[tuple[AppIcon, ...]] = tuple(

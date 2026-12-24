@@ -48,6 +48,8 @@ LABELS: Final[dict[str, str]] = {
     "tutor": "Tutor",
     "tunedeck": "TuneDeck",
     "sufler": "Sufler",
+    # "Pielgrzymka" is one letter too long.
+    "pielgrzymka": "Pielgrzym",
     "plainfix": "Plainfix",
     "macro_cam": "MacroCam",
     "kartka": "Kartka",

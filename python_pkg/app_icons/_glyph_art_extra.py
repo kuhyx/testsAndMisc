@@ -116,3 +116,14 @@ M 294 405 L 366 405 L 366 444 L 405 444 L 405 516 L 366 516 L 366 555 \
 L 294 555 L 294 516 L 255 516 L 255 444 L 294 444 Z \
 M 592 505 A 38 38 0 1 0 668 505 A 38 38 0 1 0 592 505 Z \
 M 696 435 A 38 38 0 1 0 772 435 A 38 38 0 1 0 696 435 Z"/>"""
+
+# A mitre seen from the front -- pielgrzymka, the photo of everybody at a
+# monument of John Paul II.
+#
+# Geometry: stroked cap from the foot at y=830 to a tip at (512,150), widest
+# (512) at y=500; the brow band is filled from y=716 down to the foot; a
+# stroked cross stands above it, its arms 160 across at y=440.
+_MITRE = """\
+    <path d="M 324 830 L 256 500 Q 330 270 512 150 Q 694 270 768 500 L 700 830 Z"/>
+    <path fill="{{ACCENT}}" d="M 300 716 L 724 716 L 700 830 L 324 830 Z"/>
+    <path d="M 512 350 L 512 570 M 432 440 L 592 440"/>"""
