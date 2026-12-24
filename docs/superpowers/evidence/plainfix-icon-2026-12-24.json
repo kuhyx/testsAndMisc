@@ -1,0 +1,19 @@
+{
+  "intent": "plainfix, the new repair guide app, needs a launcher icon and a name of the family.",
+  "scope": [
+    "python_pkg/app_icons: one glyph, one entry, one label",
+    "The app itself is not changed here"
+  ],
+  "changes": [
+    "_glyph_art_web.py: screwdriver; _apps_more.py: plainfix; labels.py: Plainfix"
+  ],
+  "verification": [
+    {
+      "command": "python -m pytest python_pkg/app_icons",
+      "result": "pass",
+      "evidence": "311 passed in 84.85s (0:01:24); looked at the render at 250 and 48 px"
+    }
+  ],
+  "risks": ["None known: a new entry, no other app's icon changes"],
+  "rollback": ["git revert the commit", "re-run the app_icons tests"]
+}

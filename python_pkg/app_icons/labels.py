@@ -48,6 +48,7 @@ LABELS: Final[dict[str, str]] = {
     "tutor": "Tutor",
     "tunedeck": "TuneDeck",
     "sufler": "Sufler",
+    "plainfix": "Plainfix",
     "macro_cam": "MacroCam",
     "kartka": "Kartka",
     "leetcode": "LeetGuard",

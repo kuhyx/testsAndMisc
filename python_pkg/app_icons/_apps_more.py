@@ -44,6 +44,15 @@ MORE_APPS: Final[tuple[AppIcon, ...]] = (
         linux=True,
     ),
     AppIcon(
+        key="plainfix",
+        repo=_HOME / "src/plainfix",
+        accent="#B8862E",
+        glyph="screwdriver",
+        icon_name="plainfix",
+        # The PC side is a host with no window (bin/plainfix_host.dart).
+        linux=False,
+    ),
+    AppIcon(
         key="macro_cam",
         repo=_HOME / "src/macro-cam",
         accent="#B8862E",

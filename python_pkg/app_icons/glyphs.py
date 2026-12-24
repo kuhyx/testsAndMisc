@@ -86,6 +86,7 @@ from python_pkg.app_icons._glyph_art_web import (
     _MANGA_PANELS,
     _PENCIL_LINE,
     _PICTURE_PEAKS,
+    _SCREWDRIVER,
     _SPANNER,
 )
 
@@ -124,6 +125,7 @@ GLYPHS: Final[dict[str, Glyph]] = {
         Glyph("cube", "Cube seen from its corner", _CUBE),
         Glyph("manga-panels", "Manga page of slanted panels", _MANGA_PANELS),
         Glyph("spanner", "Open spanner", _SPANNER),
+        Glyph("screwdriver", "Flat screwdriver, blade down", _SCREWDRIVER),
         Glyph("database", "Database drum", _DATABASE),
         Glyph("cards-bolt", "Two flash cards, a bolt on the front one", _CARDS_BOLT),
         Glyph("die-five", "Die showing five", _DIE_FIVE),

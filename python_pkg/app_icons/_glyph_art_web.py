@@ -159,3 +159,17 @@ _BOARD_COLUMNS = """\
         <rect x="460" y="292" width="104" height="200" rx="20"/>
         <rect x="628" y="292" width="104" height="320" rx="20"/>
     </g>"""
+
+# A screwdriver -- plainfix, whose repair guides start with "You turn the
+# screw". A spanner is taken (system-maintenance).
+#
+# Geometry: drawn upright, then turned 45 degrees to the right. Handle 208
+# wide with one 48px groove cut through it, a 64px shaft, a flat blade that
+# narrows from 104 to 72.
+_SCREWDRIVER = """\
+    <g transform="rotate(45 512 512)" fill="{{ACCENT}}" stroke="none">
+        <path d="M 408 204 A 104 104 0 0 1 616 204 L 616 392 L 408 392 Z"/>
+        <path d="M 408 440 L 616 440 L 616 464 L 560 536 L 464 536 L 408 464 Z"/>
+        <rect x="480" y="520" width="64" height="280"/>
+        <path d="M 480 770 L 544 770 L 564 812 L 548 924 L 476 924 L 460 812 Z"/>
+    </g>"""

@@ -23,6 +23,7 @@ if TYPE_CHECKING:
 _EXPECTED: dict[str, tuple[str, str, bool, str, str]] = {
     "remont": ("paint-roller", "remont", False, "src/remont", "Remont"),
     "app_store": ("bag-down", "app-store", False, "src/app-store/app", "AppStore"),
+    "plainfix": ("screwdriver", "plainfix", False, "src/plainfix", "Plainfix"),
     "cs2_coach": ("crosshair", "cs2-coach", False, "src/cs2-coach/app", "CSCoach"),
     "pacman": (
         "pellet-eater",
