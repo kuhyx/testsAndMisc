@@ -4,6 +4,16 @@
 # helpers (fail, assert_equals, assert_le, epoch_utc, count_execs) plus the
 # BIN_DIR / TMP_DIR / CONFIG_FILE / I3BLOCKS_DIR paths it sets up.
 
+# fake_battery DIR STATUS PERCENT CHARGE_NOW CHARGE_FULL CURRENT_NOW
+fake_battery() {
+	mkdir -p "$1/BAT0"
+	printf '%s\n' "$2" >"$1/BAT0/status"
+	printf '%s\n' "$3" >"$1/BAT0/capacity"
+	printf '%s\n' "$4" >"$1/BAT0/charge_now"
+	printf '%s\n' "$5" >"$1/BAT0/charge_full"
+	printf '%s\n' "$6" >"$1/BAT0/current_now"
+}
+
 i3_tests_config_and_guards() {
 	printf 'Checking config uses dedicated low-fork scripts...\n'
 	grep -q '^command=~/.config/i3blocks/time.sh$' "$CONFIG_FILE" ||
@@ -31,11 +41,35 @@ i3_tests_config_and_guards() {
 
 	# Blocks for hardware/software absent from this machine were removed; make sure
 	# they do not silently return. Each rendered permanently-dead text in the bar.
-	for removed_block in bluetooth battery wifi activitywatch warp network_monitor; do
+	for removed_block in bluetooth wifi activitywatch warp network_monitor; do
 		if grep -q "^\[${removed_block}\]$" "$CONFIG_FILE"; then
 			fail "removed block [${removed_block}] should not be in the config"
 		fi
 	done
+
+	# The laptop shares this config, so [battery] is back. It must stay silent on
+	# the desktop, which is why it was removed in the first place.
+	printf 'Checking battery block output per state...\n'
+	grep -A3 '^\[battery\]$' "$CONFIG_FILE" | grep -q '^command=~/.config/i3blocks/battery_status.sh$' ||
+		fail 'battery block should call battery_status.sh'
+	local supply="$TMP_DIR/power_supply"
+	mkdir -p "$supply/AC"
+	assert_equals '' "$(BATTERY_SUPPLY_DIR=$supply bash "$I3BLOCKS_DIR/battery_status.sh")" \
+		'battery block should print nothing without a battery'
+	fake_battery "$supply" Discharging 50 1500000 3000000 1000000
+	assert_equals '<span color="#50FA7B">🔋 50% 1h30m left</span>' \
+		"$(BATTERY_SUPPLY_DIR=$supply bash "$I3BLOCKS_DIR/battery_status.sh")" \
+		'discharging should show the time until empty'
+	fake_battery "$supply" Charging 90 2700000 3000000 600000
+	assert_equals '<span color="#8BE9FD">⚡ 90% 0h30m to full</span>' \
+		"$(BATTERY_SUPPLY_DIR=$supply bash "$I3BLOCKS_DIR/battery_status.sh")" \
+		'charging should show the time until full, not until empty'
+	fake_battery "$supply" Discharging 10 300000 3000000 0
+	assert_equals '<span color="#FF5555">🔋 10% … left</span>' \
+		"$(BATTERY_SUPPLY_DIR=$supply bash "$I3BLOCKS_DIR/battery_status.sh")" \
+		'a zero rate should not divide by zero'
+	assert_equals 1 "$(count_execs "$I3BLOCKS_DIR/battery_status.sh")" \
+		'battery script should fork no helpers'
 
 	printf 'Checking status icons avoid Font Awesome private-use codepoints...\n'
 	# The fonts named in the i3 bar's pango string are not installed, so private-use

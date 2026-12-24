@@ -87,6 +87,13 @@ interval=once
 signal=12
 
 
+# Prints nothing without a battery, so the desktop shows no block.
+[battery]
+command=~/.config/i3blocks/battery_status.sh
+interval=10
+markup=pango
+
+
 [time]
 command=~/.config/i3blocks/time.sh
 interval=persist

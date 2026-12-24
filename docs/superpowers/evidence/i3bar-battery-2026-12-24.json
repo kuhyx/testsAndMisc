@@ -1,0 +1,42 @@
+{
+  "intent": "The i3 bar on the laptop shows whether the battery is charging, its percentage and the estimated time left; the desktop, which has no battery, shows nothing.",
+  "scope": [
+    "linux_configuration/i3blocks/battery_status.sh (new), the [battery] block in linux_configuration/i3blocks/config, linux_configuration/tests/lib/i3blocks_config_checks.sh",
+    "Non-goal: the other blocks removed in 58c1df57 (bluetooth, wifi, activitywatch, warp, network_monitor) stay banned"
+  ],
+  "changes": [
+    "battery_status.sh reads /sys/class/power_supply/BAT* with bash builtins only: time until empty on battery, time until full while charging (the script removed in 58c1df57 showed the time until empty in both cases)",
+    "It prints nothing without a battery, so both machines can share one config",
+    "The test that banned [battery] from the config now checks the block's output per state and its fork count"
+  ],
+  "verification": [
+    {
+      "command": "battery_status.sh next to acpi -b on the HP EliteBook 840 G3, charging",
+      "result": "pass",
+      "evidence": "script: 91% 0h22m to full; acpi: Charging, 91%, 00:22:46 until charged"
+    },
+    {
+      "command": "i3-msg restart, then a screenshot of the running bar",
+      "result": "pass",
+      "evidence": "the block is left of the clock: 91% 0h22m to full"
+    },
+    {
+      "command": "i3blocks with BATTERY_SUPPLY_DIR set to a folder with no BAT*, then to one with a discharging BAT0",
+      "result": "pass",
+      "evidence": "no battery: i3blocks emits [], no block; discharging: 92% 4h23m left"
+    },
+    {
+      "command": "bash linux_configuration/tests/test_i3blocks_efficiency.sh; bash linux_configuration/tests/test_i3_install.sh",
+      "result": "pass",
+      "evidence": "All i3blocks efficiency regression tests passed; PASS: test_i3_install.sh"
+    }
+  ],
+  "risks": [
+    "The discharging state was only seen with a simulated battery: the laptop was on its charger",
+    "The estimate uses the momentary current, so it moves with the load"
+  ],
+  "rollback": [
+    "git revert this commit, then i3-msg restart",
+    "The bar shows every other block as before"
+  ]
+}
