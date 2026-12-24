@@ -9,6 +9,7 @@ on:
 jobs:
   shell-tests:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
 
@@ -58,6 +59,7 @@ jobs:
   # timing, so running them concurrently would trade speed for flakes.
   lib-tests:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
 
@@ -153,6 +155,7 @@ jobs:
   # container is disposable.
   arch-tests:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     container:
       image: archlinux:base-devel
       # test_i3blocks_efficiency.sh counts execve calls with strace, which needs
