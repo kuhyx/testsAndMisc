@@ -1,0 +1,38 @@
+{
+  "intent": "/tmp (8 GB of RAM) no longer fills up: files nobody uses or touched for 3 hours go by themselves.",
+  "scope": [
+    "linux_configuration/fixes/tmp_sweep.py",
+    "linux_configuration/fixes/install_tmp_sweep.sh",
+    "linux_configuration/tests/test_tmp_sweep.py",
+    "Non-goal: the size of /tmp and where it is mounted"
+  ],
+  "changes": [
+    "tmp_sweep.py deletes entries of /tmp idle for 3 h that no process, socket or mount names",
+    "Git repos, other users' files, mounted filesystems, X locks and PID files of running processes stay",
+    "The installer writes a user service and a half-hourly timer and enables it"
+  ],
+  "verification": [
+    {
+      "command": "pytest linux_configuration/tests/test_tmp_sweep.py --cov=tmp_sweep --cov-branch",
+      "result": "pass",
+      "evidence": "18 passed, 100% of 146 statements and 48 branches"
+    },
+    {
+      "command": "tmp_sweep.py --dry-run /tmp",
+      "result": "pass",
+      "evidence": "713 entries in 1.3 s with 19 MB; 1 would go; live sockets and private dirs of running services stay"
+    },
+    {
+      "command": "Xvfb :99 with and without /tmp/.X99-lock",
+      "result": "pass",
+      "evidence": "an earlier manual clean had deleted the locks of two running Xvfb; the PID rule now keeps them"
+    }
+  ],
+  "risks": [
+    "A paused job can lose a temporary file it left idle in /tmp for over 3 hours (kuhy accepted this)"
+  ],
+  "rollback": [
+    "systemctl --user disable --now tmp-sweep.timer; rm the two units; git revert",
+    "systemctl --user list-timers no longer lists tmp-sweep"
+  ]
+}
