@@ -1,7 +1,12 @@
 {
   "title": "One shared look on the three static apps",
   "objective": "sql-drills, js-cards and random-jpg draw every control with web_ui's tokens and component sheets; what the apps do is unchanged.",
-  "acceptance_criteria": ["Sheets copied unchanged into python_pkg/site_base", "No local restyle of a shared control left in the apps", "The apps' node tests pass", "Screenshots at 412 and 1280, both themes, show no broken layout"],
+  "acceptance_criteria": [
+    "Sheets copied unchanged into python_pkg/site_base",
+    "No local restyle of a shared control left in the apps",
+    "The apps' node tests pass",
+    "Screenshots at 412 and 1280, both themes, show no broken layout"
+  ],
   "out_of_scope": ["Behaviour changes", "Dated documents under docs/"],
   "verifier": "node --test on the three apps' test files, the three build scripts, screenshots"
 }
