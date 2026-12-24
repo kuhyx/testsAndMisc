@@ -60,7 +60,12 @@ readonly FAKE_HASH="scrypt\$32768\$8\$1\$deadbeef\$cafe"
 # Stand in for the service's own CLI: deterministic, and 200x faster.
 admin_cli() {
 	case "$1" in
-	hash-password) printf '%s\n' "$FAKE_HASH" ;;
+	# Read the password as the real CLI does: a stub that exits first can
+	# break the caller's pipe, and pipefail then reports a failed hash.
+	hash-password)
+		cat >/dev/null
+		printf '%s\n' "$FAKE_HASH"
+		;;
 	session-secret) printf 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n' ;;
 	*) return 1 ;;
 	esac
