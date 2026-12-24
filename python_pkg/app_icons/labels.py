@@ -78,6 +78,21 @@ LABELS: Final[dict[str, str]] = {
     # is 3 units too wide.
     "osm_transit_planner": "Transit",
     "foss_messenger_client": "Messenger",
+    # Provisional (2026-12-24, asked kuhy): the 13 phone versions made from a
+    # browser build. Each full title is too long or has a space.
+    "artgate_gen": "ArtGate",
+    "awesome_mcp_explorer": "McpFinder",
+    "cc_token_lens": "TokenLens",
+    "draft_studio": "Drafts",
+    "gpu_mvs": "GpuMvs",
+    "mangatl": "MangaTl",
+    "system_maintenance": "SysCare",
+    "sql_drills": "SqlDrills",
+    "js_cards": "JsCards",
+    "random_jpg": "JpgMaker",
+    "parody_factory_builder": "Factory",
+    "fifteen_dollar_siege": "Siege",
+    "d30_artillery_sim": "Artillery",
 }
 
 

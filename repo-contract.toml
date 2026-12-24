@@ -11,6 +11,10 @@ build = "scripts/build_site_app_sql_drills.sh"
 dist = "build/site/sql-drills"
 limits = "The database is PostgreSQL (the command-line tool defaults to MySQL 8); answers are compared by value. The first load downloads about 16 MB."
 
+[site_app.android]
+label = "SqlDrills"
+icon = "python_pkg/sql_drills_site"
+
 [[site_app]]
 name = "js-cards"
 title = "JavaScript method cards"
@@ -20,6 +24,10 @@ build = "scripts/build_site_app_js_anki.sh"
 dist = "build/site/js-cards"
 limits = "Scheduling is a simpler one than Anki's; the deck can be downloaded for Anki."
 
+[site_app.android]
+label = "JsCards"
+icon = "python_pkg/js_anki_site"
+
 [[site_app]]
 name = "random-jpg"
 title = "Random JPEG maker"
@@ -28,3 +36,7 @@ kind = "tool"
 build = "scripts/build_site_app_random_jpg.sh"
 dist = "build/site/random-jpg"
 limits = "Made by the browser's JPEG encoder, so file sizes differ from the Python tool's. At most 20 images at a time."
+
+[site_app.android]
+label = "JpgMaker"
+icon = "python_pkg/random_jpg_site"

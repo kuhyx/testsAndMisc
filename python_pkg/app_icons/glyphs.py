@@ -71,6 +71,21 @@ from python_pkg.app_icons._glyph_art_more import (
     _TRACK_BARS,
     _UMBRELLA,
 )
+from python_pkg.app_icons._glyph_art_web import (
+    _CARDS_BOLT,
+    _CASTLE_GATE,
+    _COMPASS,
+    _CUBE,
+    _DATABASE,
+    _DIE_FIVE,
+    _FACTORY,
+    _HOWITZER,
+    _LENS_BARS,
+    _MANGA_PANELS,
+    _PENCIL_LINE,
+    _PICTURE_PEAKS,
+    _SPANNER,
+)
 
 
 @dataclass(frozen=True)
@@ -100,6 +115,19 @@ GLYPHS: Final[dict[str, Glyph]] = {
         Glyph("wallet", "Wallet with a card tucked in and a clasp", _WALLET),
         Glyph("bubble-tick", "Speech bubble holding a tick", _BUBBLE_TICK),
         Glyph("bubble-dots", "Round speech bubble holding three dots", _BUBBLE_DOTS),
+        Glyph("picture-peaks", "Framed picture of two peaks and a sun", _PICTURE_PEAKS),
+        Glyph("compass", "Compass with a slanted needle", _COMPASS),
+        Glyph("lens-bars", "Magnifier over three bars", _LENS_BARS),
+        Glyph("pencil-line", "Pencil over the line it writes", _PENCIL_LINE),
+        Glyph("cube", "Cube seen from its corner", _CUBE),
+        Glyph("manga-panels", "Manga page of slanted panels", _MANGA_PANELS),
+        Glyph("spanner", "Open spanner", _SPANNER),
+        Glyph("database", "Database drum", _DATABASE),
+        Glyph("cards-bolt", "Two flash cards, a bolt on the front one", _CARDS_BOLT),
+        Glyph("die-five", "Die showing five", _DIE_FIVE),
+        Glyph("factory", "Factory with a saw-tooth roof", _FACTORY),
+        Glyph("castle-gate", "Castle wall with its gate open", _CASTLE_GATE),
+        Glyph("howitzer", "Howitzer on its wheel", _HOWITZER),
         Glyph("envelope", "Closed envelope with a pointed flap", _ENVELOPE),
         Glyph("lens-keyhole", "Magnifier with a keyhole in its lens", _LENS_KEYHOLE),
         Glyph("calendar-day", "Calendar leaf with one marked day", _CALENDAR_DAY),

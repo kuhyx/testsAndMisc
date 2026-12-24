@@ -1,0 +1,23 @@
+{
+  "intent": "13 repos without a phone version get one (todo f53965b9). Each app needs a launcher icon and name of the family; three of the apps live in this repo.",
+  "scope": [
+    "python_pkg/app_icons: 13 glyphs, entries and labels",
+    "repo-contract.toml: sql-drills, js-cards and random-jpg are packed as Android apps by utils site_app",
+    "The apps themselves and utils are not changed here"
+  ],
+  "changes": [
+    "_glyph_art_web.py: 13 glyphs; _apps_web.py: 13 entries; labels.py: 13 provisional names",
+    "python_pkg/{sql_drills,js_anki,random_jpg}_site/icon*.svg: the three SVGs of each app; AppIcon.icon_folder says where",
+    ".gitignore and .binary-allowlist: let those SVGs in",
+    "docs/superpowers/evidence: the oldest file is pruned to stay at the cap of 60"
+  ],
+  "verification": [
+    {
+      "command": "python -m pytest python_pkg/app_icons/tests/test_registry_web_apps.py",
+      "result": "pass",
+      "evidence": "40 passed: names fit the launcher, six files each, gaps of 36 px or more on the centre lines"
+    }
+  ],
+  "risks": ["None known: new entries, no other app's icon changes"],
+  "rollback": ["git revert the commit", "re-run the app_icons tests"]
+}

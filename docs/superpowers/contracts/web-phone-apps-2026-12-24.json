@@ -1,0 +1,10 @@
+{
+  "title": "Icons and names for 13 phone versions of browser apps",
+  "objective": "Every app made from a browser build has its own family icon and a name the Pixel launcher shows whole.",
+  "acceptance_criteria": [
+    "app_icons tests pass",
+    "utils site_app/publish.py --check packs the three apps of this repo"
+  ],
+  "out_of_scope": ["The apps' own code"],
+  "verifier": "pytest python_pkg/app_icons; publish.py --check"
+}

@@ -23,6 +23,7 @@ class AppIcon:
     glyph (str): Glyph name from :data:`~python_pkg.app_icons.glyphs.GLYPHS`.
     icon_name (str): Basename for Linux hicolor/desktop installation.
     linux (bool): Whether the app has a Linux desktop target.
+    icon_folder (str): Folder under ``repo`` that holds the icon sources.
     """
 
     key: str
@@ -31,11 +32,12 @@ class AppIcon:
     glyph: str
     icon_name: str
     linux: bool
+    icon_folder: str = "assets/icon"
 
     @property
     def asset_dir(self) -> Path:
         """Return the directory holding this app's icon source assets."""
-        return self.repo / "assets" / "icon"
+        return self.repo / self.icon_folder
 
     @property
     def web_dir(self) -> Path:

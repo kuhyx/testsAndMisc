@@ -21,3 +21,9 @@ billsplit/assets/icon/*.png
 billsplit/android/app/src/main/res/mipmap-*/ic_launcher.png
 billsplit/android/app/src/main/res/drawable-*/ic_launcher_foreground.png
 billsplit/android/app/src/main/res/drawable-*/ic_launcher_monochrome.png
+
+# ---------------------------------------------------------------------------
+# sql-drills, js-cards, random-jpg — launcher icon of the Android app. utils
+# site_app/android.py draws the icon from these when it packs the APK.
+# ---------------------------------------------------------------------------
+python_pkg/*_site/icon*.svg

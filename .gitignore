@@ -419,3 +419,5 @@ billsplit/linux/
 endurain/.env
 endurain/.api_key
 endurain/state/
+# Android launcher icons of the browser apps (see .binary-allowlist)
+!python_pkg/*_site/icon*.svg
