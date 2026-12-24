@@ -7,7 +7,7 @@ src=python_pkg/js_anki_site
 out=build/site/js-cards
 rm -rf "$out"
 mkdir -p "$out"
-cp python_pkg/site_base/base.css "$src"/{index.html,style.css,app.js,srs.js,worker.js} "$out/"
+cp python_pkg/site_base/*.css "$src"/{index.html,style.css,app.js,srs.js,worker.js} "$out/"
 spec=$(grep '^genanki==' meta/requirements.txt)
 uv run --no-project --python 3.14 --with "$spec" \
 	python -m python_pkg.js_anki_site.build_data "$out"

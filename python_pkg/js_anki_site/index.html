@@ -9,6 +9,9 @@
     />
     <title>JavaScript method cards</title>
     <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="tokens.css" />
+    <link rel="stylesheet" href="components-controls.css" />
+    <link rel="stylesheet" href="components-surfaces.css" />
     <link rel="stylesheet" href="base.css" />
     <link rel="stylesheet" href="style.css" />
   </head>
@@ -29,16 +32,16 @@
     </div>
     <p id="counts" role="status">Loading cards…</p>
     <main id="card" hidden>
-      <div id="front" class="face"></div>
+      <div id="front" class="card face"></div>
       <div class="actions">
-        <button id="reveal" type="button" class="primary wide">
+        <button id="reveal" type="button" class="btn-primary wide">
           Show answer
         </button>
       </div>
-      <div id="back" class="face" hidden></div>
+      <div id="back" class="card face" hidden></div>
       <div id="grades" class="actions" hidden>
         <button type="button" data-grade="again">Again</button>
-        <button type="button" data-grade="good" class="primary">Good</button>
+        <button type="button" data-grade="good" class="btn-primary">Good</button>
         <button type="button" data-grade="easy">Easy</button>
       </div>
       <details id="try" hidden>
@@ -60,7 +63,7 @@
     </main>
     <p id="done" hidden>Nothing left for now. Come back tomorrow.</p>
     <footer class="actions">
-      <a class="button" href="js_cards.apkg" download>Download Anki deck</a>
+      <a class="btn" href="js_cards.apkg" download>Download Anki deck</a>
       <button id="reset" type="button">Reset progress</button>
     </footer>
     <script type="module" src="app.js"></script>

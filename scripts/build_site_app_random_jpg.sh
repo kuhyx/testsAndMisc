@@ -6,4 +6,4 @@ src=python_pkg/random_jpg_site
 out=build/site/random-jpg
 rm -rf "$out"
 mkdir -p "$out"
-cp python_pkg/site_base/base.css "$src"/{index.html,style.css,app.js,image.js} "$out/"
+cp python_pkg/site_base/*.css "$src"/{index.html,style.css,app.js,image.js} "$out/"

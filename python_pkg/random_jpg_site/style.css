@@ -4,19 +4,17 @@
   gap: 8px;
 }
 .fields input {
-  display: block;
   width: 100%;
 }
 #colors span {
   display: inline-flex;
   gap: 2px;
 }
+/* one-look: a colour well shows content; it only needs the height of its row */
 input[type="color"] {
   width: 56px;
+  height: 48px;
   padding: 4px;
-}
-#colors button {
-  min-width: 44px;
 }
 #results {
   display: grid;
@@ -32,5 +30,5 @@ figure {
 img {
   width: 100%;
   max-width: 420px;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
 }

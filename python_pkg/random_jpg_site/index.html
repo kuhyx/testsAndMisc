@@ -9,6 +9,9 @@
     />
     <title>Random JPEG maker</title>
     <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="tokens.css" />
+    <link rel="stylesheet" href="components-controls.css" />
+    <link rel="stylesheet" href="components-surfaces.css" />
     <link rel="stylesheet" href="base.css" />
     <link rel="stylesheet" href="style.css" />
   </head>
@@ -20,15 +23,15 @@
     </p>
     <form id="form" novalidate>
       <div class="fields">
-        <label
+        <label class="field"
           >Images
           <input id="count" type="number" inputmode="numeric" min="1" max="20"
         /></label>
-        <label
+        <label class="field"
           >Size (px)
           <input id="size" type="number" inputmode="numeric" min="1" max="1000"
         /></label>
-        <label
+        <label class="field"
           >Block (px)
           <input
             id="block"
@@ -37,7 +40,7 @@
             min="1"
             max="1000"
         /></label>
-        <label
+        <label class="field"
           >Quality
           <input
             id="quality"
@@ -51,7 +54,7 @@
       <div class="actions">
         <button id="add" type="button">Add colour</button>
         <button id="defaults" type="button">Defaults</button>
-        <button id="generate" type="submit" class="primary">Generate</button>
+        <button id="generate" type="submit" class="btn-primary">Generate</button>
       </div>
     </form>
     <p id="message" role="status"></p>

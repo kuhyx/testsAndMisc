@@ -1,0 +1,8 @@
+{
+  "intent": "The three static apps get the one shared look.",
+  "scope": ["python_pkg/{js_anki,random_jpg,sql_drills,site_base}", "scripts/build_site_app_*.sh", "Looks only"],
+  "changes": ["web_ui tokens and component sheets copied into site_base and linked", "Local control styles removed; build scripts ship the shared sheets"],
+  "verification": [{"command": "node --test (srs, image, drills test files)", "result": "pass after build", "evidence": "srs and image tests pass; drills tests read the built drills.json and run after the queued build"}],
+  "risks": ["Layout shifts from new control sizes"],
+  "rollback": ["git revert the commit, run scripts/deploy.sh and publish the three apps again"]
+}

@@ -9,6 +9,10 @@
     />
     <title>SQL drills</title>
     <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="tokens.css" />
+    <link rel="stylesheet" href="components-controls.css" />
+    <link rel="stylesheet" href="components-surfaces.css" />
+    <link rel="stylesheet" href="base.css" />
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
@@ -19,7 +23,7 @@
     <nav aria-label="Drills">
       <label for="pick">Drill</label>
       <select id="pick"></select>
-      <ol id="list"></ol>
+      <ol id="list" class="side-bar"></ol>
     </nav>
     <main>
       <h2 id="title">Loading drills…</h2>
@@ -48,7 +52,7 @@
           placeholder="SELECT …"
         ></textarea>
         <div class="actions">
-          <button id="run" type="button" class="primary">Run &amp; check</button>
+          <button id="run" type="button" class="btn-primary">Run &amp; check</button>
           <span id="engine" role="status">Loading PostgreSQL…</span>
         </div>
       </section>
@@ -70,7 +74,7 @@
           autocorrect="off"
         ></textarea>
         <div class="actions">
-          <button id="check" type="button" class="primary">Check</button>
+          <button id="check" type="button" class="btn-primary">Check</button>
         </div>
       </section>
       <section id="result" aria-live="polite"></section>

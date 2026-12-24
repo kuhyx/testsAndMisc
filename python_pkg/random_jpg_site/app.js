@@ -29,6 +29,7 @@ function drawColors() {
       });
       const remove = document.createElement("button");
       remove.type = "button";
+      remove.className = "icon-btn";
       remove.textContent = "×";
       remove.ariaLabel = `Remove colour ${index + 1}`;
       remove.addEventListener("click", () => {
@@ -66,7 +67,7 @@ function figure(blob, name) {
   image.src = url;
   image.alt = name;
   const link = document.createElement("a");
-  link.className = "button";
+  link.className = "btn";
   link.href = url;
   link.download = name;
   link.textContent = `Download ${name} (${(blob.size / 1024).toFixed(0)} KB)`;

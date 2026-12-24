@@ -8,7 +8,7 @@ out=build/site/sql-drills
 rm -rf "$out"
 mkdir -p "$out/pglite"
 [[ -d $src/node_modules ]] || (cd "$src" && npm ci)
-cp "$src"/{index.html,style.css,app.js,grade.js,engine.js,worker.js} "$out/"
+cp python_pkg/site_base/*.css "$src"/{index.html,style.css,app.js,grade.js,engine.js,worker.js} "$out/"
 pglite=$src/node_modules/@electric-sql/pglite
 cp "$pglite"/dist/*.js "$pglite"/dist/{pglite.wasm,pglite.data,initdb.wasm} "$out/pglite/"
 cp "$pglite"/LICENSE "$out/pglite/"
