@@ -6,8 +6,6 @@
     "No copy on the laptop is 30 days old or more, also when the desktop is gone",
     "A wrong password or a changed file leaves the vault as it was"
   ],
-  "out_of_scope": [
-    "Making the backups (teatr-pw scripts/ops)"
-  ],
+  "out_of_scope": ["Making the backups (teatr-pw scripts/ops)"],
   "verifier": "linux_configuration/features/lib/tests/test_teatr_backup_copy.sh and test_keepass_add_key_file.sh"
 }
