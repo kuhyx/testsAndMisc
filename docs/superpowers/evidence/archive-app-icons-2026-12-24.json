@@ -1,0 +1,37 @@
+{
+  "intent": "The archived horatio and pomodoro apps get a launcher icon from the shared family, so the launcher gate no longer reports missing icons in kuhyx/archive.",
+  "scope": [
+    "python_pkg/app_icons: two new glyphs, theatre-mask and tomato-timer",
+    "Non-goal: no registry entry for the archived apps, nobody works on them any more",
+    "Non-goal: launcher names, which are kuhy's pick"
+  ],
+  "changes": [
+    "New _glyph_art_archive.py with the two SVG fragments",
+    "glyphs.py lists both glyphs"
+  ],
+  "verification": [
+    {
+      "command": "python3 -m pytest python_pkg/app_icons -q",
+      "result": "pass",
+      "evidence": "302 passed in 67.88s"
+    },
+    {
+      "command": "icon_qa.py on billsplit, horatio/horatio_app and pomodoro_app in kuhyx/archive",
+      "result": "pass",
+      "evidence": "all six checks (bw, px48, px16, bg, accent, svg) pass for each app; smallest gap in the tomato 47px, at least 36px needed"
+    },
+    {
+      "command": "python3 -m repo_contract.check --repo ~/src/archive",
+      "result": "icon checks pass, the check as a whole still fails",
+      "evidence": "no icon line left; launcher-name lines and a missing CLAUDE.md remain, both older than this change"
+    }
+  ],
+  "risks": [
+    "The icons were checked as image files, not on a phone or emulator",
+    "The archived apps are not in the registry, so `generate` does not redraw them after a style change"
+  ],
+  "rollback": [
+    "Revert this commit; the icons already written to kuhyx/archive stay as they are",
+    "Run python3 -m pytest python_pkg/app_icons"
+  ]
+}

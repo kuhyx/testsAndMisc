@@ -29,6 +29,7 @@ from python_pkg.app_icons._glyph_art import (
     _SHIELD_CUTLERY,
     _STORAGE_BOX,
 )
+from python_pkg.app_icons._glyph_art_archive import _THEATRE_MASK, _TOMATO_TIMER
 from python_pkg.app_icons._glyph_art_code import (
     _CODE_BRACKETS,
     _DOCUMENT_SPLIT,
@@ -194,6 +195,8 @@ GLYPHS: Final[dict[str, Glyph]] = {
             _SCREEN_TICK_PLAY,
         ),
         Glyph("square-tick", "Rounded square holding a tick", _SQUARE_TICK),
+        Glyph("theatre-mask", "Smiling theatre mask", _THEATRE_MASK),
+        Glyph("tomato-timer", "Tomato with clock hands cut out", _TOMATO_TIMER),
         Glyph("mahjong-tile", "Upright tile with one filled dot", _MAHJONG_TILE),
         Glyph(
             "gamepad-rec",
