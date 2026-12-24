@@ -1,0 +1,43 @@
+{
+  "intent": "The bar on the laptop said down, no data, status server down, dashboard and 20:32 ? while the machine was online and working.",
+  "scope": [
+    "linux_configuration/i3blocks/ethernet.sh, claude_usage.sh",
+    "linux_configuration/i3/config",
+    "The three other blocks are fixed in screen-locker, digital-wellbeing and system-maintenance"
+  ],
+  "changes": [
+    "ethernet.sh falls back to a Wi-Fi interface that is up and follows wl* events",
+    "claude_usage.sh leaves out a window that is null",
+    "The i3 config starts the issue dashboard server at login"
+  ],
+  "verification": [
+    {
+      "command": "bash linux_configuration/tests/test_i3blocks_efficiency.sh",
+      "result": "pass",
+      "evidence": "All i3blocks efficiency regression tests passed (26 s), with 3 new network and 3 new usage checks"
+    },
+    {
+      "command": "bash linux_configuration/tests/test_i3_install.sh; bash linux_configuration/tests/test_i3blocks_issue_dashboard.sh",
+      "result": "pass",
+      "evidence": "PASS: test_i3_install.sh; issue_dashboard block: all checks passed"
+    },
+    {
+      "command": "each block in ~/.config/i3blocks run on the laptop",
+      "result": "pass",
+      "evidence": "📶 172.23.57.50/24; 🤖 7d 75%; 💪 4/5 · 8h; 📋 5 · ⚙ 0 · ✓ 0 · ⏳ 21; ⏻ 20:32 →max 22:30"
+    },
+    {
+      "command": "i3 -C -c ~/.config/i3/config",
+      "result": "pass",
+      "evidence": "exit 0"
+    }
+  ],
+  "risks": [
+    "The login start of the dashboard server was not tried with a real login",
+    "The main PC gets the i3 line at its next i3 install"
+  ],
+  "rollback": [
+    "Revert the commit and run linux_configuration/i3/install.sh",
+    "Check that the bar still draws each block"
+  ]
+}

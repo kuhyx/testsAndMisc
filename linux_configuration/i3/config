@@ -59,6 +59,12 @@ exec --no-startup-id systemctl --user start leetcode-guard.service
 # window), so starting it here as well costs nothing.
 exec --no-startup-id systemctl --user start book-guard.service
 
+# Issue dashboard server: its bar block reads a file that the server rewrites
+# every 45 s, so after each boot it said only "dashboard" until a click.
+# --no-window opens nothing and leaves a server that answers alone; on a PC
+# without the launcher (issue-dashboard/run.sh links it) nothing happens.
+exec --no-startup-id $HOME/.local/bin/issue-dashboard-desktop --no-window
+
 # Monitor autoconfig (features/monitor_autoconfig.py): every monitor at its
 # best mode, the biggest one primary and leftmost, re-applied on hotplug. At
 # boot the unit starts at the LightDM greeter and waits for X; this restart

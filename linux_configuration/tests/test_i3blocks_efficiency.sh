@@ -141,9 +141,12 @@ LIB_DIR="$SCRIPT_DIR/lib"
 source "$LIB_DIR/i3blocks_config_checks.sh"
 # shellcheck source=lib/i3blocks_claude_usage.sh
 source "$LIB_DIR/i3blocks_claude_usage.sh"
+# shellcheck source=lib/i3blocks_network.sh
+source "$LIB_DIR/i3blocks_network.sh"
 
 i3_tests_config_and_guards
 i3_tests_claude_usage
+i3_tests_network
 
 printf 'Checking disk block behavior and fork count...\n'
 disk_output=$(PATH="$BIN_DIR:$PATH" bash "$I3BLOCKS_DIR/disk.sh")

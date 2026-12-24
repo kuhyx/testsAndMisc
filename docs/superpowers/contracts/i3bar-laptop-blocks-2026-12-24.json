@@ -1,0 +1,14 @@
+{
+  "title": "i3 bar blocks show data on a laptop",
+  "objective": "On a PC that is online over Wi-Fi, and where Claude Code sends the 7-day window alone, the network and the usage block show real values. The issue board server starts at login, so its block has data after a boot.",
+  "acceptance_criteria": [
+    "The network block shows the Wi-Fi address when no cable is up, and the wired one when both are up",
+    "The usage block leaves out a window that was not sent, and says no data when both are missing",
+    "The i3 config starts the issue dashboard server without a window"
+  ],
+  "out_of_scope": [
+    "The wifi_monitor block",
+    "A systemd unit for the issue dashboard"
+  ],
+  "verifier": "linux_configuration/tests/test_i3blocks_efficiency.sh, test_i3_install.sh, test_i3blocks_issue_dashboard.sh, and each block run on the laptop"
+}
