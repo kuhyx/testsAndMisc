@@ -1,0 +1,30 @@
+{
+  "intent": "kuhy asked for a copy of the KeePass vault on the laptop: it holds the key that opens the teatr-pw backups, and the laptop already has those backups.",
+  "scope": [
+    "linux_configuration/features/teatr_backup_copy.sh and its test",
+    "Non-goal: two-way sync of the vault with the laptop; its own 2023 Passwords.kdbx is left alone"
+  ],
+  "changes": [
+    "The daily run also fetches the desktop's vault to ~/data/Keepass/Passwords-desktop-copy.kdbx, read-only",
+    "Only a file with the KDBX header replaces the copy, and the version before it stays as .previous",
+    "A missing or damaged vault on the desktop is an error with a notification; the copy on the laptop stays"
+  ],
+  "verification": [
+    {
+      "command": "linux_configuration/features/lib/tests/test_teatr_backup_copy.sh",
+      "result": "pass",
+      "evidence": "ok teatr_backup_copy: vault arrives with mode 400, a junk, empty or missing vault keeps the good copy and notifies, an unchanged vault keeps .previous"
+    },
+    {
+      "command": "the script run twice on the laptop, then sha256sum of the vault on both PCs",
+      "result": "pass",
+      "evidence": "both runs rc 0, the vault is identical on both PCs (0e390e8e5bfa6051)"
+    }
+  ],
+  "risks": [
+    "The laptop's disk is not encrypted: someone who takes it has the backups and the vault, and only the vault's master password protects them"
+  ],
+  "rollback": [
+    "Revert the commit, then delete ~/data/Keepass/Passwords-desktop-copy.kdbx* on the laptop"
+  ]
+}
