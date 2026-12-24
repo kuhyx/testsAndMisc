@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Delete what nobody uses any more from /tmp, which is RAM on this PC.
+"""Delete what nobody uses any more from /tmp.
 
-/tmp is a tmpfs of 8 GB. On 2026-12-24 it was full of leftovers of many
-sessions, and commands that wrote a log there failed without a message. The
+/tmp has a size limit (fix_tmp_space.sh). On 2026-12-24 it was full of leftovers
+of many sessions, and commands that logged there failed without a message. The
 system's own cleaner waits 10 days; /tmp fills within hours.
 
 An entry directly under /tmp goes when nothing in it was read, written or
@@ -243,6 +243,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--dry-run", action="store_true", help="delete nothing")
     parser.add_argument("root", type=Path, help="the directory to clean")
     args = parser.parse_args(argv)
+    if not args.root.is_mount():
+        # /tmp's own mount is missing and this is a directory on /: that has no
+        # access times, and container mounts look different, so nothing is safe.
+        sys.stderr.write(f"{args.root} is not a filesystem of its own; left alone\n")
+        return 1
     summary = sweep(args.root, Path("/proc"), time.time(), dry_run=args.dry_run)
     sys.stdout.write(f"{summary}\n")
     return 0

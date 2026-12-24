@@ -1,0 +1,40 @@
+{
+  "intent": "/tmp is on the SSD instead of in RAM (kuhy, 2026-12-24: \"yes move tmp to ssd\"), from the next restart on.",
+  "scope": [
+    "linux_configuration/fixes/fix_tmp_space.sh",
+    "linux_configuration/fixes/lib/tmp_space.sh",
+    "linux_configuration/fixes/lib/tmp_space_verify.sh",
+    "linux_configuration/fixes/tmp_sweep.py",
+    "Non-goal: moving the live /tmp without a restart (the sockets of X and tmux are in it)"
+  ],
+  "changes": [
+    "/tmp is a 64G sparse ext4 image from one fstab line, like /var/disktmp; tmpfiles.d empties it at boot",
+    "The tmp.mount size drop-in is removed: ext4 refuses size=",
+    "tmp_quota.py is gone: there is no RAM quota left to raise",
+    "tmp_sweep.py leaves /tmp alone when it is not a filesystem of its own"
+  ],
+  "verification": [
+    {
+      "command": "bash linux_configuration/fixes/lib/tests/test_tmp_space_apply.sh; bash linux_configuration/fixes/lib/tests/test_tmp_space_verify.sh",
+      "result": "pass",
+      "evidence": "37 and 19 checks; they caught a daemon-reload that was skipped after a new image"
+    },
+    {
+      "command": "linux_configuration/fixes/lib/tests/vmbox_tmp_space.sh in a VM, all six phases, three restarts",
+      "result": "pass",
+      "evidence": "/tmp is ext4 1777 after the restart, X works, no failed unit, the next restart empties it; without the image the VM still boots with /tmp as a directory"
+    },
+    {
+      "command": "pytest linux_configuration/tests/test_tmp_sweep.py",
+      "result": "pass",
+      "evidence": "19 passed"
+    }
+  ],
+  "risks": [
+    "Without its image /tmp is a directory on / without a size limit; --verify-only reports it"
+  ],
+  "rollback": [
+    "Delete the /tmp line of /etc/fstab and /etc/tmpfiles.d/tmp.conf, restart, rm /var/lib/disktmp/tmp.img; git revert",
+    "findmnt /tmp shows a tmpfs"
+  ]
+}

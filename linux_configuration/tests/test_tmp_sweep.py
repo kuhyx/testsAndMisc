@@ -202,11 +202,20 @@ def test_dry_run_deletes_nothing(
     path = _entry(root, "old")
     now = time.time() + LATER
     monkeypatch.setattr(ts.time, "time", lambda: now)
+    monkeypatch.setattr(Path, "is_mount", lambda _: True)
     assert ts.main(["--dry-run", str(root)]) == 0
     out = capsys.readouterr().out
     assert str(path) in out
     assert "would remove 1 of 1" in out
     assert path.exists()
+
+
+def test_a_directory_without_its_own_mount_is_left_alone(
+    root: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """When /tmp's disk image did not mount, the sweep deletes nothing."""
+    assert ts.main([str(root)]) == 1
+    assert "left alone" in capsys.readouterr().err
 
 
 def test_a_real_socket_in_use_stays(root: Path) -> None:

@@ -1,0 +1,11 @@
+{
+  "title": "/tmp on the SSD",
+  "objective": "/tmp takes no RAM: after a restart it is a 64G ext4 image on the SSD, emptied at every boot.",
+  "acceptance_criteria": [
+    "fix_tmp_space.sh --verify-only reports '/tmp 64G image, mounted ext4, mode 1777' after a restart",
+    "A file in /tmp is gone after a restart",
+    "The live /tmp is never remounted or unmounted"
+  ],
+  "out_of_scope": ["The size of /var/disktmp", "Restarting the PC"],
+  "verifier": "bash linux_configuration/fixes/lib/tests/test_tmp_space_apply.sh; bash linux_configuration/fixes/lib/tests/test_tmp_space_verify.sh"
+}

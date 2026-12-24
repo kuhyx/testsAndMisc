@@ -1,18 +1,14 @@
 #!/bin/bash
 # ============================================================================
-# Grow /tmp to a 30G tmpfs and add a 128G disk-backed temp area at /var/disktmp.
+# Put /tmp (64G) and a second temp area, /var/disktmp (128G), on the SSD.
 #
-# 1. /etc/systemd/system/tmp.mount.d/size.conf: the stock options with
-#    size=30G, then one daemon-reload and a live remount (never an unmount:
-#    the X11 sockets live in /tmp/.X11-unix).
-# 2. Each logged-in user's /tmp cap raised live to 80% of 30G through
-#    tmp_quota.py (quotactl_fd). systemd applies its own 80% at the next
-#    login, so nothing about the cap is persisted.
-# 3. A sparse 128G ext4 image, /var/lib/disktmp/disktmp.img, loop-mounted at
-#    /var/disktmp (mode 1777) through one /etc/fstab line.
-# 4. /etc/tmpfiles.d/disktmp.conf empties it at boot and ages it like /tmp.
+# 1. Two sparse ext4 images in /var/lib/disktmp, loop-mounted through one
+#    /etc/fstab line each. /tmp moves at the next restart only, never live:
+#    the sockets of X and tmux are in it.
+# 2. /etc/tmpfiles.d/{tmp,disktmp}.conf empty both at boot, as RAM did.
+# 3. The old tmp.mount.d/size.conf (a size for /tmp in RAM) is removed.
 #
-# Idempotent: a second run changes nothing and says so in one line.
+# Idempotent: a second run changes nothing and says so.
 # ============================================================================
 set -euo pipefail
 
@@ -20,7 +16,7 @@ SCRIPT_DIR="$(dirname "$(readlink -f "$0")")"
 readonly SCRIPT_DIR
 SCRIPT_NAME="$(basename "$0")"
 readonly SCRIPT_NAME
-readonly REQUIRED_TOOLS=(findmnt stat mount systemctl truncate mkfs.ext4 blkid numfmt)
+readonly REQUIRED_TOOLS=(findmnt stat mount systemctl truncate mkfs.ext4 blkid numfmt awk)
 
 # shellcheck source=lib/tmp_space.sh
 source "${SCRIPT_DIR}/lib/tmp_space.sh"
@@ -42,10 +38,6 @@ require_tools() {
 			exit 1
 		fi
 	done
-	if [[ ! -x "$TS_PYTHON" ]]; then
-		ts_err "${TS_PYTHON} not found"
-		exit 1
-	fi
 }
 
 main() {

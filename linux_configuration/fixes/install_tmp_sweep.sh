@@ -20,7 +20,7 @@ TimeoutStartSec=5min
 UNIT
 cat >"$units/tmp-sweep.timer" <<'UNIT'
 [Unit]
-Description=Clean /tmp (RAM) every half hour
+Description=Clean /tmp every half hour
 
 [Timer]
 OnBootSec=15min

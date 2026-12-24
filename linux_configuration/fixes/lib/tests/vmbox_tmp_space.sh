@@ -2,8 +2,8 @@
 # lib/tests/vmbox_tmp_space.sh — prove fix_tmp_space.sh inside a vmbox guest.
 #
 # Runs INSIDE the guest, as root, one phase per call so every call stays
-# under a minute. Never run it on the host: it remounts /tmp, writes /etc
-# and creates a 128G image. Not named test_*.sh, so run_all.sh (and CI) never
+# under a minute. Never run it on the host: it writes /etc, creates the images
+# and in the end hides one. Not named test_*.sh, so run_all.sh (and CI) never
 # picks it up. From the host:
 #
 #   vm new tmpspace
@@ -11,11 +11,13 @@
 #   C=~/testsAndMisc/linux_configuration/fixes/lib/tests/vmbox_tmp_space.sh
 #   vm run tmpspace "sudo bash $C before"   # red: --verify-only exits 1
 #   vm run tmpspace "sudo bash $C apply"
-#   vm run tmpspace "sudo bash $C quota"
-#   vm run tmpspace "sudo bash $C disk"
 #   vm run tmpspace "sudo bash $C again"
 #   vm run tmpspace 'sudo systemctl reboot'; vm start tmpspace
-#   vm run tmpspace "sudo bash $C rebooted"
+#   vm run tmpspace "sudo bash $C rebooted" # /tmp is on disk
+#   vm run tmpspace 'sudo systemctl reboot'; vm start tmpspace
+#   vm run tmpspace "sudo bash $C emptied"  # and a restart empties it
+#   vm run tmpspace 'sudo systemctl reboot'; vm start tmpspace
+#   vm run tmpspace "sudo bash $C missing"  # no image: the machine still boots
 #
 # Each phase prints one OK/FAIL line per check and exits non-zero on any FAIL.
 set -euo pipefail
@@ -23,12 +25,10 @@ set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 readonly FIXES="${HERE}/../.."
 readonly ENTRY="${FIXES}/fix_tmp_space.sh"
-readonly HELPER="${FIXES}/tmp_quota.py"
+readonly SWEEP="${FIXES}/tmp_sweep.py"
 readonly USER_NAME="${SUDO_USER:?run through sudo from the guest user}"
-USER_UID="$(id -u "$USER_NAME")"
-readonly USER_UID
-readonly PROBE_USER=tmpqprobe
-readonly TARGET_KIB=25165824 # 80% of 30G, in KiB
+readonly DROPIN=/etc/systemd/system/tmp.mount.d/size.conf
+readonly IMAGES=/var/lib/disktmp
 readonly CANARY=/tmp/vmbox-tmp-space-canary
 readonly DISK_CANARY=/var/disktmp/vmbox-reboot-canary
 FAILED=0
@@ -45,15 +45,20 @@ check() {
 	if "$@" >/dev/null 2>&1; then ok "$what"; else bad "$what"; fi
 }
 as_user() { runuser -u "$1" -- "${@:2}"; }
-cap_kib() { /usr/bin/python3 "$HELPER" get --uid "$1" --mount /tmp | cut -d' ' -f1; }
-# check_cap CAP WHAT — OK when CAP is 80% of 30G within systemd's rounding.
-check_cap() {
-	if (($1 >= TARGET_KIB - 1024 && $1 <= TARGET_KIB + 1024)); then ok "$2"; else bad "$2"; fi
+fstype() { findmnt -no FSTYPE --mountpoint "$1"; }
+
+check_x() {
+	check "X11 socket is there" test -S /tmp/.X11-unix/X0
+	check "X server answers" as_user "$USER_NAME" env DISPLAY=:0 xset q
 }
 
+# The host's state: /tmp in RAM, with a size drop-in ext4 would refuse.
 phase_before() {
+	mkdir -p "$(dirname "$DROPIN")"
+	printf '[Mount]\nOptions=mode=1777,strictatime,nosuid,nodev,size=8G\n' >"$DROPIN"
+	systemctl daemon-reload
 	: >"$CANARY"
-	findmnt -no OPTIONS /tmp
+	check "/tmp is a tmpfs" test "$(fstype /tmp)" = tmpfs
 	if as_user "$USER_NAME" "$ENTRY" --verify-only; then
 		bad "stock guest: --verify-only should report drift"
 	else
@@ -63,51 +68,20 @@ phase_before() {
 
 phase_apply() {
 	"$ENTRY"
-	local opts
-	opts="$(findmnt -no OPTIONS /tmp)"
-	printf 'findmnt /tmp: %s\n' "$opts"
-	check "/tmp is size=30G" grep -q 'size=31457280k' <<<"$opts"
-	check "/tmp kept usrquota" grep -q usrquota <<<"$opts"
-	check "/tmp canary survived the remount" test -e "$CANARY"
-	check "X11 socket survived the remount" test -S /tmp/.X11-unix/X0
-	check "X server still answers" as_user "$USER_NAME" env DISPLAY=:0 xset q
-	local cap
-	cap="$(cap_kib "$USER_UID")"
-	printf 'uid %s cap %s KiB (want %s)\n' "$USER_UID" "$cap" "$TARGET_KIB"
-	check_cap "$cap" "logged-in user's cap is 80% of 30G"
-	check "/dev/shm left alone" grep -qv 'size=31457280k' <<<"$(findmnt -no OPTIONS /dev/shm)"
-}
-
-phase_quota() {
-	id "$PROBE_USER" >/dev/null 2>&1 || useradd -M "$PROBE_USER"
-	local uid file=/tmp/vmbox-quota-probe out
-	uid="$(id -u "$PROBE_USER")"
-	/usr/bin/python3 "$HELPER" set --uid "$uid" --mount /tmp --limit-kib 51200
-	if out="$(as_user "$PROBE_USER" dd if=/dev/zero of="$file" bs=1M count=60 2>&1)"; then
-		bad "60M write under a 50M cap should fail"
-	else
-		grep -m1 'quota' <<<"$out" || true
-		check "60M write under a 50M cap fails with EDQUOT" grep -q 'quota exceeded' <<<"$out"
-	fi
-	rm -f "$file"
-	/usr/bin/python3 "$HELPER" set --uid "$uid" --mount /tmp --limit-kib 204800
-	check "100M write after raising the cap live to 200M succeeds" \
-		as_user "$PROBE_USER" dd if=/dev/zero of="$file" bs=1M count=100
-	/usr/bin/python3 "$HELPER" get --uid "$uid" --mount /tmp
-	rm -f "$file"
-}
-
-phase_disk() {
-	findmnt -no SOURCE,FSTYPE,OPTIONS /var/disktmp
+	check "the live /tmp is still the tmpfs" test "$(fstype /tmp)" = tmpfs
+	check "the live /tmp kept its files" test -e "$CANARY"
+	check_x
+	check "the size drop-in is gone" test ! -e "$DROPIN"
+	check "systemd's tmp.mount now names the image" \
+		grep -q "${IMAGES}/tmp.img" /run/systemd/generator/tmp.mount
+	check "systemd-analyze accepts tmp.mount" systemd-analyze verify --man=no tmp.mount
+	findmnt --verify || true
 	check "/var/disktmp is an ext4 loop mount" \
 		grep -q '^/dev/loop[0-9]* ext4' <<<"$(findmnt -no SOURCE,FSTYPE /var/disktmp)"
 	check "/var/disktmp is mode 1777" test "$(stat -c %a /var/disktmp)" = 1777
-	check "image is 128G sparse" test "$(stat -c %s /var/lib/disktmp/disktmp.img)" = 137438953472
-	du -h /var/lib/disktmp/disktmp.img
-	as_user "$USER_NAME" sh -c 'echo hello >/var/disktmp/vmbox-user-file'
-	sync
-	check "user's file landed inside the image" \
-		grep -q 'vmbox-user-file' <<<"$(debugfs -R 'ls -l /' /var/lib/disktmp/disktmp.img 2>/dev/null)"
+	check "the images are 128G and 64G" test "137438953472 68719476736" = \
+		"$(stat -c %s "${IMAGES}/disktmp.img" "${IMAGES}/tmp.img" | xargs)"
+	du -h "${IMAGES}"/*.img
 	as_user "$USER_NAME" sh -c ": >$DISK_CANARY"
 }
 
@@ -115,35 +89,78 @@ phase_again() {
 	local out
 	out="$("$ENTRY")"
 	printf 'second run: %s\n' "$out"
-	check "second run prints one line" test "$(wc -l <<<"$out")" = 1
 	check "second run says nothing changed" grep -q 'nothing changed' <<<"$out"
-	check "--verify-only exits 0 as root" "$ENTRY" --verify-only
-	as_user "$USER_NAME" "$ENTRY" --verify-only || true
-	check "--verify-only exits 0 as the user" as_user "$USER_NAME" "$ENTRY" --verify-only
+	check "second run says a restart is needed" grep -q 'next restart' <<<"$out"
+	out="$(as_user "$USER_NAME" "$ENTRY" --verify-only || true)"
+	printf '%s\n' "$out"
+	check "before the restart only /tmp itself is missing" \
+		test "$(grep 'DRIFT$' <<<"$out")" = "$(grep 'still in RAM' <<<"$out")"
 }
 
 phase_rebooted() {
-	findmnt -no OPTIONS /tmp
-	check "/tmp is 30G from the drop-in" grep -q 'size=31457280k' <<<"$(findmnt -no OPTIONS /tmp)"
-	journalctl -b -u "user-runtime-dir@${USER_UID}" --no-pager | grep 'quota.*/tmp' || true
-	local cap
-	cap="$(cap_kib "$USER_UID")"
-	printf 'uid %s cap %s KiB at login\n' "$USER_UID" "$cap"
-	check_cap "$cap" "login cap is systemd's 80% of 30G"
-	check "/var/disktmp is mounted" findmnt -M /var/disktmp
+	findmnt /tmp
+	df -h /tmp
+	check "/tmp is an ext4 loop mount" \
+		grep -q '^/dev/loop[0-9]* ext4' <<<"$(findmnt -no SOURCE,FSTYPE /tmp)"
+	check "/tmp is mode 1777, owned by root" \
+		test "$(stat -c '%a %U' /tmp)" = "1777 root"
+	check_x
+	check "no unit failed" test -z "$(systemctl --failed --no-legend)"
 	check "/var/disktmp was emptied at boot" test ! -e "$DISK_CANARY"
-	check "--verify-only exits 0 after reboot" "$ENTRY" --verify-only
+	check "--verify-only exits 0 as root" "$ENTRY" --verify-only
+	check "--verify-only exits 0 as the user" as_user "$USER_NAME" "$ENTRY" --verify-only
+	check "a run now changes nothing" test 1 = "$("$ENTRY" | grep -c 'nothing changed')"
+
+	as_user "$USER_NAME" sh -c "echo hello >$CANARY"
+	touch -a -d '1 day ago' "$CANARY"
+	as_user "$USER_NAME" cat "$CANARY" >/dev/null
+	check "reading a file updates its access time" \
+		test "$(stat -c %X "$CANARY")" -gt "$(($(date +%s) - 60))"
+	as_user "$USER_NAME" mkdir -p /tmp/vmbox-dir/sub
+	check "the sweep runs on it" /usr/bin/python3 "$SWEEP" --dry-run /tmp
+	sync
+	check "the file is inside the image" grep -q "${CANARY##*/}" \
+		<<<"$(debugfs -R 'ls -l /' "${IMAGES}/tmp.img" 2>/dev/null)"
+}
+
+phase_emptied() {
+	check "/tmp is ext4" test "$(fstype /tmp)" = ext4
+	check "the restart removed the file" test ! -e "$CANARY"
+	check "the restart removed the directory" test ! -e /tmp/vmbox-dir
+	check_x
+	check "no unit failed" test -z "$(systemctl --failed --no-legend)"
+	mv "${IMAGES}/tmp.img" "${IMAGES}/hidden.img" # for the phase "missing"
+}
+
+phase_missing() {
+	check "/tmp is a plain directory" test -z "$(fstype /tmp || true)"
+	check "/tmp is mode 1777" test "$(stat -c %a /tmp)" = 1777
+	check_x
+	systemctl --failed --no-legend
+	check "only the mount itself failed" test "tmp.mount" = \
+		"$(systemctl --failed --no-legend --plain | awk '{print $1}')"
+	if /usr/bin/python3 "$SWEEP" --dry-run /tmp; then
+		bad "the sweep should leave a plain directory alone"
+	else
+		ok "the sweep leaves a plain directory alone"
+	fi
+	if "$ENTRY" --verify-only; then
+		bad "--verify-only should report the missing image"
+	else
+		ok "--verify-only reports the missing image"
+	fi
+	mv "${IMAGES}/hidden.img" "${IMAGES}/tmp.img"
 }
 
 case "${1:-}" in
 before) phase_before ;;
 apply) phase_apply ;;
-quota) phase_quota ;;
-disk) phase_disk ;;
 again) phase_again ;;
 rebooted) phase_rebooted ;;
+emptied) phase_emptied ;;
+missing) phase_missing ;;
 *)
-	echo "Usage: $0 before|apply|quota|disk|again|rebooted" >&2
+	echo "Usage: $0 before|apply|again|rebooted|emptied|missing" >&2
 	exit 2
 	;;
 esac
