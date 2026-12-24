@@ -1,0 +1,25 @@
+"""The newest registry entries, split out of :mod:`apps` for the 250-line cap.
+
+Which file an entry lives in carries no meaning; :data:`apps.APPS` merges all.
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Final
+
+from python_pkg.app_icons._app_icon import AppIcon
+
+_HOME = Path.home()
+
+LATE_APPS: Final[tuple[AppIcon, ...]] = (
+    AppIcon(
+        key="bolero_flavor_keeper",
+        repo=_HOME / "src/bolero-flavor-keeper",
+        accent="#B8862E",
+        glyph="glass-tick",
+        icon_name="bolero-flavor-keeper",
+        # Android only.
+        linux=False,
+    ),
+)

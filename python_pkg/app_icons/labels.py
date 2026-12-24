@@ -81,6 +81,8 @@ LABELS: Final[dict[str, str]] = {
     # is 3 units too wide.
     "osm_transit_planner": "Transit",
     "foss_messenger_client": "Messenger",
+    # Provisional (kuhy decides later).
+    "bolero_flavor_keeper": "Bolero",
     # Provisional (2026-12-24, asked kuhy): the 13 phone versions made from a
     # browser build. Each full title is too long or has a space.
     "artgate_gen": "ArtGate",

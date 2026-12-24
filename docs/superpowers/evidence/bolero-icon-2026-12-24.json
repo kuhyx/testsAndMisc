@@ -1,0 +1,25 @@
+{
+  "intent": "bolero-flavor-keeper is a new phone app (todo 414b2ac5). Its first icon was drawn by hand and missed the ink ring. It gets a family icon.",
+  "scope": [
+    "python_pkg/app_icons: one glyph, one entry, one label",
+    "The app itself is changed in its own repo"
+  ],
+  "changes": [
+    "_glyph_art_late.py: glass-tick; _apps_late.py: bolero_flavor_keeper; labels.py: Bolero",
+    "_apps_late.py is new, because _apps_more.py is at the 250-line cap"
+  ],
+  "verification": [
+    {
+      "command": "python -m pytest python_pkg/app_icons",
+      "result": "pass",
+      "evidence": "322 passed, 100% coverage: the name fits the launcher, six files, gaps of 36 px or more on the centre lines"
+    },
+    {
+      "command": "icon_qa.py <bolero-flavor-keeper worktree>",
+      "result": "pass",
+      "evidence": "bw IoU 0.990, px48 2 blobs/1 hole at both sizes, px16 ratio 0.98, bg, accent and svg pass"
+    }
+  ],
+  "risks": ["None known: a new entry, no other app's icon changes"],
+  "rollback": ["git revert the commit", "re-run the app_icons tests"]
+}

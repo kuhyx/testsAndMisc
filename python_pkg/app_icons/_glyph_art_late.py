@@ -227,3 +227,14 @@ A 320 320 0 1 1 376.8 770 Z"/>
 M 310 480 A 46 46 0 1 0 402 480 A 46 46 0 1 0 310 480 Z \
 M 466 480 A 46 46 0 1 0 558 480 A 46 46 0 1 0 466 480 Z \
 M 622 480 A 46 46 0 1 0 714 480 A 46 46 0 1 0 622 480 Z"/>"""
+
+
+# A tapered glass with a bent straw and a tick in it -- bolero-flavor-keeper,
+# which sorts drink flavours into keepers and the rest.
+#
+# Geometry: walls from x=250/774 at the rim (y=360) to x=320/704 at the base
+# (y=880); the tick's lowest point is (500,680).
+_GLASS_TICK = """\
+    <path d="M 250 360 L 774 360 L 704 880 L 320 880 Z"/>
+    <path d="M 600 360 L 650 190 L 760 190"/>
+    <path d="M 440 620 L 500 680 L 600 560"/>"""

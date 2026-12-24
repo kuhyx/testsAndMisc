@@ -13,6 +13,7 @@ from pathlib import Path
 from typing import Final
 
 from python_pkg.app_icons._app_icon import AppIcon
+from python_pkg.app_icons._apps_late import LATE_APPS
 from python_pkg.app_icons._apps_more import MORE_APPS
 from python_pkg.app_icons._apps_web import WEB_APPS
 
@@ -218,6 +219,7 @@ APPS: Final[dict[str, AppIcon]] = {
             linux=False,
         ),
         *MORE_APPS,
+        *LATE_APPS,
         *WEB_APPS,
     )
 }

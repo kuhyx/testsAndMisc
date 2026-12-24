@@ -96,6 +96,13 @@ _EXPECTED: dict[str, tuple[str, str, bool, str, str]] = {
         "src/foss-messenger-client",
         "Messenger",
     ),
+    "bolero_flavor_keeper": (
+        "glass-tick",
+        "bolero-flavor-keeper",
+        False,
+        "src/bolero-flavor-keeper",
+        "Bolero",
+    ),
 }
 
 
@@ -149,6 +156,8 @@ class TestLateAppEntries:
         ("bubble-tick", 1, 2),  # left wall to the tick, tick to right wall
         ("bubble-dots", 0, 2),  # top wall to the dot, dot to bottom wall
         ("bubble-dots", 1, 4),  # left wall, three dots, right wall
+        ("glass-tick", 0, 2),  # rim to the tick, tick to the base
+        ("glass-tick", 1, 2),  # left wall to the tick, tick to right wall
         ("envelope", 0, 2),  # top wall to the flap, flap to bottom wall
         ("lens-keyhole", 0, 2),  # rim to the keyhole, keyhole to rim
         ("lens-keyhole", 1, 2),
