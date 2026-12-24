@@ -120,28 +120,16 @@ has_exempt_segment() {
 	return 1
 }
 
-# Number of directories above the file: a/b/c.sh -> 2.
-depth_of() {
-	local path="$1"
-	[[ "$path" == */* ]] || {
-		echo 0
-		return
-	}
-	local slashes="${path//[!\/]/}"
-	echo "${#slashes}"
-}
-
 # Print "<depth>\t<path>" for each in-scope file that exceeds the cap.
 report_violations() {
-	local path depth
+	local path slashes
 	for path in "$@"; do
-		[[ -n "$path" ]] || continue
+		# Depth first and without a subshell: nearly every file stops here.
+		slashes="${path//[!\/]/}" # a/b/c.sh -> 2 directories
+		((${#slashes} > MAX_DEPTH)) || continue
 		is_excluded "$path" && continue
 		has_exempt_segment "$path" && continue
-		depth="$(depth_of "$path")"
-		if ((depth > MAX_DEPTH)); then
-			printf '%s\t%s\n' "$depth" "$path"
-		fi
+		printf '%s\t%s\n' "${#slashes}" "$path"
 	done
 }
 

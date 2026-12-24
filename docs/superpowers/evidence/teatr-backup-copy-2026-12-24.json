@@ -2,11 +2,14 @@
   "intent": "The teatr-pw backups exist on a second disk, and their key can be kept in the KeePass vault with one typed password.",
   "scope": [
     "linux_configuration/features/teatr_backup_copy.sh, keepass_add_key_file.sh and their tests",
+    "keepass_ask_password.sh, used by the five scripts that ask for a KeePass password in a terminal",
     "Non-goal: how the desktop makes the backups"
   ],
   "changes": [
     "teatr_backup_copy.sh fetches the encrypted backups from the desktop daily, deletes those of 30 days and more, and notifies when the newest is over 8 days old",
-    "keepass_add_key_file.sh attaches a key file to a vault entry on a copy, compares it, then replaces the vault"
+    "keepass_add_key_file.sh attaches a key file to a vault entry on a copy, compares it, then replaces the vault",
+    "check_directory_depth.sh counts slashes without a process per file, so the commit check fits its 10 s on a busy laptop",
+    "keepass_ask_password.sh shows one dot per typed character; for a vault on another PC it is run on the near one and piped over ssh"
   ],
   "verification": [
     {
@@ -23,6 +26,21 @@
       "command": "teatr_backup_copy.sh install on the laptop, then sha256sum of every file on both PCs",
       "result": "pass",
       "evidence": "5 backups, identical; next run Fri 2026-12-25 05:30"
+    },
+    {
+      "command": "linux_configuration/features/lib/tests/test_keepass_ask_password.sh",
+      "result": "pass",
+      "evidence": "ok keepass_ask_password: 4 dots for 4 typed characters, Polish letters and backspace come through, no character is shown"
+    },
+    {
+      "command": "bats linux_configuration/tests/test_keepass_*.bats",
+      "result": "pass",
+      "evidence": "31 of 31 ok (autosync 18, phone 10, sync 3)"
+    },
+    {
+      "command": "time from key press to dot, asked over ssh -t and asked here",
+      "result": "pass",
+      "evidence": "45 and 59 ms before, 7 and 14 ms after"
     }
   ],
   "risks": [

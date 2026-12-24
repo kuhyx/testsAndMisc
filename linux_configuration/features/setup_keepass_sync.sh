@@ -120,7 +120,7 @@ main() {
 #!/bin/bash
 # Prompt for the master password and fold stray vaults into the canonical one.
 set -euo pipefail
-read -r -s -p "KeePass master password: " KP_MASTER_PW; echo
+KP_MASTER_PW="\$("$HERE/keepass_ask_password.sh")"
 export KP_MASTER_PW
 exec "$HERE/keepass_consolidate.sh" --canonical "$LOCAL_DB" "\$@"
 EOF

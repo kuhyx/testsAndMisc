@@ -4,8 +4,9 @@
   "acceptance_criteria": [
     "Every backup on the desktop is on the laptop, byte for byte, within a day",
     "No copy on the laptop is 30 days old or more, also when the desktop is gone",
-    "A wrong password or a changed file leaves the vault as it was"
+    "A wrong password or a changed file leaves the vault as it was",
+    "Typing a KeePass password in a terminal shows a dot per character, without the round trip to another PC"
   ],
   "out_of_scope": ["Making the backups (teatr-pw scripts/ops)"],
-  "verifier": "linux_configuration/features/lib/tests/test_teatr_backup_copy.sh and test_keepass_add_key_file.sh"
+  "verifier": "linux_configuration/features/lib/tests/test_teatr_backup_copy.sh, test_keepass_add_key_file.sh and test_keepass_ask_password.sh"
 }

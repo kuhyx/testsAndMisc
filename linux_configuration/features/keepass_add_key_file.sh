@@ -14,8 +14,9 @@ umask 077
 	echo "usage: $(basename "$0") <vault.kdbx> <entry title> <file> [small.kdbx]" >&2
 	exit 2
 }
+HERE=$(dirname "$(readlink -f "$0")")
 VAULT=$(readlink -f "$1")
-readonly VAULT TITLE="$2" FILE="$3" SMALL="${4:-}"
+readonly HERE VAULT TITLE="$2" FILE="$3" SMALL="${4:-}"
 readonly LOCK="${KP_STATE_DIR:-$HOME/.config/keepass-sync}/autosync.lock" # keepass_autosync.sh's
 [[ -s $VAULT && -s $FILE ]] || {
 	echo "not found: $1 or $3" >&2
@@ -38,8 +39,7 @@ put() {
 }
 
 while :; do
-	read -rsp "KeePass master password: " PW || exit 1
-	echo
+	PW=$("$HERE/keepass_ask_password.sh") || exit 1
 	kp ls "$VAULT" >/dev/null 2>&1 && break
 	echo "That password does not open the vault. Nothing was changed. Try again."
 done

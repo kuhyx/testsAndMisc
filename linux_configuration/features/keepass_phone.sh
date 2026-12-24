@@ -47,14 +47,11 @@ fi
 gui_busy && die "KeePassXC is open — close or lock it, then run this again"
 
 ask() { # ask <prompt> -> stdout; in a window when there is no terminal (KP_ASK_GUI)
-	local pw
 	if [[ -n "${KP_ASK_GUI:-}" ]]; then
 		zenity --forms --title="KeePass" --text="$1" --add-password="Password" 2>/dev/null
 		return
 	fi
-	read -r -s -p "$1: " pw
-	echo >&2
-	printf '%s' "$pw"
+	"$HERE/keepass_ask_password.sh" "$1"
 }
 opens() { printf '%s\n' "$2" | keepassxc-cli ls "$1" >/dev/null 2>&1; }
 phone_sha() { phone shell "sha256sum $PHONE_DB 2>/dev/null" | cut -d' ' -f1; }

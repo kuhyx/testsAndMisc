@@ -41,9 +41,8 @@ if pgrep -x keepassxc >/dev/null 2>&1; then
 	WARN "KeePassXC is already running — close it first so edits publish on exit."
 fi
 
-# Prompt for the master password (never echoed, never written to disk).
-read -r -s -p "KeePass master password: " KP_MASTER_PW
-echo
+# Prompt for the master password (shown as dots, never written to disk).
+KP_MASTER_PW="$("$HERE/keepass_ask_password.sh")" || die "no password entered"
 [[ -n "$KP_MASTER_PW" ]] || die "no password entered"
 export KP_MASTER_PW
 

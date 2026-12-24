@@ -89,8 +89,8 @@ echo "You will need to enter the master password for the databases."
 echo ""
 
 # Read target database password
-read -rsp "Enter master password for TARGET database ($(basename "$TARGET_DB")): " TARGET_PASSWORD
-echo ""
+readonly ASK="$SCRIPT_DIR/../features/keepass_ask_password.sh"
+TARGET_PASSWORD="$("$ASK" "Master password for TARGET database ($(basename "$TARGET_DB"))")"
 
 # Verify target password works
 if ! echo "$TARGET_PASSWORD" | keepassxc-cli ls "$TARGET_DB" &>/dev/null; then
@@ -117,8 +117,7 @@ for ((i = 1; i < ${#KDBX_FILES[@]}; i++)); do
 	else
 		# Ask for source password (might be different)
 		echo ""
-		read -rsp "Enter master password for SOURCE database ($(basename "$SOURCE_DB")): " SOURCE_PASSWORD
-		echo ""
+		SOURCE_PASSWORD="$("$ASK" "Master password for SOURCE database ($(basename "$SOURCE_DB"))")"
 	fi
 
 	# Verify source password
