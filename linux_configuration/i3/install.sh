@@ -86,6 +86,14 @@ done
 # (see wait_for_x.sh).
 mkdir -p "$HOME/.config/systemd/user/xfce4-notifyd.service.d"
 cp "$SCRIPT_DIR"/systemd/xfce4-notifyd.service.d/*.conf "$HOME/.config/systemd/user/xfce4-notifyd.service.d/"
+# With Plasma installed too, its D-Bus file for the same name can win: that one only
+# waits 60 s for plasmashell and fails, so every notify-send hung (laptop, 2026-12-24).
+# The user's own folder is searched first; the link follows package updates.
+notifyd_dbus="${NOTIFYD_DBUS_FILE:-/usr/share/dbus-1/services/org.xfce.xfce4-notifyd.Notifications.service}"
+if [ -f "$notifyd_dbus" ]; then
+	mkdir -p "$HOME/.local/share/dbus-1/services"
+	ln -sfn "$notifyd_dbus" "$HOME/.local/share/dbus-1/services/org.freedesktop.Notifications.service"
+fi
 # The target the i3 config starts at login (see the file).
 cp "$SCRIPT_DIR/systemd/i3-session.target" "$HOME/.config/systemd/user/"
 systemctl --user daemon-reload

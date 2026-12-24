@@ -45,6 +45,10 @@ echo "i3-msg \$*" >>"$CALLS"
 EOF
 chmod +x "$BIN"/*
 
+# Stands in for the packaged file, so the test does not need xfce4-notifyd.
+export NOTIFYD_DBUS_FILE="$TMP_DIR/notifyd.service"
+: >"$NOTIFYD_DBUS_FILE"
+
 # install <home> [VAR=value...]: run the copied installer from an unrelated
 # folder, as install_core_system.sh does.
 install() {
@@ -77,6 +81,8 @@ done
 
 [[ -f "$HOME_A/.config/systemd/user/xfce4-notifyd.service.d/wait-for-x.conf" ]] ||
 	fail "the xfce4-notifyd drop-in is missing"
+[[ "$(readlink "$HOME_A/.local/share/dbus-1/services/org.freedesktop.Notifications.service")" == "$NOTIFYD_DBUS_FILE" ]] ||
+	fail "Plasma's D-Bus file can still win over xfce4-notifyd"
 cmp -s "$REPO_DIR/i3/systemd/i3-session.target" "$HOME_A/.config/systemd/user/i3-session.target" ||
 	fail "i3-session.target is missing"
 grep -q '^BindsTo=graphical-session.target$' "$HOME_A/.config/systemd/user/i3-session.target" ||

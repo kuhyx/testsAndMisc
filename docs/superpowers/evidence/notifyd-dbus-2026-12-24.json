@@ -1,0 +1,28 @@
+{
+  "intent": "notify-send works on a PC that has both Plasma and xfce4-notifyd installed, instead of hanging for 60 s and showing nothing.",
+  "scope": [
+    "linux_configuration/i3/install.sh and its test",
+    "Non-goal: a PC without xfce4-notifyd, where nothing is linked"
+  ],
+  "changes": [
+    "i3/install.sh links xfce4-notifyd's packaged D-Bus file into ~/.local/share/dbus-1/services, which the session bus searches before /usr/share, so Plasma's plasma_waitforname file no longer wins"
+  ],
+  "verification": [
+    {
+      "command": "linux_configuration/tests/test_i3_install.sh",
+      "result": "pass",
+      "evidence": "PASS with the change; with the old installer: FAIL: Plasma's D-Bus file can still win over xfce4-notifyd"
+    },
+    {
+      "command": "on the laptop: the same link by hand, xfce4-notifyd stopped, bus ReloadConfig, notify-send",
+      "result": "pass",
+      "evidence": "rc 0 in 0.49 s and xfce4-notifyd active; before: 'StartServiceByName ... Timeout was reached' after 60 s"
+    }
+  ],
+  "risks": [
+    "In a Plasma session a notification sent before plasmashell is up would start xfce4-notifyd instead"
+  ],
+  "rollback": [
+    "Revert the commit and delete ~/.local/share/dbus-1/services/org.freedesktop.Notifications.service"
+  ]
+}
