@@ -77,10 +77,11 @@ sec_tests_screen_locker() {
 	# existing -- so all five checks below silently SKIPPED, reporting a clean
 	# run for tests that never executed. $HOME is also wrong under sudo; use the
 	# shared resolver, which handles the sudo/systemd cases.
-	local sl_repo sl_manual sl_types sl_fields
+	local sl_repo sl_manual sl_checks sl_types sl_fields
 	sl_repo="$(extracted_repo_dir screen-locker)"
 	screen_locker="$sl_repo/screen_locker/screen_lock.py"
 	sl_manual="$sl_repo/screen_locker/_manual_workout.py"
+	sl_checks="$sl_repo/screen_locker/_manual_workout_checks.py"
 	sl_types="$sl_repo/screen_locker/_manual_workout_types.py"
 	sl_fields="$sl_repo/screen_locker/_manual_workout_sport_fields.py"
 
@@ -131,8 +132,8 @@ sec_tests_screen_locker() {
 
 	# Test 24: The reflection fields are enforced with a minimum length, which
 	# is what makes a logged workout non-trivial to fake.
-	if [[ -f "$sl_manual" ]]; then
-		if grep -q "MANUAL_WORKOUT_REFLECTION_MIN_CHARS" "$sl_manual"; then
+	if [[ -f "$sl_checks" ]]; then
+		if grep -q "MANUAL_WORKOUT_REFLECTION_MIN_CHARS" "$sl_checks"; then
 			test_result "Manual workout reflection minimum enforced" "pass"
 		else
 			test_result "Manual workout reflection minimum enforced" "fail" "Minimum not enforced"

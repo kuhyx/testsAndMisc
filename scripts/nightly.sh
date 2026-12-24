@@ -37,6 +37,9 @@ git -C "$repo" checkout -q -B main
 uv pip install -q --python "$scratch/venv/bin/python" \
 	-r meta/requirements-test.txt pre-commit pyyaml packaging
 (cd "$repo" && PRE_COMMIT_HOME="$hooks_home" "$scratch/venv/bin/pre-commit" install-hooks)
+# The duplicate check installs jscpd when it is not there. The sandbox has no
+# network and no real HOME, so install it now, where the sandbox can read it.
+JSCPD_PREFIX="$scratch/jscpd" meta/scripts/check_shell_duplicates.sh --install
 
 sealed=(bwrap --ro-bind / / --dev /dev --proc /proc --tmpfs /tmp --tmpfs /run
 	--bind "$scratch" "$scratch" --bind "$hooks_home" "$hooks_home"
@@ -61,10 +64,13 @@ while IFS= read -r runner; do
 			bash meta/scripts/shell_coverage_jail.sh --subject "$runner" \
 			"${args[@]}" --min 0 --fail-on-case-error -- ""
 	else
-		check "$runner" "${sealed[@]}" timeout 600 "./$runner"
+		# As uid 0 of a user namespace (no real privilege): a suite may reach a
+		# require_root step, and the sandbox blocks the sudo it would call.
+		check "$runner" "${sealed[@]}" unshare --map-root-user timeout 600 "./$runner"
 	fi
 done < <(git ls-files '*/lib/tests/run_all.sh')
-check "shell duplicates" "${sealed[@]}" meta/scripts/check_shell_duplicates.sh
+check "shell duplicates" "${sealed[@]}" env \
+	JSCPD_PREFIX="$scratch/jscpd" meta/scripts/check_shell_duplicates.sh
 
 # pytest ran above. dependency-freshness asks the network and is run by hand.
 # Last, because some hooks rewrite the clone.

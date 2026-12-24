@@ -20,11 +20,14 @@ cd "$(git rev-parse --show-toplevel)"
 readonly IGNORE="**/node_modules/**,**/.git/**,**/misc/**,**/*.txt,**/.venv/**,**/.ci-mirror-venv/**,**/tests/**,**/.claude/worktrees/**"
 readonly JSCPD_VERSION=4.0.5
 
-jscpd="$HOME/.local/node_modules/.bin/jscpd"
+prefix="${JSCPD_PREFIX:-$HOME/.local}"
+jscpd="$prefix/node_modules/.bin/jscpd"
 if [[ ! -x $jscpd ]]; then
 	echo "jscpd not found, installing it"
-	npm install --silent --prefix "$HOME/.local" "jscpd@$JSCPD_VERSION"
+	npm install --silent --prefix "$prefix" "jscpd@$JSCPD_VERSION"
 fi
+# scripts/nightly.sh installs while it still has the network.
+[[ ${1:-} != --install ]] || exit 0
 
 if ! out="$("$jscpd" --pattern "**/*.sh" --min-lines 14 --min-tokens 25 \
 	--threshold 2 --reporters console --ignore "$IGNORE" . 2>&1)"; then
