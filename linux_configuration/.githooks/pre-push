@@ -2,7 +2,7 @@
 
 # ============================================================================
 # Pre-push gate: runs the `stages: [pre-push]` hooks from
-# .pre-commit-config.yaml (prettier, tests-of-the-push). CI runs every test.
+# .pre-commit-config.yaml (prettier, tests-of-the-push). The nightly run has every test.
 #
 # Before this hook existed there was no pre-push gate at all, so prettier
 # never ran locally — which is how a completely absent `prettier` binary went
