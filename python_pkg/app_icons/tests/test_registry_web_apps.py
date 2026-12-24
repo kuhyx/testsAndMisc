@@ -35,10 +35,10 @@ def _smallest_gap(glyph_name: str, tmp_path: Path) -> int:
     return min(gaps)
 
 
-def test_thirteen_apps_each_with_its_own_glyph_and_folder() -> None:
-    assert len(_WEB) == 13
-    assert len({app.glyph for app in _WEB.values()}) == 13
-    assert len({app.asset_dir for app in _WEB.values()}) == 13
+def test_fourteen_apps_each_with_its_own_glyph_and_folder() -> None:
+    assert len(_WEB) == 14
+    assert len({app.glyph for app in _WEB.values()}) == 14
+    assert len({app.asset_dir for app in _WEB.values()}) == 14
 
 
 @pytest.mark.parametrize("key", sorted(_WEB))

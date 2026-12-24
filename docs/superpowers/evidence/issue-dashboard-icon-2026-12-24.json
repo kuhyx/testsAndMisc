@@ -1,0 +1,19 @@
+{
+  "intent": "issue-dashboard gets a phone app (todo f53965b9). It needs a launcher icon and a name of the family.",
+  "scope": [
+    "python_pkg/app_icons: one glyph, one entry, one label",
+    "The app itself is not changed here"
+  ],
+  "changes": [
+    "_glyph_art_web.py: board-columns; _apps_web.py: issue_dashboard; labels.py: Issues"
+  ],
+  "verification": [
+    {
+      "command": "python -m pytest python_pkg/app_icons/tests/test_registry_web_apps.py",
+      "result": "pass",
+      "evidence": "43 passed: the name fits the launcher, six files each, gaps of 36 px or more on the centre lines"
+    }
+  ],
+  "risks": ["None known: a new entry, no other app's icon changes"],
+  "rollback": ["git revert the commit", "re-run the app_icons tests"]
+}

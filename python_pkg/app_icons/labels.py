@@ -93,6 +93,8 @@ LABELS: Final[dict[str, str]] = {
     "parody_factory_builder": "Factory",
     "fifteen_dollar_siege": "Siege",
     "d30_artillery_sim": "Artillery",
+    # Provisional (2026-12-24): "Issue dashboard" is too long and has a space.
+    "issue_dashboard": "Issues",
 }
 
 

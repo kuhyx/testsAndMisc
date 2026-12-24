@@ -1,6 +1,7 @@
 """Glyphs of the repos whose browser build is also their phone app (2026-12-24).
 
-utils ``site_app/android.py`` packs those builds; the last two are Godot games.
+utils ``site_app/android.py`` packs those builds. Factory and gate are Godot games;
+the board shows a page that the PC serves.
 """
 
 from __future__ import annotations
@@ -144,3 +145,17 @@ _HOWITZER = """\
     <path d="M 132 818 L 262 548"/>
     <path stroke-width="104" stroke-linecap="butt" d="M 240 540 L 760 280"/>
     <path stroke-width="168" stroke-linecap="butt" d="M 756 282 L 860 230"/>"""
+
+# A board with three columns of work -- issue-dashboard, which hands GitHub
+# issues to agents.
+#
+# Geometry: stroked frame x=192..832, y=192..832 (rx 72); three filled columns
+# 104 wide hang from y=292, 64px apart and 64px off the frame's ink, each of
+# another length.
+_BOARD_COLUMNS = """\
+    <rect x="192" y="192" width="640" height="640" rx="72"/>
+    <g fill="{{ACCENT}}" stroke="none">
+        <rect x="292" y="292" width="104" height="440" rx="20"/>
+        <rect x="460" y="292" width="104" height="200" rx="20"/>
+        <rect x="628" y="292" width="104" height="320" rx="20"/>
+    </g>"""

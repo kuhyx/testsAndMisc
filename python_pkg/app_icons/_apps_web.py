@@ -1,8 +1,9 @@
 """Apps whose phone version is their browser build (2026-12-24).
 
 utils ``site_app/android.py`` packs that build into an APK and reads the icon
-from the repo; the last two are Godot games, which Godot exports itself. None
-has a Linux desktop build that takes icons from here.
+from the repo; the factory and the siege are Godot games, exported by Godot itself.
+issue-dashboard is a Flutter app around the page that the PC serves. None has a
+Linux desktop build that takes icons from here.
 """
 
 from __future__ import annotations
@@ -30,6 +31,7 @@ _ROWS: Final[tuple[tuple[str, str, str], ...]] = (
     ("parody_factory_builder", "parody-factory-builder", "factory"),
     ("fifteen_dollar_siege", "fifteen-dollar-siege", "castle-gate"),
     ("d30_artillery_sim", "d30-artillery-sim", "howitzer"),
+    ("issue_dashboard", "issue-dashboard/app", "board-columns"),
 )
 
 WEB_APPS: Final[tuple[AppIcon, ...]] = tuple(

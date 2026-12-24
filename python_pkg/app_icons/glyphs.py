@@ -73,6 +73,7 @@ from python_pkg.app_icons._glyph_art_more import (
     _UMBRELLA,
 )
 from python_pkg.app_icons._glyph_art_web import (
+    _BOARD_COLUMNS,
     _CARDS_BOLT,
     _CASTLE_GATE,
     _COMPASS,
@@ -129,6 +130,7 @@ GLYPHS: Final[dict[str, Glyph]] = {
         Glyph("factory", "Factory with a saw-tooth roof", _FACTORY),
         Glyph("castle-gate", "Castle wall with its gate open", _CASTLE_GATE),
         Glyph("howitzer", "Howitzer on its wheel", _HOWITZER),
+        Glyph("board-columns", "Board with three columns of work", _BOARD_COLUMNS),
         Glyph("envelope", "Closed envelope with a pointed flap", _ENVELOPE),
         Glyph("lens-keyhole", "Magnifier with a keyhole in its lens", _LENS_KEYHOLE),
         Glyph("calendar-day", "Calendar leaf with one marked day", _CALENDAR_DAY),
