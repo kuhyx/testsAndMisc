@@ -47,6 +47,9 @@ sealed=(bwrap --ro-bind / / --dev /dev --proc /proc --tmpfs /tmp --tmpfs /run
 	--setenv HOME /tmp --setenv TMPDIR /tmp --setenv UTILS_ROOT "$utils"
 	--setenv PRE_COMMIT_HOME "$hooks_home"
 	--setenv PATH "$scratch/venv/bin:/usr/local/bin:/usr/bin")
+# The jail mirrors every directory under /var, and the scratch disk there holds
+# millions: hidden, one suite takes seconds instead of minutes.
+[[ ! -d /var/disktmp ]] || sealed+=(--tmpfs /var/disktmp)
 
 # ---- tests ----
 check "pytest" "${sealed[@]}" python -m pytest -n 4 -q -p no:sugar

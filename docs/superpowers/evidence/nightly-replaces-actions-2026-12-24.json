@@ -1,0 +1,47 @@
+{
+  "intent": "testsAndMisc runs its checks nightly on this PC instead of GitHub Actions, and the sandbox causes no false red.",
+  "scope": [
+    "scripts/nightly.sh, the removed workflows, shell test runners and stubs, duplicate check",
+    "Non-goal: the two auto-close timer assertions stay as they are; the owner decides"
+  ],
+  "changes": [
+    "efb5e6f6: checks moved from GitHub Actions to scripts/nightly.sh",
+    "82f7054f: fixes suite runs in a user namespace, jscpd installs during setup, reflection check follows the moved code",
+    "3756441f: the website admin stub reads the password it hashes",
+    "nightly sandbox hides /var/disktmp so the jail does not mirror the scratch disk"
+  ],
+  "verification": [
+    {
+      "command": "shell_coverage_jail.sh --subject features/lib/tests/test_website_admin.sh, in the nightly sandbox with /var/disktmp hidden",
+      "result": "pass",
+      "evidence": "rc=0 in 10 s; with /var/disktmp visible it had not finished after 4 minutes"
+    },
+    {
+      "command": "linux_configuration/lib/tests/run_all.sh in the sandbox",
+      "result": "pass",
+      "evidence": "rc=0"
+    },
+    {
+      "command": "pre-commit run --files <files changed since 25524406> (pytest-coverage, dependency-freshness skipped)",
+      "result": "pass",
+      "evidence": "rc=0"
+    },
+    {
+      "command": "linux_configuration/tests/test_security_hardening.sh in the sandbox",
+      "result": "fail (expected)",
+      "evidence": "16 passed, 2 failed: auto-close timer configuration and launch_with_timer, removed on purpose by digital-wellbeing 3fe72c2"
+    },
+    {
+      "command": "scripts/nightly.sh (full run)",
+      "result": "not run to the end",
+      "evidence": "cut on request; the 23:30 night run repeats it from origin/main"
+    }
+  ],
+  "risks": [
+    "The full run was not completed at the pushed commit",
+    "The security suite stays red until the two timer assertions are decided"
+  ],
+  "rollback": [
+    "git revert the commits; then check that the workflows are back under .github/workflows"
+  ]
+}
