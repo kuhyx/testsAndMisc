@@ -1,0 +1,25 @@
+{
+  "intent": "wsg-grabber becomes one Flutter app for the PC and the phone (todo 68322afc). The repo contract asks each phone app for a family icon and a plain launcher name; this app had neither.",
+  "scope": [
+    "python_pkg/app_icons: one glyph, one entry, one label",
+    "The app itself is changed in its own repo"
+  ],
+  "changes": [
+    "_glyph_art_extra.py: film-down; _apps_late.py: wsg_grabber; labels.py: Grabber",
+    "test_registry_late_apps.py: the new entry, and the holes of the film frame and the arrow"
+  ],
+  "verification": [
+    {
+      "command": "python -m pytest python_pkg/app_icons --cov=python_pkg.app_icons",
+      "result": "pass",
+      "evidence": "341 passed, 100% coverage"
+    },
+    {
+      "command": "icon_qa.py <wsg-grabber worktree>",
+      "result": "pass",
+      "evidence": "bw IoU 0.986, px48 1 blob/7 holes at both sizes, px16 ratio 1.14, bg, accent and svg pass"
+    }
+  ],
+  "risks": ["None known: a new entry, no other app's icon changes"],
+  "rollback": ["git revert the commit", "re-run the app_icons tests"]
+}

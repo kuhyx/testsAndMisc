@@ -38,6 +38,7 @@ from python_pkg.app_icons._glyph_art_code import (
 )
 from python_pkg.app_icons._glyph_art_extra import (
     _CAMERA,
+    _FILM_DOWN,
     _GAMEPAD_REC,
     _HEADPHONES,
     _LIGHTBULB,
@@ -209,6 +210,7 @@ GLYPHS: Final[dict[str, Glyph]] = {
         Glyph("square-tick", "Rounded square holding a tick", _SQUARE_TICK),
         Glyph("theatre-mask", "Smiling theatre mask", _THEATRE_MASK),
         Glyph("tomato-timer", "Tomato with clock hands cut out", _TOMATO_TIMER),
+        Glyph("film-down", "Film frame with a down arrow cut out", _FILM_DOWN),
         Glyph("mahjong-tile", "Upright tile with one filled dot", _MAHJONG_TILE),
         Glyph(
             "gamepad-rec",

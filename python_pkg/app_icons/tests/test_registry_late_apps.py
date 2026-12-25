@@ -117,6 +117,13 @@ _EXPECTED: dict[str, tuple[str, str, bool, str, str]] = {
         "src/phd-roadmap-app",
         "PhD",
     ),
+    "wsg_grabber": (
+        "film-down",
+        "wsg-grabber",
+        True,
+        "src/wsg-grabber",
+        "Grabber",
+    ),
 }
 
 
@@ -206,3 +213,11 @@ def test_mortarboard_tassel_hangs_clear_of_the_cap(tmp_path: Path) -> None:
     gaps = _row_gaps("mortarboard", tmp_path, 1, 650)
     assert len(gaps) == 1
     assert gaps[0] >= style.MIN_NEGATIVE_SPACE
+
+
+@pytest.mark.parametrize(("at", "count"), [(380, 3), (512, 3), (680, 2)])
+def test_film_down_holes_stay_open(at: int, count: int, tmp_path: Path) -> None:
+    """A row crosses both perforations, and the arrow until its tip."""
+    gaps = _row_gaps("film-down", tmp_path, 1, at)
+    assert len(gaps) == count
+    assert min(gaps) >= style.MIN_NEGATIVE_SPACE

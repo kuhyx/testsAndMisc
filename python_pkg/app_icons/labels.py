@@ -87,6 +87,8 @@ LABELS: Final[dict[str, str]] = {
     "design_gallery": "Designs",
     # Provisional (2026-12-25): "PhD at WUT" has spaces.
     "phd_roadmap_app": "PhD",
+    # Provisional (2026-12-25): "wsg-grabber" has a dash.
+    "wsg_grabber": "Grabber",
     # Provisional (2026-12-24, asked kuhy): the 13 phone versions made from a
     # browser build. Each full title is too long or has a space.
     "artgate_gen": "ArtGate",

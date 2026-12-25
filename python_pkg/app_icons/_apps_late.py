@@ -40,4 +40,12 @@ LATE_APPS: Final[tuple[AppIcon, ...]] = (
         # Android and web only.
         linux=False,
     ),
+    AppIcon(
+        key="wsg_grabber",
+        repo=_HOME / "src/wsg-grabber",
+        accent="#B8862E",
+        glyph="film-down",
+        icon_name="wsg-grabber",
+        linux=True,
+    ),
 )

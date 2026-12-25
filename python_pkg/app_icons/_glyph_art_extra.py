@@ -127,3 +127,20 @@ _MITRE = """\
     <path d="M 324 830 L 256 500 Q 330 270 512 150 Q 694 270 768 500 L 700 830 Z"/>
     <path fill="{{ACCENT}}" d="M 300 716 L 724 716 L 700 830 L 324 830 Z"/>
     <path d="M 512 350 L 512 570 M 432 440 L 592 440"/>"""
+
+# A film frame with a down arrow -- wsg-grabber, which downloads short videos
+# and shows them one at a time. The perforations keep it apart from the other
+# down arrows (dufs-cloud's cloud, app-store's bag).
+#
+# Geometry: filled frame x=176..848, y=232..792 (rx 64); all else is cut out as
+# evenodd holes: three 72x88 perforations down each side and an arrow whose
+# head is 272 wide. 64px of ink between a perforation and the head, 52px after
+# the fit: clear of MIN_NEGATIVE_SPACE=36.
+_FILM_DOWN = """\
+    <path fill="{{ACCENT}}" stroke="none" fill-rule="evenodd" d="\
+M 240 232 L 784 232 A 64 64 0 0 1 848 296 L 848 728 A 64 64 0 0 1 784 792 \
+L 240 792 A 64 64 0 0 1 176 728 L 176 296 A 64 64 0 0 1 240 232 Z \
+M 240 300 h 72 v 88 h -72 Z M 240 468 h 72 v 88 h -72 Z \
+M 240 636 h 72 v 88 h -72 Z M 712 300 h 72 v 88 h -72 Z \
+M 712 468 h 72 v 88 h -72 Z M 712 636 h 72 v 88 h -72 Z \
+M 464 328 L 560 328 L 560 508 L 648 508 L 512 688 L 376 508 L 464 508 Z"/>"""
