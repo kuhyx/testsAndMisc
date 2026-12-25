@@ -103,11 +103,20 @@ _EXPECTED: dict[str, tuple[str, str, bool, str, str]] = {
         "src/bolero-flavor-keeper",
         "Bolero",
     ),
+    "design_gallery": (
+        "gallery-frames",
+        "design-gallery",
+        False,
+        "src/design-gallery/app",
+        "Designs",
+    ),
 }
 
 
-def _row_gaps(glyph_name: str, tmp_path: Path, axis: int) -> list[int]:
-    """Transparent runs between ink runs through the canvas centre line."""
+def _row_gaps(
+    glyph_name: str, tmp_path: Path, axis: int, at: int = int(style.CENTRE)
+) -> list[int]:
+    """Transparent runs between ink runs through one line of the canvas."""
     glyph = glyphs.get_glyph(glyph_name)
     placement = fit.placement(glyph, "#FFFFFF")
     png = tmp_path / f"{glyph_name}.png"
@@ -115,7 +124,7 @@ def _row_gaps(glyph_name: str, tmp_path: Path, axis: int) -> list[int]:
     render.rasterise(svg, png, style.CANVAS)
     with Image.open(png) as image:
         alpha = np.asarray(image.convert("RGBA"))[..., 3]
-    line = alpha[:, int(style.CENTRE)] if axis == 0 else alpha[int(style.CENTRE), :]
+    line = alpha[:, at] if axis == 0 else alpha[at, :]
     ink = np.flatnonzero(np.diff((line > 127).astype(np.int8)))
     return [int(b - a) for a, b in zip(ink[1::2], ink[2::2], strict=False)]
 
@@ -174,3 +183,11 @@ def test_negative_space_at_final_scale(
     gaps = _row_gaps(glyph, tmp_path, axis)
     assert len(gaps) == count
     assert min(gaps) >= style.MIN_NEGATIVE_SPACE
+
+
+@pytest.mark.parametrize(("axis", "at"), [(0, 680), (1, 340)])
+def test_gallery_frames_stay_apart(axis: int, at: int, tmp_path: Path) -> None:
+    """Its centre lines run through the gaps, so it is measured off-centre."""
+    gaps = _row_gaps("gallery-frames", tmp_path, axis, at)
+    assert len(gaps) == 1
+    assert gaps[0] >= style.MIN_NEGATIVE_SPACE

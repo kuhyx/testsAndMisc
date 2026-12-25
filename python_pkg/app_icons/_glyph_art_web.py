@@ -1,7 +1,7 @@
 """Glyphs of the repos whose browser build is also their phone app (2026-12-24).
 
 utils ``site_app/android.py`` packs those builds. Factory and gate are Godot games;
-the board shows a page that the PC serves.
+the board shows a page that the PC serves. The gallery is a page with an app of its own.
 """
 
 from __future__ import annotations
@@ -172,4 +172,16 @@ _SCREWDRIVER = """\
         <path d="M 408 440 L 616 440 L 616 464 L 560 536 L 464 536 L 408 464 Z"/>
         <rect x="480" y="520" width="64" height="280"/>
         <path d="M 480 770 L 544 770 L 564 812 L 548 924 L 476 924 L 460 812 Z"/>
+    </g>"""
+
+# One tall and two square frames -- design-gallery, which shows the screens and
+# components of every app side by side. The page's own icon has the same frames.
+#
+# Geometry: filled frames with rx 64, tall x=192..480, squares x=560..832, all
+# between y=192 and y=832, 80px (across) and 96px (down) apart.
+_GALLERY_FRAMES = """\
+    <g fill="{{ACCENT}}" stroke="none">
+        <rect x="192" y="192" width="288" height="640" rx="64"/>
+        <rect x="560" y="192" width="272" height="272" rx="64"/>
+        <rect x="560" y="560" width="272" height="272" rx="64"/>
     </g>"""

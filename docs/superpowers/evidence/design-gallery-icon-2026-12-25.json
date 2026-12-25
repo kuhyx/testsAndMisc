@@ -1,0 +1,30 @@
+{
+  "intent": "design-gallery gets a phone app (todo 0cf10bbd). Its icon was made with this tool from an entry that existed only in a scratch script. The entry is now in the registry.",
+  "scope": [
+    "python_pkg/app_icons: one glyph, one entry, one label",
+    "The app itself is changed in its own repo"
+  ],
+  "changes": [
+    "_glyph_art_web.py: gallery-frames; _apps_late.py: design_gallery; labels.py: Designs",
+    "test_registry_late_apps.py: _row_gaps can measure off the centre line, because this icon's centre lines run through its gaps"
+  ],
+  "verification": [
+    {
+      "command": "python -m pytest python_pkg/app_icons --cov=python_pkg.app_icons",
+      "result": "pass",
+      "evidence": "328 passed, 100% coverage"
+    },
+    {
+      "command": "icon_qa.py <design-gallery worktree>/app",
+      "result": "pass",
+      "evidence": "bw IoU 0.996, px48 3 blobs/0 holes at both sizes, px16 ratio 0.96, bg, accent and svg pass"
+    },
+    {
+      "command": "generate.write_assets for the new entry, compared with the app's committed files",
+      "result": "pass",
+      "evidence": "icon.png, icon_foreground.png and icon_monochrome.png have no differing pixel"
+    }
+  ],
+  "risks": ["None known: a new entry, no other app's icon changes"],
+  "rollback": ["git revert the commit", "re-run the app_icons tests"]
+}

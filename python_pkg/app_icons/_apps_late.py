@@ -22,4 +22,13 @@ LATE_APPS: Final[tuple[AppIcon, ...]] = (
         # Android only.
         linux=False,
     ),
+    AppIcon(
+        key="design_gallery",
+        repo=_HOME / "src/design-gallery/app",
+        accent="#B8862E",
+        glyph="gallery-frames",
+        icon_name="design-gallery",
+        # Android only.
+        linux=False,
+    ),
 )
