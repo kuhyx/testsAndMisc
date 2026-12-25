@@ -185,3 +185,15 @@ _GALLERY_FRAMES = """\
         <rect x="560" y="192" width="272" height="272" rx="64"/>
         <rect x="560" y="560" width="272" height="272" rx="64"/>
     </g>"""
+
+# A mortarboard with its tassel -- phd-roadmap-app, the way to a doctorate.
+#
+# Geometry: filled board, a rhombus 720 wide and 328 high round (512,396); the
+# filled cap below follows its edge 56px lower; the tassel hangs at x=812.
+_MORTARBOARD = """\
+    <path fill="{{ACCENT}}" stroke="none" d="\
+M 512 232 L 872 396 L 512 560 L 152 396 Z"/>
+    <path fill="{{ACCENT}}" stroke="none" d="\
+M 300 520 L 512 616 L 724 520 L 724 668 C 724 744 612 792 512 792 \
+C 412 792 300 744 300 668 Z"/>
+    <path d="M 812 430 L 812 660"/>"""

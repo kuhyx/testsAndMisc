@@ -1,0 +1,25 @@
+{
+  "intent": "phd-roadmap-app gets the repo contract as a commit hook (todo 68322afc). The contract asks each phone app for a family icon and a plain launcher name; this app had an icon drawn by hand and the name 'PhD at WUT'.",
+  "scope": [
+    "python_pkg/app_icons: one glyph, one entry, one label",
+    "The app itself is changed in its own repo"
+  ],
+  "changes": [
+    "_glyph_art_web.py: mortarboard; _apps_late.py: phd_roadmap_app; labels.py: PhD",
+    "test_registry_late_apps.py: the new entry, and the gap between the tassel and the cap"
+  ],
+  "verification": [
+    {
+      "command": "python -m pytest python_pkg/app_icons --cov=python_pkg.app_icons",
+      "result": "pass",
+      "evidence": "334 passed, 100% coverage"
+    },
+    {
+      "command": "icon_qa.py <phd-roadmap-app worktree>",
+      "result": "pass",
+      "evidence": "bw IoU 0.992, px48 2 blobs/0 holes at both sizes, px16 ratio 0.97, bg, accent and svg pass"
+    }
+  ],
+  "risks": ["None known: a new entry, no other app's icon changes"],
+  "rollback": ["git revert the commit", "re-run the app_icons tests"]
+}

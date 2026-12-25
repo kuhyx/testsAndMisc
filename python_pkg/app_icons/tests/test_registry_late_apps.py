@@ -110,6 +110,13 @@ _EXPECTED: dict[str, tuple[str, str, bool, str, str]] = {
         "src/design-gallery/app",
         "Designs",
     ),
+    "phd_roadmap_app": (
+        "mortarboard",
+        "phd-roadmap-app",
+        False,
+        "src/phd-roadmap-app",
+        "PhD",
+    ),
 }
 
 
@@ -174,6 +181,7 @@ class TestLateAppEntries:
         ("screen-pulse", 0, 3),  # top wall, pulse, bottom wall, stand bar
         ("pin-bus", 0, 2),  # roof to windscreen, windscreen to bumper
         ("pin-bus", 1, 3),  # bus side, headlight, headlight, bus side
+        ("mortarboard", 0, 1),  # board to the cap below it
         ("candles-down", 1, 2),  # body to body, twice  # roller cover to the arm
     ],
 )
@@ -189,5 +197,12 @@ def test_negative_space_at_final_scale(
 def test_gallery_frames_stay_apart(axis: int, at: int, tmp_path: Path) -> None:
     """Its centre lines run through the gaps, so it is measured off-centre."""
     gaps = _row_gaps("gallery-frames", tmp_path, axis, at)
+    assert len(gaps) == 1
+    assert gaps[0] >= style.MIN_NEGATIVE_SPACE
+
+
+def test_mortarboard_tassel_hangs_clear_of_the_cap(tmp_path: Path) -> None:
+    """Below the board, a row crosses only the cap and the tassel."""
+    gaps = _row_gaps("mortarboard", tmp_path, 1, 650)
     assert len(gaps) == 1
     assert gaps[0] >= style.MIN_NEGATIVE_SPACE

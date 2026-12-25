@@ -31,4 +31,13 @@ LATE_APPS: Final[tuple[AppIcon, ...]] = (
         # Android only.
         linux=False,
     ),
+    AppIcon(
+        key="phd_roadmap_app",
+        repo=_HOME / "src/phd-roadmap-app",
+        accent="#B8862E",
+        glyph="mortarboard",
+        icon_name="phd-roadmap-app",
+        # Android and web only.
+        linux=False,
+    ),
 )

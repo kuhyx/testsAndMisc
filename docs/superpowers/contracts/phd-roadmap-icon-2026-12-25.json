@@ -1,0 +1,11 @@
+{
+  "title": "Icon and name for the PhD roadmap app",
+  "objective": "The app has a family icon and a name the Pixel launcher shows whole.",
+  "acceptance_criteria": [
+    "app_icons tests pass",
+    "the rendered icon was looked at, also at 48 px",
+    "icon_qa.py passes all six checks on the app"
+  ],
+  "out_of_scope": ["The app's own code"],
+  "verifier": "pytest python_pkg/app_icons"
+}
