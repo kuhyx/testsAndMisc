@@ -31,7 +31,7 @@ set -euo pipefail
 readonly SELF="${BASH_SOURCE[0]}"
 SELF_DIR=$(dirname -- "$(readlink -f -- "$SELF")")
 readonly SELF_DIR
-readonly REC_DIR="${GAME_REC_DIR:-$HOME/Videos/recordings}"
+readonly REC_DIR="${GAME_REC_DIR:-$HOME/media/videos/recordings}"
 readonly FPS="${GAME_REC_FPS:-60}"
 readonly MIN_FREE_GB="${GAME_REC_MIN_FREE_GB:-20}"
 readonly START_GRACE="${GAME_REC_START_GRACE:-1}"
