@@ -18,6 +18,7 @@ input[type="color"] {
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   background-color: var(--surface-2);
+  font-size: var(--text-body);
 }
 #results {
   display: grid;

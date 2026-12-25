@@ -1,5 +1,5 @@
 /* Layout and text only: controls, colours and fonts come from the shared set
-   (tokens.css and components-*.css, copied unchanged from web_ui v0.6.4). */
+   (tokens.css and components-*.css, copied unchanged from web_ui v0.6.5). */
 body {
   margin: 0 auto;
   max-width: 720px;
