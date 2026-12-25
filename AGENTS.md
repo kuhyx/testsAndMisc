@@ -71,7 +71,20 @@ gate lives in `python_pkg/`.
 
 ## Git Workflow
 
-Work directly on `main`; commit and push straight there.
+Work goes straight to `main`: no pull requests.
+
+Several sessions share this repo, and `~/src/testsAndMisc` is the copy the PC
+runs. Do not edit files there: an edit left uncommitted stops the deploy for
+everyone. Instead:
+
+1. Make your own copy:
+   `git -C ~/src/testsAndMisc worktree add -b NAME ~/.cache/NAME origin/main`.
+2. Commit there, then `git push origin HEAD:main`. If the push is refused, run
+   `git pull --rebase origin main` and push again.
+3. Run `~/src/testsAndMisc/scripts/deploy.sh`, then remove your copy.
+
+If the deploy stops on another session's edit, never stash or discard it. Find
+its author, or commit it as it is from your own copy, and deploy after that.
 
 `core.hooksPath` points at the tracked `linux_configuration/.githooks/`, so
 hooks travel with the repo. `.git/hooks/` is unused — **never run
