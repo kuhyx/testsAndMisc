@@ -121,6 +121,13 @@ bindsym $mod+Return exec terminator
 bindsym $mod+c exec --no-startup-id $HOME/src/testsAndMisc/linux_configuration/zsh/calc-popup.sh
 for_window [window_role="calc"] floating enable, border pixel 3, resize set 820 px 220 px, move position center
 
+# CS2 (cs2-coach): opens on the primary 4K whatever output has focus, and is
+# fullscreen there so nothing i3 manages stacks over it; a popup shows over it
+# only if it is CS2's own. The coach's lock strip goes to the other monitor.
+assign [class="^(cs2|steam_app_730)$"] output primary
+for_window [class="^(cs2|steam_app_730)$"] fullscreen enable
+popup_during_fullscreen smart
+
 # game recorder (gaming/game_rec.sh, linked by features/setup_game_rec.sh):
 # toggles a gpu-screen-recorder capture of the Steam game's monitor; the
 # i3blocks game_rec block shows a red dot while it runs.
