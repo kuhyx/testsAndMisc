@@ -11,15 +11,6 @@
   gap: 2px;
 }
 /* one-look: the shared set has no colour well; this one takes the field's frame */
-input[type="color"] {
-  width: 56px;
-  height: 48px;
-  padding: 4px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background-color: var(--surface-2);
-  font-size: var(--text-body);
-}
 #results {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));

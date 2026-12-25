@@ -38,31 +38,14 @@ h3 {
   font-size: var(--text-body);
   margin-bottom: 8px;
 }
-/* one-look: code and query results are program text, so they are monospace */
-pre,
-code,
-table {
-  font-family: var(--font-mono);
-  font-size: var(--text-label);
-}
 pre {
-  padding: 12px;
   overflow-x: auto;
   white-space: pre;
 }
-summary {
-  cursor: pointer;
-  min-height: 48px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-/* one-look: the query box takes the full width of its column */
 textarea,
 select {
   width: 100%;
 }
-/* one-look: a query is edited here; the box only grows downwards */
 textarea {
   display: block;
   resize: vertical;
@@ -74,7 +57,6 @@ textarea {
 .scroll {
   overflow-x: auto;
 }
-/* one-look: a result grid, cells are program output and keep their spaces */
 td,
 th {
   border: 1px solid var(--border);

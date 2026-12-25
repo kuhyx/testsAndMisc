@@ -9,7 +9,6 @@
 }
 .face {
   margin-top: 12px;
-  font-size: 19px;
   overflow-wrap: anywhere;
 }
 .gotcha {
@@ -23,11 +22,6 @@
 .wide,
 #grades button {
   flex: 1;
-}
-summary {
-  min-height: 48px;
-  padding: 12px 0;
-  cursor: pointer;
 }
 footer {
   margin-top: 32px;

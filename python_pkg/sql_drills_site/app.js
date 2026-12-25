@@ -24,7 +24,7 @@ function el(tag, text, className) {
 }
 
 function table(rows, columns = [], wrong = new Set()) {
-  const node = el("table");
+  const node = el("table", undefined, "mono");
   if (columns.length) {
     const head = node.insertRow();
     for (const name of columns) head.append(el("th", name));

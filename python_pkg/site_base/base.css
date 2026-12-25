@@ -1,5 +1,5 @@
 /* Layout and text only: controls, colours and fonts come from the shared set
-   (tokens.css and components-*.css, copied unchanged from web_ui v0.6.5). */
+   (ui.css, copied unchanged from web_ui v0.7.0). */
 body {
   margin: 0 auto;
   max-width: 720px;
@@ -24,16 +24,9 @@ p {
 }
 pre {
   margin: 8px 0;
-  padding: 10px;
-  border-radius: var(--radius-sm);
-  background: var(--surface-1);
-  font:
-    15px/1.5 var(--font-mono);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
-/* one-look: code is typed and read in it, so it is monospace and full width */
 textarea {
   width: 100%;
-  font-family: var(--font-mono);
 }
