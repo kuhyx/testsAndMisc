@@ -1,0 +1,25 @@
+{
+  "intent": "claude-phone was the one app on the phone with an icon of its own and a name of two words (todo bc9f4aa0). It gets a family icon and a one-word name.",
+  "scope": [
+    "python_pkg/app_icons: one glyph, one entry, one label",
+    "The app itself is changed in its own repo"
+  ],
+  "changes": [
+    "_glyph_art_extra.py: phone-prompt; _apps_late.py: claude_phone; labels.py: Claude",
+    "test_registry_late_apps.py: the new entry, and the gaps inside the phone"
+  ],
+  "verification": [
+    {
+      "command": "python -m pytest python_pkg/app_icons --cov=python_pkg.app_icons",
+      "result": "pass",
+      "evidence": "348 passed, 100% coverage"
+    },
+    {
+      "command": "icon_qa.py <claude-phone worktree>",
+      "result": "pass",
+      "evidence": "bw IoU 0.992, px48 3 blobs/1 hole at both sizes, px16 ratio 1.20, bg, accent and svg pass"
+    }
+  ],
+  "risks": ["None known: a new entry, no other app's icon changes"],
+  "rollback": ["git revert the commit", "re-run the app_icons tests"]
+}

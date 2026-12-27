@@ -48,4 +48,14 @@ LATE_APPS: Final[tuple[AppIcon, ...]] = (
         icon_name="wsg-grabber",
         linux=True,
     ),
+    AppIcon(
+        key="claude_phone",
+        repo=_HOME / "src/claude-phone",
+        accent="#B8862E",
+        glyph="phone-prompt",
+        icon_name="claude-phone",
+        # Android only, and no Flutter: `generate` without `--android`; the app
+        # keeps the glyph as a vector in its own res/drawable.
+        linux=False,
+    ),
 )

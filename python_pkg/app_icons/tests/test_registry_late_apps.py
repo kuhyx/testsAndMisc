@@ -124,6 +124,13 @@ _EXPECTED: dict[str, tuple[str, str, bool, str, str]] = {
         "src/wsg-grabber",
         "Grabber",
     ),
+    "claude_phone": (
+        "phone-prompt",
+        "claude-phone",
+        False,
+        "src/claude-phone",
+        "Claude",
+    ),
 }
 
 
@@ -220,4 +227,19 @@ def test_film_down_holes_stay_open(at: int, count: int, tmp_path: Path) -> None:
     """A row crosses both perforations, and the arrow until its tip."""
     gaps = _row_gaps("film-down", tmp_path, 1, at)
     assert len(gaps) == count
+    assert min(gaps) >= style.MIN_NEGATIVE_SPACE
+
+
+@pytest.mark.parametrize(("at", "count"), [(465, 2), (647, 2)])
+def test_phone_prompt_stays_off_the_walls(at: int, count: int, tmp_path: Path) -> None:
+    """The chevron's row and the bar's row each keep air on both sides."""
+    gaps = _row_gaps("phone-prompt", tmp_path, 1, at)
+    assert len(gaps) == count
+    assert min(gaps) >= style.MIN_NEGATIVE_SPACE
+
+
+def test_phone_prompt_chevron_stays_off_the_bar(tmp_path: Path) -> None:
+    """Straight down through both: body, chevron, bar, body."""
+    gaps = _row_gaps("phone-prompt", tmp_path, 0)
+    assert len(gaps) == 3
     assert min(gaps) >= style.MIN_NEGATIVE_SPACE

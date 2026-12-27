@@ -144,3 +144,18 @@ M 240 300 h 72 v 88 h -72 Z M 240 468 h 72 v 88 h -72 Z \
 M 240 636 h 72 v 88 h -72 Z M 712 300 h 72 v 88 h -72 Z \
 M 712 468 h 72 v 88 h -72 Z M 712 636 h 72 v 88 h -72 Z \
 M 464 328 L 560 328 L 560 508 L 648 508 L 512 688 L 376 508 L 464 508 Z"/>"""
+
+# A phone holding a shell prompt -- claude-phone, the terminal that runs Claude
+# Code on the phone. The bar stands below and to the right of the chevron: level
+# with it there is no room, and straight below it the two read as a "greater or
+# equal" sign.
+#
+# Geometry: stroked body x=318..706, y=238..786, r=74, so 316 wide inside; a
+# chevron with its tip at (526,465) and a bar (512,647)->(594,647). Gaps after
+# the fit: 39px from either to its wall, 51px between them.
+_PHONE_PROMPT = """\
+    <path d="M 392 238 L 632 238 A 74 74 0 0 1 706 312 L 706 712 \
+A 74 74 0 0 1 632 786 L 392 786 A 74 74 0 0 1 318 712 L 318 312 \
+A 74 74 0 0 1 392 238 Z"/>
+    <path d="M 430 377 L 526 465 L 430 553"/>
+    <path d="M 512 647 L 594 647"/>"""
