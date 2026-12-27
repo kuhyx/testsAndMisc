@@ -75,6 +75,16 @@ def test_nothing_goes_before_the_idle_time(root: Path, proc: Path) -> None:
     assert summary == "removed 0 of 1 entries, 0 MB; idle but kept: none"
 
 
+def test_the_time_the_pc_was_off_is_not_idle_time(root: Path, proc: Path) -> None:
+    """A restart after a night off must not cost a session its files in /tmp."""
+    kept = _entry(root, "of-a-session")
+    started = int(time.time() + LATER)
+    (proc / "stat").write_text(f"cpu  1 2\nbtime {started}\n", encoding="utf-8")
+    assert _sweep(root, proc, LATER + 60).startswith("removed 0 of 1")
+    assert kept.exists()
+    assert _sweep(root, proc, 2 * LATER).startswith("removed 1 of 1")
+
+
 @pytest.mark.parametrize(
     "files",
     [

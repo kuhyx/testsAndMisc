@@ -32,8 +32,8 @@ ts_human() { numfmt --to=iec "$1"; }
 #
 # nofail drops the mount's ordering before local-fs.target, and with it the
 # ordering before systemd-tmpfiles-setup: in the vmbox guest tmpfiles started
-# 22 ms before the mount finished, so its boot-time emptying could hit the
-# directory underneath instead of the image. x-systemd.before restores it.
+# 22 ms before the mount finished, so its mode and the first files could hit
+# the directory underneath instead of the image. x-systemd.before restores it.
 ts_fstab_line() {
 	printf '%s %s ext4 loop,nosuid,nodev,%s,discard,nofail,x-systemd.before=systemd-tmpfiles-setup.service 0 0\n' "$@"
 }
@@ -41,11 +41,13 @@ ts_disk_line() { ts_fstab_line "$TS_IMAGE" "$TS_MOUNT" noatime; }
 # lazytime keeps the access times in memory instead of writing each to the SSD.
 ts_tmp_line() { ts_fstab_line "$TS_TMP_IMAGE" "$TS_TMP" strictatime,lazytime; }
 
-# "D" empties the directory at boot, as RAM did, and ages it after 10 days.
-ts_tmpfiles_body() { printf 'D %s 1777 root root 10d\n' "$TS_MOUNT"; }
+# "d" keeps the files at boot and ages them after 10 days. Not "D", which empties
+# the directory: sessions keep their work files there, and a restart must lose
+# nothing (kuhy, 2026-12-27). Stale X locks go by systemd's own x11.conf.
+ts_tmpfiles_body() { printf 'd %s 1777 root root 10d\n' "$TS_MOUNT"; }
 # The name tmp.conf replaces systemd's own file, so its /var/tmp line is here.
 ts_tmp_tmpfiles_body() {
-	printf 'D %s 1777 root root 10d\nq /var/tmp 1777 root root 30d\n' "$TS_TMP"
+	printf 'd %s 1777 root root 10d\nq /var/tmp 1777 root root 30d\n' "$TS_TMP"
 }
 
 # ts_fstype MOUNTPOINT — the filesystem type mounted exactly there, or "".

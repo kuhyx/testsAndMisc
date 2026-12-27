@@ -1,0 +1,13 @@
+{
+  "title": "/tmp and /var/disktmp keep their files over a restart",
+  "objective": "The Claude sessions that come back after a restart find the work files they had (kuhy, 2026-12-27: \"it should not lose antthing\").",
+  "acceptance_criteria": [
+    "tmpfiles.d no longer empties either directory at boot",
+    "tmp_sweep.py does not count the time the PC was off as idle",
+    "in a VM a file and a directory in each area are there after a restart, X starts and no unit fails"
+  ],
+  "out_of_scope": [
+    "The first move of /tmp from RAM to the SSD: a one-time service on the PC copies it"
+  ],
+  "verifier": "linux_configuration/fixes/lib/tests/vmbox_tmp_space.sh in a VM"
+}

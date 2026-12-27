@@ -1,0 +1,38 @@
+{
+  "intent": "A restart loses no work: /tmp and /var/disktmp (TMPDIR of every Claude session) keep their files (kuhy, 2026-12-27).",
+  "scope": [
+    "linux_configuration/fixes/fix_tmp_space.sh",
+    "linux_configuration/fixes/lib/tmp_space.sh",
+    "linux_configuration/fixes/tmp_sweep.py",
+    "Non-goal: keeping files longer than before while the PC runs"
+  ],
+  "changes": [
+    "tmpfiles.d rule d instead of D for both areas: no emptying at boot, still 10 days of age",
+    "tmp_sweep.py counts idle time from the start of the PC at the earliest",
+    "vmbox_tmp_space.sh expects the files after a restart and waits for X, which starts some seconds after ssh"
+  ],
+  "verification": [
+    {
+      "command": "bash linux_configuration/fixes/lib/tests/test_tmp_space_apply.sh; bash linux_configuration/fixes/lib/tests/test_tmp_space_verify.sh",
+      "result": "pass",
+      "evidence": "37 and 19 checks; the apply test failed before the change"
+    },
+    {
+      "command": "pytest linux_configuration/tests/test_tmp_sweep.py",
+      "result": "pass",
+      "evidence": "20 passed; the new test failed before the change"
+    },
+    {
+      "command": "linux_configuration/fixes/lib/tests/vmbox_tmp_space.sh in a VM, all six phases",
+      "result": "pass",
+      "evidence": "file and directory in /tmp and the file in /var/disktmp are there after a restart, X answers, no failed unit"
+    }
+  ],
+  "risks": [
+    "Leftovers that a restart used to clear now stay up to 10 days (/tmp: 3 hours after the start of the PC); both areas have a size limit"
+  ],
+  "rollback": [
+    "git revert, then sudo fix_tmp_space.sh",
+    "cat /etc/tmpfiles.d/tmp.conf shows D again"
+  ]
+}

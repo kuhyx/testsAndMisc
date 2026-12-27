@@ -15,7 +15,7 @@
 #   vm run tmpspace 'sudo systemctl reboot'; vm start tmpspace
 #   vm run tmpspace "sudo bash $C rebooted" # /tmp is on disk
 #   vm run tmpspace 'sudo systemctl reboot'; vm start tmpspace
-#   vm run tmpspace "sudo bash $C emptied"  # and a restart empties it
+#   vm run tmpspace "sudo bash $C kept"     # and a restart keeps it
 #   vm run tmpspace 'sudo systemctl reboot'; vm start tmpspace
 #   vm run tmpspace "sudo bash $C missing"  # no image: the machine still boots
 #
@@ -48,6 +48,9 @@ as_user() { runuser -u "$1" -- "${@:2}"; }
 fstype() { findmnt -no FSTYPE --mountpoint "$1"; }
 
 check_x() {
+	# The guest answers ssh some seconds before X is up.
+	timeout 30 sh -c 'until [ -S /tmp/.X11-unix/X0 ]; do sleep 1; done' || true
+	sleep 1
 	check "X11 socket is there" test -S /tmp/.X11-unix/X0
 	check "X server answers" as_user "$USER_NAME" env DISPLAY=:0 xset q
 }
@@ -57,7 +60,7 @@ phase_before() {
 	mkdir -p "$(dirname "$DROPIN")"
 	printf '[Mount]\nOptions=mode=1777,strictatime,nosuid,nodev,size=8G\n' >"$DROPIN"
 	systemctl daemon-reload
-	: >"$CANARY"
+	as_user "$USER_NAME" sh -c ": >$CANARY"
 	check "/tmp is a tmpfs" test "$(fstype /tmp)" = tmpfs
 	if as_user "$USER_NAME" "$ENTRY" --verify-only; then
 		bad "stock guest: --verify-only should report drift"
@@ -106,7 +109,7 @@ phase_rebooted() {
 		test "$(stat -c '%a %U' /tmp)" = "1777 root"
 	check_x
 	check "no unit failed" test -z "$(systemctl --failed --no-legend)"
-	check "/var/disktmp was emptied at boot" test ! -e "$DISK_CANARY"
+	check "/var/disktmp kept its files over the restart" test -e "$DISK_CANARY"
 	check "--verify-only exits 0 as root" "$ENTRY" --verify-only
 	check "--verify-only exits 0 as the user" as_user "$USER_NAME" "$ENTRY" --verify-only
 	check "a run now changes nothing" test 1 = "$("$ENTRY" | grep -c 'nothing changed')"
@@ -123,10 +126,10 @@ phase_rebooted() {
 		<<<"$(debugfs -R 'ls -l /' "${IMAGES}/tmp.img" 2>/dev/null)"
 }
 
-phase_emptied() {
+phase_kept() {
 	check "/tmp is ext4" test "$(fstype /tmp)" = ext4
-	check "the restart removed the file" test ! -e "$CANARY"
-	check "the restart removed the directory" test ! -e /tmp/vmbox-dir
+	check "the restart kept the file" grep -qx hello "$CANARY"
+	check "the restart kept the directory" test -d /tmp/vmbox-dir/sub
 	check_x
 	check "no unit failed" test -z "$(systemctl --failed --no-legend)"
 	mv "${IMAGES}/tmp.img" "${IMAGES}/hidden.img" # for the phase "missing"
@@ -157,10 +160,10 @@ before) phase_before ;;
 apply) phase_apply ;;
 again) phase_again ;;
 rebooted) phase_rebooted ;;
-emptied) phase_emptied ;;
+kept) phase_kept ;;
 missing) phase_missing ;;
 *)
-	echo "Usage: $0 before|apply|again|rebooted|emptied|missing" >&2
+	echo "Usage: $0 before|apply|again|rebooted|kept|missing" >&2
 	exit 2
 	;;
 esac

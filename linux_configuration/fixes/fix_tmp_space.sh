@@ -5,7 +5,8 @@
 # 1. Two sparse ext4 images in /var/lib/disktmp, loop-mounted through one
 #    /etc/fstab line each. /tmp moves at the next restart only, never live:
 #    the sockets of X and tmux are in it.
-# 2. /etc/tmpfiles.d/{tmp,disktmp}.conf empty both at boot, as RAM did.
+# 2. /etc/tmpfiles.d/{tmp,disktmp}.conf: files stay over a restart and go after
+#    10 days (tmp_sweep.py cleans /tmp sooner).
 # 3. The old tmp.mount.d/size.conf (a size for /tmp in RAM) is removed.
 #
 # Idempotent: a second run changes nothing and says so.

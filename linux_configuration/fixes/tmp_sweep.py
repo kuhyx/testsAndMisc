@@ -6,7 +6,8 @@ of many sessions, and commands that logged there failed without a message. The
 system's own cleaner waits 10 days; /tmp fills within hours.
 
 An entry directly under /tmp goes when nothing in it was read, written or
-created for IDLE seconds. It stays when
+created for IDLE seconds since the PC started: a night switched off is not idle
+time, and the sessions that come back need their files. It stays when
 
 - a process names it: command line, environment, working directory, an open or
   mapped file, a bound socket, a bind mount;
@@ -202,11 +203,18 @@ def remove(path: Path) -> None:
     shutil.rmtree(path)
 
 
+def _started(proc: Path) -> float:
+    """Return when this boot began, 0 when unknown."""
+    found = re.search(r"^btime (\d+)$", _read(proc / "stat"), re.MULTILINE)
+    return float(found[1]) if found else 0.0
+
+
 def sweep(root: Path, proc: Path, now: float, *, dry_run: bool) -> str:
     """Delete the unused entries of ``root``; return one line that sums it up."""
     dev, uid = root.stat().st_dev, os.getuid()
     entries = [look(path, dev, uid) for path in root.iterdir()]
-    idle = [one for one in entries if now - one.touched > IDLE]
+    started = _started(proc)
+    idle = [one for one in entries if now - max(one.touched, started) > IDLE]
     used = used_names(root, dev, proc) if idle else set()
     kept: Counter[str] = Counter()
     gone = freed = 0

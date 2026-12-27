@@ -36,12 +36,12 @@ if [[ -e "${TMP_MOUNT_DROPIN_DIR}" ]]; then
 else
 	_t_pass "apply: removes the tmpfs drop-in"
 fi
-_t_eq "D ${TMP_MOUNT_POINT} 1777 root root 10d
+_t_eq "d ${TMP_MOUNT_POINT} 1777 root root 10d
 q /var/tmp 1777 root root 30d" "$(cat "${TMPFILES_CONF_DIR}/tmp.conf")" \
-	"apply: /tmp is emptied at boot, /var/tmp keeps systemd's own rule"
-_t_eq "D ${DISKTMP_MOUNT} 1777 root root 10d" \
+	"apply: /tmp keeps its files at boot, /var/tmp keeps systemd's own rule"
+_t_eq "d ${DISKTMP_MOUNT} 1777 root root 10d" \
 	"$(cat "${TMPFILES_CONF_DIR}/disktmp.conf")" \
-	"apply: the disk area is emptied at boot"
+	"apply: the disk area keeps its files at boot"
 _t_eq "1" "$(grep -c '^systemctl daemon-reload' <<<"$calls")" \
 	"apply: reloads systemd exactly once"
 _t_lacks "$calls" "systemctl restart" "apply: never restarts a unit"
