@@ -131,6 +131,13 @@ _EXPECTED: dict[str, tuple[str, str, bool, str, str]] = {
         "src/claude-phone",
         "Claude",
     ),
+    "activity_tracker": (
+        "pulse-line",
+        "activity-tracker",
+        False,
+        "src/personal-activity-tracker/phone",
+        "Activity",
+    ),
     "universal_todo": (
         "tray-tick",
         "universal-todo",

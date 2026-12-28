@@ -47,6 +47,7 @@ from python_pkg.app_icons._glyph_art_extra import (
     _MITRE,
     _PHONE_PROMPT,
     _PROMPT_BUBBLE,
+    _PULSE_LINE,
 )
 from python_pkg.app_icons._glyph_art_late import (
     _BAG_DOWN,
@@ -215,6 +216,7 @@ GLYPHS: Final[dict[str, Glyph]] = {
         Glyph("tomato-timer", "Tomato with clock hands cut out", _TOMATO_TIMER),
         Glyph("film-down", "Film frame with a down arrow cut out", _FILM_DOWN),
         Glyph("phone-prompt", "Phone holding a shell prompt", _PHONE_PROMPT),
+        Glyph("pulse-line", "Pulse line with a peak and a trough", _PULSE_LINE),
         Glyph("mahjong-tile", "Upright tile with one filled dot", _MAHJONG_TILE),
         Glyph(
             "gamepad-rec",

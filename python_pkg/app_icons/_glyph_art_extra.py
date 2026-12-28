@@ -159,3 +159,12 @@ A 74 74 0 0 1 632 786 L 392 786 A 74 74 0 0 1 318 712 L 318 312 \
 A 74 74 0 0 1 392 238 Z"/>
     <path d="M 430 377 L 526 465 L 430 553"/>
     <path d="M 512 647 L 594 647"/>"""
+
+
+# A bare pulse line -- the phone part of personal-activity-tracker, which records
+# what happens on the phone all day. No screen round it: that is screen-pulse,
+# the icon of pc-status.
+#
+# Geometry: one stroke, x=172..852; peak at y=272, trough at y=752.
+_PULSE_LINE = """\
+    <path d="M 172 512 L 312 512 L 424 272 L 600 752 L 712 512 L 852 512"/>"""

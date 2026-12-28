@@ -93,6 +93,8 @@ LABELS: Final[dict[str, str]] = {
     "claude_phone": "Claude",
     # Provisional (2026-12-28): "UniversalTodo" is too long, and "Todo" is taken.
     "universal_todo": "Tasks",
+    # kuhy, 2026-12-28. "Activity tracker" is too long and has a space.
+    "activity_tracker": "Activity",
     # Provisional (2026-12-24, asked kuhy): the 13 phone versions made from a
     # browser build. Each full title is too long or has a space.
     "artgate_gen": "ArtGate",
