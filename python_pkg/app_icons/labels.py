@@ -91,6 +91,8 @@ LABELS: Final[dict[str, str]] = {
     "wsg_grabber": "Grabber",
     # Provisional (2026-12-27): "ClaudePhone" is too long, "ClaudeCode" too wide.
     "claude_phone": "Claude",
+    # Provisional (2026-12-28): "UniversalTodo" is too long, and "Todo" is taken.
+    "universal_todo": "Tasks",
     # Provisional (2026-12-24, asked kuhy): the 13 phone versions made from a
     # browser build. Each full title is too long or has a space.
     "artgate_gen": "ArtGate",

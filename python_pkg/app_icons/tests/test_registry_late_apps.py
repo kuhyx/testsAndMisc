@@ -131,6 +131,13 @@ _EXPECTED: dict[str, tuple[str, str, bool, str, str]] = {
         "src/claude-phone",
         "Claude",
     ),
+    "universal_todo": (
+        "tray-tick",
+        "universal-todo",
+        False,
+        "src/universal-todo-lock/app",
+        "Tasks",
+    ),
 }
 
 
@@ -188,6 +195,7 @@ class TestLateAppEntries:
         ("bubble-dots", 1, 4),  # left wall, three dots, right wall
         ("glass-tick", 0, 2),  # rim to the tick, tick to the base
         ("glass-tick", 1, 2),  # left wall to the tick, tick to right wall
+        ("tray-tick", 0, 1),  # tick to the tray floor
         ("envelope", 0, 2),  # top wall to the flap, flap to bottom wall
         ("lens-keyhole", 0, 2),  # rim to the keyhole, keyhole to rim
         ("lens-keyhole", 1, 2),

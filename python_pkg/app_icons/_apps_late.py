@@ -58,4 +58,13 @@ LATE_APPS: Final[tuple[AppIcon, ...]] = (
         # keeps the glyph as a vector in its own res/drawable.
         linux=False,
     ),
+    AppIcon(
+        key="universal_todo",
+        repo=_HOME / "src/universal-todo-lock/app",
+        accent="#B8862E",
+        glyph="tray-tick",
+        icon_name="universal-todo",
+        # Android only.
+        linux=False,
+    ),
 )

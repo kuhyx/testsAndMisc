@@ -35,6 +35,7 @@ from python_pkg.app_icons._glyph_art_code import (
     _DOCUMENT_SPLIT,
     _SCREEN_TICK_PLAY,
     _SQUARE_TICK,
+    _TRAY_TICK,
 )
 from python_pkg.app_icons._glyph_art_extra import (
     _CAMERA,
@@ -209,6 +210,7 @@ GLYPHS: Final[dict[str, Glyph]] = {
             _SCREEN_TICK_PLAY,
         ),
         Glyph("square-tick", "Rounded square holding a tick", _SQUARE_TICK),
+        Glyph("tray-tick", "Open tray with a tick dropping in", _TRAY_TICK),
         Glyph("theatre-mask", "Smiling theatre mask", _THEATRE_MASK),
         Glyph("tomato-timer", "Tomato with clock hands cut out", _TOMATO_TIMER),
         Glyph("film-down", "Film frame with a down arrow cut out", _FILM_DOWN),

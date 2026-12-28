@@ -60,3 +60,15 @@ _SQUARE_TICK = """\
 A 96 96 0 0 1 696 792 L 328 792 A 96 96 0 0 1 232 696 L 232 328 \
 A 96 96 0 0 1 328 232 Z"/>
     <path d="M 368 520 L 468 620 L 656 412"/>"""
+
+# A tick dropping into an open tray -- universal-todo-lock's phone app, which
+# collects what every other app wants done: the in-tray, and the tick that
+# empties it.
+#
+# Geometry: tray walls x=216 and x=808 from y=560 down to a floor at y=808,
+# corner r=72; tick (352,424)->(484,556)->(724,264). The tick's foot is 252px
+# (centrelines) over the floor and its arms at least 136px from the walls.
+_TRAY_TICK = """\
+    <path d="M 216 560 L 216 736 A 72 72 0 0 0 288 808 L 736 808 \
+A 72 72 0 0 0 808 736 L 808 560"/>
+    <path d="M 352 424 L 484 556 L 724 264"/>"""
