@@ -128,6 +128,13 @@ assign [class="^(cs2|steam_app_730)$"] output primary
 for_window [class="^(cs2|steam_app_730)$"] fullscreen enable
 popup_during_fullscreen smart
 
+# KeePassXC: floats on the right-hand screen, never on one where mpv is full
+# screen. `assign` keeps it off the main screen from the start, then the script
+# picks the place. $mod+p shows and hides it.
+assign [class="^KeePassXC$"] output nonprimary
+for_window [class="^KeePassXC$"] floating enable, exec --no-startup-id $HOME/src/system-maintenance/bin/keepassxc_toggle.py place
+bindsym $mod+p exec --no-startup-id $HOME/src/system-maintenance/bin/keepassxc_toggle.py toggle
+
 # game recorder (gaming/game_rec.sh, linked by features/setup_game_rec.sh):
 # toggles a gpu-screen-recorder capture of the Steam game's monitor; the
 # i3blocks game_rec block shows a red dot while it runs.
