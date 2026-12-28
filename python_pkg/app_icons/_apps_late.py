@@ -69,11 +69,10 @@ LATE_APPS: Final[tuple[AppIcon, ...]] = (
     ),
     AppIcon(
         key="activity_tracker",
-        repo=_HOME / "src/personal-activity-tracker/phone",
+        repo=_HOME / "src/personal-activity-tracker/app",
         accent="#B8862E",
         glyph="pulse-line",
         icon_name="activity-tracker",
-        # Android only.
-        linux=False,
+        linux=True,
     ),
 )

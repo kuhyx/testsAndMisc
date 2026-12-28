@@ -134,8 +134,8 @@ _EXPECTED: dict[str, tuple[str, str, bool, str, str]] = {
     "activity_tracker": (
         "pulse-line",
         "activity-tracker",
-        False,
-        "src/personal-activity-tracker/phone",
+        True,
+        "src/personal-activity-tracker/app",
         "Activity",
     ),
     "universal_todo": (
