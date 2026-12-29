@@ -71,6 +71,8 @@ STUB
 	printf '#!/bin/bash\necho "${IDLE:-0}"\n' >"$BIN/xprintidle"
 	printf '#!/bin/bash\n[[ -n "${GAME:-}" ]] && echo "0x1 FULLSCREEN"; exit 0\n' >"$BIN/xprop"
 	printf '#!/bin/bash\necho "systemd-run $*" >>"$CALLS"\n' >"$BIN/systemd-run"
+	printf '#!/bin/bash\n[[ -n "${MOBILE:-}" ]] && echo "wlan0 DOWN" || echo "wlan0 UP 192.0.2.7/24"\n' >"$BIN/ip"
+	printf '#!/bin/bash\n[[ "$1" == +%%s && -n "${NOW:-}" ]] && echo "$NOW" || exec /usr/bin/date "$@"\n' >"$BIN/date"
 	chmod +x "$BIN"/*
 	export PATH="$BIN:$PATH"
 
@@ -120,6 +122,31 @@ asked() { grep -q -- '--unit=keepass-merge' "$CALLS"; }
 	sync
 	everywhere old pc
 	run ! asked
+}
+
+@test "a phone on mobile data is asked once in a quarter of an hour" {
+	MOBILE=1 NOW=900000 sync
+	: >"$CALLS"
+	kdbx make "$PHONE_DB" old phone
+	MOBILE=1 NOW=900899 sync
+	run ! grep -q "^adb" "$CALLS"
+	[ "$(kdbx show "$PC")" = old ]
+	MOBILE=1 NOW=900900 sync
+	everywhere old phone
+}
+
+@test "a password saved on the PC reaches a phone on mobile data at once" {
+	MOBILE=1 NOW=900000 sync
+	kdbx make "$PC" old pc
+	MOBILE=1 NOW=900120 sync
+	everywhere old pc
+}
+
+@test "a phone on Wi-Fi is asked each time" {
+	NOW=900000 sync
+	kdbx make "$PHONE_DB" old phone
+	NOW=900120 sync
+	everywhere old phone
 }
 
 @test "nothing changed: nothing is written" {

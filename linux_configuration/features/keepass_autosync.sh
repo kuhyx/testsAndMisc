@@ -2,7 +2,8 @@
 # keepass_autosync.sh — keep the KeePass vault on this computer, in the cloud and
 # on the phone the same, no matter how KeePassXC or KeePassDX was opened. Nobody
 # has to run anything: keepass-autosync.path starts it when the vault is saved,
-# keepass-autosync.timer every two minutes.
+# keepass-autosync.timer every two minutes (a phone without Wi-Fi: every quarter
+# of an hour, see phone_rests).
 #
 # No password is needed. For the cloud and for the phone it remembers the hash
 # both copies had when they were last equal (base_cloud, base_phone):
@@ -118,9 +119,11 @@ side_hash() { # prints the hash, or nothing if there is no file; fails if unknow
 	cloud) remote_hash ;;
 	phone)
 		phone_there || return 2
-		out="$(phone shell "if [ -e $PHONE_DB ]; then sha256sum $PHONE_DB; elif [ -d ${PHONE_DB%/*} ]; then echo none; fi" 2>/dev/null)" || return 2
+		out="$(phone shell "if [ -e $PHONE_DB ]; then sha256sum $PHONE_DB; elif [ -d ${PHONE_DB%/*} ]; then echo none; fi; ip -br addr show wlan0 2>/dev/null | grep -q ' UP ' && echo wifi; true" 2>/dev/null)" || return 2
+		if [[ "$out" == *wifi ]]; then rm -f "$TMP/away"; else : >"$TMP/away"; fi
+		out="${out%wifi}"
+		out="${out%%[[:space:]]*}"
 		[[ -n "$out" ]] || return 2
-		out="${out%% *}"
 		[[ "$out" == none ]] || printf '%s' "$out"
 		;;
 	esac
@@ -146,15 +149,28 @@ side_put() { # side_put <side> <file> <hash it must still have>
 }
 
 # --- one other copy against the vault here -------------------------------------
+# Each look at a phone without Wi-Fi keeps its mobile radio on for some 10 s. So
+# there, with both copies equal and nothing saved here since, one look in each
+# quarter of an hour is enough. A vault saved here still goes to it at once.
+quarter() { echo $(($(date +%s) / 900)); }
+phone_rests() {
+	[[ "$(cat "$STATE_DIR/phone_away" 2>/dev/null)" == "$(quarter)" ]] &&
+		[[ "$(vault_hash)" == "$(cat "$STATE_DIR/base_phone" 2>/dev/null)" ]]
+}
+
 CHANGED=0 CONFLICT=0
 sync_side() {
 	local side="$1" base here there newer have="$TMP/$1.kdbx" here_ok=0 there_ok=0
+	if [[ "$side" == phone ]] && phone_rests; then return 0; fi
 	base="$(cat "$STATE_DIR/base_$side" 2>/dev/null || true)"
 	there="$(side_hash "$side")" || return 0 # offline: the next run tries again
 	here="$(vault_hash)"
 	if [[ "$here" == "$there" ]]; then
 		[[ "$here" == "$base" || -z "$here" ]] || echo "$here" >"$STATE_DIR/base_$side"
 		rm -f "$STATE_DIR"/seen_{here,there,both}_"$side"
+		if [[ "$side" == phone ]]; then
+			if [[ -f "$TMP/away" ]]; then quarter >"$STATE_DIR/phone_away"; else rm -f "$STATE_DIR/phone_away"; fi
+		fi
 		return 0
 	fi
 
