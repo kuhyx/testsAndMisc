@@ -4,6 +4,9 @@ Description=KeePass: look for changes in the cloud and on the phone every two mi
 [Timer]
 OnStartupSec=1min
 OnUnitInactiveSec=2min
+# A phone on mobile data is asked once in each quarter of an hour: at its start,
+# with the other jobs that ask the phone, so its radio wakes once for all.
+OnCalendar=*:0/15
 AccuracySec=10s
 
 [Install]
