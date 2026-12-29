@@ -55,7 +55,7 @@ sealed=(bwrap --ro-bind / / --dev /dev --proc /proc --tmpfs /tmp --tmpfs /run
 check "pytest" "${sealed[@]}" python -m pytest -n 4 -q -p no:sugar
 check "bats" "${sealed[@]}" bash -c 'bats linux_configuration/tests/*.bats'
 for t in i3blocks_gaming_budget i3blocks_leisure_shadow i3blocks_persist_common \
-	i3blocks_shutdown_hint setup_dns_blocker i3blocks_efficiency security_hardening; do
+	i3blocks_shutdown_hint i3blocks_morning_session setup_dns_blocker i3blocks_efficiency security_hardening; do
 	check "test_$t.sh" "${sealed[@]}" timeout 600 bash "linux_configuration/tests/test_$t.sh"
 done
 # A suite with a jail_args file runs inside the coverage jail, the others bare.

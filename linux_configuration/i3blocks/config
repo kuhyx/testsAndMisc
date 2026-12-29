@@ -79,6 +79,15 @@ interval=60
 markup=pango
 
 
+# Steps done and lock time while the morning session runs. signal=13:
+# wake-alarm-strip.service sends RTMIN+13 on each change and at the end; 30 s is
+# only the fallback.
+[morning_session]
+command=~/.config/i3blocks/morning_session.sh
+interval=30
+signal=13
+
+
 # Red dot while game-rec records. signal=12: game-rec sends `pkill -RTMIN+12
 # -x i3blocks` on start/stop/recorder exit; no polling at all.
 [game_rec]

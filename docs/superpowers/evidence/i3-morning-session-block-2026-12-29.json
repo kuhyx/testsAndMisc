@@ -1,0 +1,38 @@
+{
+  "intent": "The morning session's dots and lock time show as a block in the i3 bar instead of a box over the top-right corner of the screen, and the block hides when the session ends.",
+  "scope": [
+    "linux_configuration/i3blocks/morning_session.sh",
+    "linux_configuration/i3blocks/config",
+    "linux_configuration/tests/test_i3blocks_morning_session.sh",
+    "scripts/nightly.sh",
+    "Non-goal: signature, date and cutoff checks stay in wake-alarm (wake_alarm/_session_strip.py)"
+  ],
+  "changes": [
+    "New block [morning_session] (signal 13, 30 s fallback) prints the first line of $XDG_RUNTIME_DIR/wake-alarm-strip/bar, or nothing without that file",
+    "The nightly checks run the new block's test"
+  ],
+  "verification": [
+    {
+      "command": "bash linux_configuration/tests/test_i3blocks_morning_session.sh",
+      "result": "pass",
+      "evidence": "All morning_session block checks passed (shown, hidden, one line, config entry, one execve)"
+    },
+    {
+      "command": "bash linux_configuration/tests/test_i3blocks_efficiency.sh",
+      "result": "pass",
+      "evidence": "All i3blocks efficiency regression tests passed"
+    },
+    {
+      "command": "i3 + i3blocks on Xvfb with wake-alarm's service code and a signed test session",
+      "result": "pass",
+      "evidence": "Screenshots: step 2 dots and time, then step 3 dots, then no block once the session was completed"
+    }
+  ],
+  "risks": [
+    "An i3blocks started before this change does not know the block until i3 restarts"
+  ],
+  "rollback": [
+    "git revert the commit and remove ~/.config/i3blocks/morning_session.sh",
+    "wake-alarm then floats its corner strip again; check that it shows during a session"
+  ]
+}
