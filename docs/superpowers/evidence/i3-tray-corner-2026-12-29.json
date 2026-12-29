@@ -1,0 +1,34 @@
+{
+  "intent": "A click on the last pixel of the screen corner reaches the last tray icon.",
+  "scope": [
+    "linux_configuration/i3/config (bar block)",
+    "linux_configuration/tests/test_i3_install.sh",
+    "Not changed: i3blocks, order of the tray icons"
+  ],
+  "changes": [
+    "tray_padding 0 in the bar block: the default of 2 left a 2 px edge that belongs to the bar, not to the icon",
+    "test_i3_install.sh checks that the installed config keeps it"
+  ],
+  "verification": [
+    {
+      "command": "Xvfb + i3 with this bar block + two yad tray icons, xdotool click on the corner pixel, with the old and the new config",
+      "result": "pass",
+      "evidence": "Old: icon 18x18 at 2 px from the edge, corner click gives no hit (menu closed, and twice with the other icon's menu open). New: icon 22x22 up to the edge, corner click hits; with a menu open the first click closes it, the second hits. A click in the middle of the icon hits in both."
+    },
+    {
+      "command": "Real desktop after i3-msg reload: Steam as the last icon at 6378-6399 x 1418-1439, xdotool click 6399 1439",
+      "result": "pass",
+      "evidence": "Menu closed: a click opens the Steam menu (274x303). Menu open: a click closes it. The next click opens it again."
+    },
+    {
+      "command": "bash linux_configuration/tests/test_i3_install.sh",
+      "result": "pass",
+      "evidence": "PASS: test_i3_install.sh; it fails without the tray_padding line"
+    }
+  ],
+  "risks": ["The tray icons are 22 px instead of 18 px and touch each other"],
+  "rollback": [
+    "Remove the tray_padding line from linux_configuration/i3/config and ~/.config/i3/config, then i3-msg reload",
+    "i3-msg -t get_bar_config bar-0 shows tray_padding 2"
+  ]
+}

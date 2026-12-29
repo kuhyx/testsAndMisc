@@ -300,6 +300,9 @@ client.background       #F8F8F2
 
 bar {
   status_command i3blocks
+  # The last tray icon reaches the screen corner. With the default of 2 the bar
+  # keeps a dead edge there, and a click in the corner does nothing.
+  tray_padding 0
   colors {
     background #282A36
     statusline #F8F8F2

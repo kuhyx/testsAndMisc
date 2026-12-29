@@ -89,6 +89,9 @@ grep -q '^BindsTo=graphical-session.target$' "$HOME_A/.config/systemd/user/i3-se
 	fail "i3-session.target does not pull graphical-session.target up"
 grep -qE '^exec .*systemctl --user start i3-session.target$' "$HOME_A/.config/i3/config" ||
 	fail "the i3 config does not start i3-session.target"
+# Any more padding is a dead edge in the screen corner (5 rage clicks on Steam's icon there).
+grep -qE '^ +tray_padding 0$' "$HOME_A/.config/i3/config" ||
+	fail "the last tray icon does not reach the screen corner"
 # The user is not kuhy on every PC (EliteBook: kuchy), so no home path is fixed.
 ! grep -n '/home/' "$HOME_A/.config/i3/config" || fail "the i3 config names a fixed home folder"
 grep -q '^i3-msg -t get_version' "$CALLS" || fail "the installer did not ask whether i3 runs"
