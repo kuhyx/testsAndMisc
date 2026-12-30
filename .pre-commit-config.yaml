@@ -174,7 +174,9 @@ repos:
     hooks:
       - id: remove-empty-dirs
         name: remove empty directories
-        entry: find . -type d -empty -not -path './.git/*' -delete -print
+        # git's own list skips the ignored folders (.venv, build): a find over the
+        # whole tree read 20,000 folders and took over 6 s on a busy disk.
+        entry: bash -c 'git ls-files -z -o --exclude-standard --directory | xargs -0r -I{} find {} -type d -empty -delete -print'
         language: system
         pass_filenames: false
         always_run: true
