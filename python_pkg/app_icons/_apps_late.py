@@ -75,4 +75,13 @@ LATE_APPS: Final[tuple[AppIcon, ...]] = (
         icon_name="activity-tracker",
         linux=True,
     ),
+    AppIcon(
+        key="watch_app",
+        repo=_HOME / "src/mpv-watch-tracker/app",
+        accent="#B8862E",
+        glyph="play-progress",
+        icon_name="mpv-watch-tracker",
+        # The PC shows the web build; its deploy installs the SVG by itself.
+        linux=False,
+    ),
 )

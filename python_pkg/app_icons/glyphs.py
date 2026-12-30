@@ -33,6 +33,7 @@ from python_pkg.app_icons._glyph_art_archive import _THEATRE_MASK, _TOMATO_TIMER
 from python_pkg.app_icons._glyph_art_code import (
     _CODE_BRACKETS,
     _DOCUMENT_SPLIT,
+    _PLAY_PROGRESS,
     _SCREEN_TICK_PLAY,
     _SQUARE_TICK,
     _TRAY_TICK,
@@ -212,6 +213,7 @@ GLYPHS: Final[dict[str, Glyph]] = {
         ),
         Glyph("square-tick", "Rounded square holding a tick", _SQUARE_TICK),
         Glyph("tray-tick", "Open tray with a tick dropping in", _TRAY_TICK),
+        Glyph("play-progress", "Play triangle over a progress bar", _PLAY_PROGRESS),
         Glyph("theatre-mask", "Smiling theatre mask", _THEATRE_MASK),
         Glyph("tomato-timer", "Tomato with clock hands cut out", _TOMATO_TIMER),
         Glyph("film-down", "Film frame with a down arrow cut out", _FILM_DOWN),

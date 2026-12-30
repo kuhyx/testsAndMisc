@@ -1,0 +1,33 @@
+{
+  "intent": "mpv-watch-tracker's app gets an icon of the shared family and a launcher name that meets the name rules.",
+  "scope": [
+    "python_pkg/app_icons: one glyph, one registry entry, one label, their tests",
+    "Non-goal: the other glyphs and the drawing code stay as they are"
+  ],
+  "changes": [
+    "New glyph play-progress: a play triangle over a progress bar with a knob",
+    "New registry entry watch_app for ~/src/mpv-watch-tracker/app",
+    "Provisional launcher name Watched, until kuhy picks one"
+  ],
+  "verification": [
+    {
+      "command": "python -m pytest -q python_pkg/app_icons",
+      "result": "pass",
+      "evidence": "362 passed in 39.45s"
+    },
+    {
+      "command": "icon_qa.py ~/.cache/watch-app-icon-mpv/app",
+      "result": "pass",
+      "evidence": "bw IoU 0.990, px48 2 blobs/0 holes at both sizes, px16 ratio 0.97, bg 3.24:1 and 6.49:1, accent and svg pass"
+    },
+    {
+      "command": "python -m python_pkg.app_icons preview --app watch_app",
+      "result": "pass",
+      "evidence": "Looked at the sheet: triangle, bar and knob are apart at full size, round mask and 48dp; smallest measured gap 93px, minimum 36px"
+    }
+  ],
+  "risks": [
+    "kuhy may pick another name: then labels.py, its test and the app's label change together"
+  ],
+  "rollback": ["Revert this commit", "Run the python_pkg/app_icons tests"]
+}

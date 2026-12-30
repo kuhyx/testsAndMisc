@@ -145,6 +145,13 @@ _EXPECTED: dict[str, tuple[str, str, bool, str, str]] = {
         "src/universal-todo-lock/app",
         "Tasks",
     ),
+    "watch_app": (
+        "play-progress",
+        "mpv-watch-tracker",
+        False,
+        "src/mpv-watch-tracker/app",
+        "Watched",
+    ),
 }
 
 
@@ -203,6 +210,7 @@ class TestLateAppEntries:
         ("glass-tick", 0, 2),  # rim to the tick, tick to the base
         ("glass-tick", 1, 2),  # left wall to the tick, tick to right wall
         ("tray-tick", 0, 1),  # tick to the tray floor
+        ("play-progress", 0, 1),  # triangle to the bar
         ("envelope", 0, 2),  # top wall to the flap, flap to bottom wall
         ("lens-keyhole", 0, 2),  # rim to the keyhole, keyhole to rim
         ("lens-keyhole", 1, 2),

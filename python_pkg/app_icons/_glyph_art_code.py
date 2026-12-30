@@ -72,3 +72,14 @@ _TRAY_TICK = """\
     <path d="M 216 560 L 216 736 A 72 72 0 0 0 288 808 L 736 808 \
 A 72 72 0 0 0 808 736 L 808 560"/>
     <path d="M 352 424 L 484 556 L 724 264"/>"""
+
+# A play triangle over a progress bar -- mpv-watch-tracker, which notes how much
+# of each video was played: the video, and how far it got.
+#
+# Geometry: triangle (392,232), (392,584), (696,408), its corners rounded by the
+# stroke; bar x=232..792 at y=776 with a filled knob r=92 at x=596. The knob's
+# top is 64px of ink gap under the triangle's foot.
+_PLAY_PROGRESS = """\
+    <path fill="{{ACCENT}}" d="M 392 232 L 392 584 L 696 408 Z"/>
+    <path d="M 232 776 L 792 776"/>
+    <circle fill="{{ACCENT}}" stroke="none" cx="596" cy="776" r="92"/>"""
