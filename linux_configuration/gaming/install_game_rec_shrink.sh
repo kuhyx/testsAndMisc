@@ -13,12 +13,23 @@ Description=Re-encode week-old screen recordings to small AV1 files
 
 [Service]
 Type=exec
+Slice=idle.slice
 ExecStart=/usr/bin/python3 $src %h/media/videos
 Environment=SVT_LOG=1
 Nice=19
 CPUWeight=idle
 IOSchedulingClass=idle
 MemoryMax=6G
+UNIT
+# CPUWeight=idle on the service alone only ranks it inside app.slice, and all of
+# app.slice outranks the builds. A slice beside them takes what they leave.
+cat >"$units/idle.slice" <<'UNIT'
+[Unit]
+Description=Jobs that take only the CPU and disk time nothing else wants
+
+[Slice]
+CPUWeight=idle
+IOWeight=1
 UNIT
 cat >"$units/game-rec-shrink.timer" <<'UNIT'
 [Unit]

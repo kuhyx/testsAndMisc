@@ -11,7 +11,8 @@
     "The original goes only after the new file has the same tracks and length and is smaller",
     "A name with .keep. stays; a file that fails is marked and stays",
     "The installer writes a user service (idle CPU and disk) and a nightly timer (03:10)",
-    "The frame rate is halved before the scaling, not after it: the scaler no longer works on frames that are thrown away"
+    "The frame rate is halved before the scaling, not after it: the scaler no longer works on frames that are thrown away",
+    "The job runs in its own idle.slice beside app.slice: with the idle weight on the service alone, all of app.slice still outranked the builds"
   ],
   "verification": [
     {

@@ -127,3 +127,19 @@ def test_a_broken_file_and_one_without_a_picture_stay(
     assert "ffprobe failed" in out
     assert "no video track" in out
     assert not os.listxattr(video)
+
+
+def test_the_installer_puts_the_job_where_every_build_outranks_it(
+    tmp_path: Path,
+) -> None:
+    """An idle weight on the service alone would rank it only inside app.slice."""
+    stub = tmp_path / "bin" / "systemctl"
+    stub.parent.mkdir()
+    stub.write_text("#!/bin/sh\n")
+    stub.chmod(0o755)
+    installer = Path(grs.__file__).with_name("install_game_rec_shrink.sh")
+    env = {"HOME": str(tmp_path), "PATH": f"{stub.parent}:{os.environ['PATH']}"}
+    subprocess.run(("/bin/bash", str(installer)), env=env, check=True)
+    units = tmp_path / ".config" / "systemd" / "user"
+    assert "\nSlice=idle.slice\n" in (units / "game-rec-shrink.service").read_text()
+    assert "\nCPUWeight=idle\nIOWeight=1\n" in (units / "idle.slice").read_text()
