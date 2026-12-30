@@ -80,10 +80,6 @@ function refreshList() {
   [...$("pick").options].forEach((option, i) => {
     option.textContent = `${i + 1}. ${label(drills[i])}`;
   });
-  [...$("list").querySelectorAll("button")].forEach((button, i) => {
-    button.textContent = label(drills[i]);
-    button.setAttribute("aria-current", String(i === current));
-  });
 }
 
 function show(index) {
@@ -230,12 +226,6 @@ $("pick").addEventListener("change", () => choose(Number($("pick").value)));
 drills = await (await fetch("drills.json")).json();
 drills.forEach((drill, i) => {
   $("pick").add(new Option(drill.title, String(i)));
-  const button = el("button");
-  button.type = "button";
-  button.addEventListener("click", () => choose(i));
-  const li = el("li");
-  li.append(button);
-  $("list").append(li);
 });
 const last = drills.findIndex((d) => d.id === store.get("current"));
 show(Math.max(last, 0));
