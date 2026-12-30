@@ -60,18 +60,7 @@ h1{font-size:clamp(28px,4.4vw,42px);line-height:1.08;letter-spacing:-.02em;
   font-weight:700;margin:0 0 12px;text-wrap:balance;max-width:20ch;}
 .lede{font-size:17px;color:var(--ink-soft);margin:0;max-width:64ch;}
 .lede b{color:var(--ink);font-weight:600;}
-
-/* ---- verdict banner ---- */
-/* one-look: a finished note of 17 July 2026, kept as it was read */
-.banner{margin:28px 0 30px;padding:20px 22px;border-radius:14px;
-  background:var(--panel);border:1px solid var(--line);
-  border-left:4px solid var(--signal);box-shadow:var(--shadow);
-  display:flex;gap:18px;align-items:flex-start;}
-.banner .k{font-family:var(--mono);font-size:12px;letter-spacing:.14em;
-  text-transform:uppercase;color:var(--signal-ink);font-weight:600;
-  white-space:nowrap;padding-top:2px;}
-.banner p{margin:0;color:var(--ink-soft);font-size:14.5px;}
-.banner p b{color:var(--ink);font-weight:600;}
+.lede + .lede{margin:20px 0 30px;}
 
 /* ---- stat tiles ---- */
 .stats{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin:0 0 40px;}
@@ -156,7 +145,6 @@ footer code{font-family:var(--mono);font-size:11.5px;background:var(--panel-2);
 
 @media (max-width:720px){
   .stats{grid-template-columns:repeat(2,1fr);}
-  .banner{flex-direction:column;gap:8px;}
   .row{grid-template-columns:1fr;gap:3px;}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
