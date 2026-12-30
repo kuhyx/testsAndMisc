@@ -1,0 +1,34 @@
+{
+  "intent": "Screen recordings no longer fill the disk (95 GB on 2026-12-30): a week-old one becomes a small AV1 file at the same place.",
+  "scope": [
+    "linux_configuration/gaming/game_rec_shrink.py",
+    "linux_configuration/gaming/install_game_rec_shrink.sh",
+    "linux_configuration/tests/test_game_rec_shrink.py",
+    "Non-goal: the recorders themselves; a new recording keeps its full quality for 7 days"
+  ],
+  "changes": [
+    "recordings/ becomes 1080p30 AV1 at CRF 45, cs2/ 720p30 at CRF 50; all audio tracks, the timeline, name and mtime stay",
+    "The original goes only after the new file has the same tracks and length and is smaller",
+    "A name with .keep. stays; a file that fails is marked and stays",
+    "The installer writes a user service (idle CPU and disk) and a nightly timer (03:10)"
+  ],
+  "verification": [
+    {
+      "command": "pytest linux_configuration/tests/test_game_rec_shrink.py --cov=game_rec_shrink --cov-branch",
+      "result": "pass",
+      "evidence": "7 passed, 100% of 94 statements and 24 branches, on real small videos"
+    },
+    {
+      "command": "30 s samples of four recordings at CRF 38, 45 and 50",
+      "result": "pass",
+      "evidence": "CRF 45: 16, 14 and 11 times smaller, SSIM 0.91 to 0.95 against the source at 1080p30; looked at a frame side by side; cs2 at 720p CRF 50: 3.8 times"
+    }
+  ],
+  "risks": [
+    "The full 4K60 quality is gone after 7 days (kuhy asked for at least 10 times less)"
+  ],
+  "rollback": [
+    "systemctl --user disable --now game-rec-shrink.timer; rm the two units; git revert",
+    "An encoded original does not come back"
+  ]
+}
