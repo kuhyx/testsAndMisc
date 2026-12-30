@@ -1,0 +1,34 @@
+{
+  "intent": "~/data/claude-scratch no longer grows without end (96 GB on 2026-12-30): big folders nobody changed for 7 days go every day.",
+  "scope": [
+    "linux_configuration/fixes/claude_scratch_sweep.py",
+    "linux_configuration/fixes/install_claude_scratch_sweep.sh",
+    "linux_configuration/tests/test_claude_scratch_sweep.py",
+    "Non-goal: files under 20 MB, and folders marked with a .keep file"
+  ],
+  "changes": [
+    "claude_scratch_sweep.py deletes files and folders of 20 MB or more, one or two levels deep, that were idle for 7 days and that no process names",
+    "Commits, stashes and changed files that exist only in a git tree are saved first, as a git bundle in saved-work/<date>/",
+    "A unit whose git work cannot be saved, or whose repo a worktree elsewhere needs, stays",
+    "The installer writes a user service and a daily timer (05:20) and enables it"
+  ],
+  "verification": [
+    {
+      "command": "pytest linux_configuration/tests/test_claude_scratch_sweep.py --cov=claude_scratch_sweep --cov-branch",
+      "result": "pass",
+      "evidence": "16 passed, 100% coverage"
+    },
+    {
+      "command": "claude_scratch_sweep.py --days 2 ~/data/claude-scratch",
+      "result": "pass",
+      "evidence": "removed 297 folders and files, 85866 MB; saved the work of 230 git trees (272 MB); 6 .keep folders stayed; 96 GB became 18 GB"
+    }
+  ],
+  "risks": [
+    "A project that rests for over 7 days loses its clones and builds there; its git work is in saved-work, its untracked files over 10 MB are only listed"
+  ],
+  "rollback": [
+    "systemctl --user disable --now claude-scratch-sweep.timer; rm the two units; git revert",
+    "git clone saved-work/<date>/<name>.bundle brings a deleted git tree back"
+  ]
+}
