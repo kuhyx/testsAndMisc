@@ -8,9 +8,9 @@
 }
 #colors span {
   display: inline-flex;
-  gap: 2px;
+  align-items: center;
+  gap: 4px;
 }
-/* one-look: the shared set has no colour well; this one takes the field's frame */
 #results {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));

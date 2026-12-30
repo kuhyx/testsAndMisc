@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { DEFAULTS, fill, problem } from "./image.js";
+import { COLORS, DEFAULTS, choices, fill, problem } from "./image.js";
 
 test("the command-line rules apply", () => {
   assert.equal(problem(DEFAULTS), "");
@@ -10,6 +10,14 @@ test("the command-line rules apply", () => {
   assert.match(problem({ ...DEFAULTS, count: 0 }), /Number/);
   assert.match(problem({ ...DEFAULTS, quality: 101 }), /Quality/);
   assert.match(problem({ ...DEFAULTS, colors: [] }), /colour/);
+});
+
+test("a colour is picked by name, and an old one stays", () => {
+  const names = Object.keys(COLORS);
+  for (const color of DEFAULTS.colors)
+    assert.deepEqual(choices(color), Object.entries(COLORS));
+  assert.deepEqual(choices("#123456")[0], ["#123456", "#123456"]);
+  assert.equal(choices("#123456").length, names.length + 1);
 });
 
 test("pixels are filled in whole blocks", () => {

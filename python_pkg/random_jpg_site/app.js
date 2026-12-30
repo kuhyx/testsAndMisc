@@ -1,4 +1,4 @@
-import { DEFAULTS, fill, problem } from "./image.js";
+import { COLORS, DEFAULTS, choices, fill, problem } from "./image.js";
 
 const KEY = "settings";
 const NUMBERS = ["count", "size", "block", "quality"];
@@ -19,12 +19,18 @@ function drawColors() {
   byId("colors").replaceChildren(
     ...colors.map((color, index) => {
       const item = document.createElement("span");
-      const input = document.createElement("input");
-      input.type = "color";
-      input.value = color;
-      input.ariaLabel = `Colour ${index + 1}`;
-      input.addEventListener("change", () => {
-        colors[index] = input.value;
+      const dot = document.createElement("i");
+      dot.className = "dot";
+      dot.style.setProperty("--tone", color);
+      const menu = document.createElement("select");
+      menu.append(
+        ...choices(color).map(([name, code]) => new Option(name, code)),
+      );
+      menu.value = color;
+      menu.ariaLabel = `Colour ${index + 1}`;
+      menu.addEventListener("change", () => {
+        colors[index] = menu.value;
+        dot.style.setProperty("--tone", menu.value);
         save();
       });
       const remove = document.createElement("button");
@@ -37,7 +43,7 @@ function drawColors() {
         drawColors();
         save();
       });
-      item.append(input, remove);
+      item.append(dot, menu, remove);
       return item;
     }),
   );
@@ -99,7 +105,8 @@ async function generate() {
 apply(JSON.parse(localStorage.getItem(KEY) ?? "null") ?? DEFAULTS);
 for (const id of NUMBERS) byId(id).addEventListener("change", save);
 byId("add").addEventListener("click", () => {
-  colors.push(`#${random(0x1000000).toString(16).padStart(6, "0")}`);
+  const codes = Object.values(COLORS);
+  colors.push(codes[random(codes.length)]);
   drawColors();
   save();
 });

@@ -1,6 +1,20 @@
 // The rules and the pixel fill of random_jpg/generate_jpeg.py.
 export const MAX_IMAGE_SIZE = 1000;
 export const MAX_IMAGES = 20;
+export const COLORS = {
+  Red: "#ff3333",
+  Orange: "#ff5733",
+  Yellow: "#f3ff33",
+  Green: "#33ff57",
+  Cyan: "#33fff6",
+  Blue: "#3357ff",
+  Purple: "#8a33ff",
+  Pink: "#ff33f6",
+  Brown: "#8b5a2b",
+  White: "#ffffff",
+  Grey: "#808080",
+  Black: "#000000",
+};
 export const DEFAULTS = {
   count: 1,
   size: 1000,
@@ -8,6 +22,12 @@ export const DEFAULTS = {
   quality: 100,
   colors: ["#ff5733", "#33ff57", "#3357ff", "#f3ff33", "#ff33f6", "#33fff6"],
 };
+
+// The menu for one colour. One saved before the menu keeps its own code.
+export const choices = (color) =>
+  Object.values(COLORS).includes(color)
+    ? Object.entries(COLORS)
+    : [[color, color], ...Object.entries(COLORS)];
 
 export function problem({ count, size, block, quality, colors }) {
   const whole = (value, low, high) =>
