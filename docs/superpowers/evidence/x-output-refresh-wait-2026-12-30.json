@@ -1,0 +1,37 @@
+{
+  "intent": "The refresh of the other monitors after a DisplayPort plug-in also happens at boot, and leaves every i3 workspace on its screen.",
+  "scope": [
+    "linux_configuration/fixes/x_output_refresh.sh",
+    "linux_configuration/tests/test_x_output_refresh.bats (new)",
+    "Non-goal: when nouveau_edid_pin.sh starts the refresh stays as it is"
+  ],
+  "changes": [
+    "Waits up to 60 tries, 1 s apart, until X answers, then 5 s more for the session's layout script. Before, it ran once and ended with \"Can't open display :0\" (2026-12-30 15:29 and 16:27 boots).",
+    "Remembers the workspaces of the screen and the focused one, and puts them back after the off/on. i3 had left workspace 2 on the other screen."
+  ],
+  "verification": [
+    {
+      "command": "bats linux_configuration/tests/test_x_output_refresh.bats",
+      "result": "pass",
+      "evidence": "5 of 5 ok"
+    },
+    {
+      "command": "sudo systemd-run --wait --pipe --uid=kuhy ... /usr/local/bin/x-output-refresh DP-1 (kernel 7.3.9, before the workspace part was added)",
+      "result": "pass",
+      "evidence": "HDMI-1 off/on as 2560x1440@143.98 +3840+0, exit 0, no kernel messages; it moved workspace 2 to DP-1, which led to the second change"
+    },
+    {
+      "command": "The script with real i3 on Xvfb (fake-outputs) and an xrandr stub that moves the workspaces away on --off",
+      "result": "pass",
+      "evidence": "Workspaces 1, 2, 5: same output, visible and focused values before and after, with the focus on either screen"
+    }
+  ],
+  "risks": [
+    "The wait at a real boot and the workspace part on the real monitors have not run yet; the next boot is the first time",
+    "If the login takes longer than about 60 s the refresh is still lost, as before"
+  ],
+  "rollback": [
+    "git revert this commit, then sudo install -m755 linux_configuration/fixes/x_output_refresh.sh /usr/local/bin/x-output-refresh",
+    "Check: xrandr shows both screens with their modes"
+  ]
+}
