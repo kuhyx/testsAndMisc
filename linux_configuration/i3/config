@@ -133,7 +133,7 @@ popup_during_fullscreen smart
 # picks the place. $mod+p shows and hides it.
 assign [class="^KeePassXC$"] output nonprimary
 for_window [class="^KeePassXC$"] floating enable, exec --no-startup-id $HOME/src/system-maintenance/bin/keepassxc_toggle.py place
-bindsym $mod+p exec --no-startup-id $HOME/src/system-maintenance/bin/keepassxc_toggle.py toggle
+bindsym $mod+p exec --no-startup-id $HOME/src/system-maintenance/bin/keepassxc_key.sh
 
 # game recorder (gaming/game_rec.sh, linked by features/setup_game_rec.sh):
 # toggles a gpu-screen-recorder capture of the Steam game's monitor; the
