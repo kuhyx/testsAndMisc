@@ -80,7 +80,8 @@ def probe(video: Path) -> Info:
 
 def encode(video: Path, part: Path, profile: Profile) -> None:
     """Write the small version of ``video`` to ``part``."""
-    picture = f"scale=-2:'min({profile.height},ih)',fps=30"
+    # fps first: half of the 60 fps frames go before the scaler sees them
+    picture = f"fps=30,scale=-2:'min({profile.height},ih)'"
     _run(
         *("ffmpeg", "-v", "error", "-nostdin", "-y", "-i", str(video), "-map", "0"),
         *("-vf", picture, "-c:v", "libsvtav1", "-preset", "8"),

@@ -10,7 +10,8 @@
     "recordings/ becomes 1080p30 AV1 at CRF 45, cs2/ 720p30 at CRF 50; all audio tracks, the timeline, name and mtime stay",
     "The original goes only after the new file has the same tracks and length and is smaller",
     "A name with .keep. stays; a file that fails is marked and stays",
-    "The installer writes a user service (idle CPU and disk) and a nightly timer (03:10)"
+    "The installer writes a user service (idle CPU and disk) and a nightly timer (03:10)",
+    "The frame rate is halved before the scaling, not after it: the scaler no longer works on frames that are thrown away"
   ],
   "verification": [
     {
@@ -22,6 +23,11 @@
       "command": "30 s samples of four recordings at CRF 38, 45 and 50",
       "result": "pass",
       "evidence": "CRF 45: 16, 14 and 11 times smaller, SSIM 0.91 to 0.95 against the source at 1080p30; looked at a frame side by side; cs2 at 720p CRF 50: 3.8 times"
+    },
+    {
+      "command": "ffmpeg -f md5 of the filtered frames, old and new filter order, and CPU time of the whole encode, 20 s of three 4K recordings",
+      "result": "pass",
+      "evidence": "same MD5 in all three; CPU 85.8 to 80.0 s, 114.4 to 110.6 s, 8.3 to 7.1 s. Preset 10 needs 60.0 s and 82.4 s but loses 0.01 SSIM: not taken, the original goes"
     }
   ],
   "risks": [
