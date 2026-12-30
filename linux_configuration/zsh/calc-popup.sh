@@ -16,11 +16,18 @@ SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 readonly SCRATCH_ZDOTDIR="${SCRIPT_DIR}/scratchpad"
 
 if ! command -v terminator >/dev/null 2>&1; then
-    echo "calc-popup: terminator not found" >&2
-    exit 1
+	echo "calc-popup: terminator not found" >&2
+	exit 1
+fi
+
+# terminator-fast (repo system-maintenance) shows the same window in 60 ms; a
+# whole Terminator needs 250-480 ms.
+readonly FAST="$HOME/.local/bin/terminator-fast"
+if [[ -x $FAST ]]; then
+	exec "$FAST" --popup calc calc 820x220 env "ZDOTDIR=${SCRATCH_ZDOTDIR}" zsh -i
 fi
 
 # --geometry is in pixels for terminator; set the size here (reliably, before
 # the window maps) so i3 only has to float + center it.
 exec terminator -u --role=calc -T calc --geometry=820x220 \
-    -e "env ZDOTDIR='${SCRATCH_ZDOTDIR}' zsh -i"
+	-e "env ZDOTDIR='${SCRATCH_ZDOTDIR}' zsh -i"
