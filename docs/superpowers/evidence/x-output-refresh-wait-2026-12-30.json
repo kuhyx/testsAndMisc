@@ -1,24 +1,29 @@
 {
-  "intent": "The refresh of the other monitors after a DisplayPort plug-in also happens at boot, and leaves every i3 workspace on its screen.",
+  "intent": "The refresh of the other monitors after a DisplayPort plug-in leaves every i3 workspace on its screen, and does nothing at boot, where monitor_autoconfig.py sets the screens.",
   "scope": [
     "linux_configuration/fixes/x_output_refresh.sh",
     "linux_configuration/tests/test_x_output_refresh.bats (new)",
     "Non-goal: when nouveau_edid_pin.sh starts the refresh stays as it is"
   ],
   "changes": [
-    "Waits up to 60 tries, 1 s apart, until X answers, then 5 s more for the session's layout script. Before, it ran once and ended with \"Can't open display :0\" (2026-12-30 15:29 and 16:27 boots).",
+    "When X takes no login yet it says so and exits 0. The first version of today (110a37c0) waited for X instead; at boot that would turn HDMI-1 off during monitor_autoconfig's 15 s question.",
     "Remembers the workspaces of the screen and the focused one, and puts them back after the off/on. i3 had left workspace 2 on the other screen."
   ],
   "verification": [
     {
       "command": "bats linux_configuration/tests/test_x_output_refresh.bats",
       "result": "pass",
-      "evidence": "5 of 5 ok"
+      "evidence": "4 of 4 ok"
     },
     {
-      "command": "sudo systemd-run --wait --pipe --uid=kuhy ... /usr/local/bin/x-output-refresh DP-1 (kernel 7.3.9, before the workspace part was added)",
+      "command": "The installed script on the real monitors (110a37c0, same refresh code), 16:33",
       "result": "pass",
-      "evidence": "HDMI-1 off/on as 2560x1440@143.98 +3840+0, exit 0, no kernel messages; it moved workspace 2 to DP-1, which led to the second change"
+      "evidence": "HDMI-1 off/on, exit 0; workspaces 1 and 3 and the focus as before; no kernel messages. monitor_autoconfig asked again, got no answer in 15 s and went from 143.98 to 120 Hz."
+    },
+    {
+      "command": "journalctl --user -b -u monitor-autoconfig",
+      "result": "pass",
+      "evidence": "16:27:11 applied both screens at login, 16:27:27 verified HDMI-1 2560x1440@143.98, with the boot refresh lost: the boot does not need it"
     },
     {
       "command": "The script with real i3 on Xvfb (fake-outputs) and an xrandr stub that moves the workspaces away on --off",
@@ -27,8 +32,7 @@
     }
   ],
   "risks": [
-    "The wait at a real boot and the workspace part on the real monitors have not run yet; the next boot is the first time",
-    "If the login takes longer than about 60 s the refresh is still lost, as before"
+    "After a real DisplayPort plug-in monitor_autoconfig still asks on the HDMI screen; no answer in 15 s means a slower rate until it restarts"
   ],
   "rollback": [
     "git revert this commit, then sudo install -m755 linux_configuration/fixes/x_output_refresh.sh /usr/local/bin/x-output-refresh",

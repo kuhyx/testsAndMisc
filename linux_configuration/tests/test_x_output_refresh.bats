@@ -9,12 +9,11 @@ bats_require_minimum_version 1.5.0
 setup() {
 	SCRIPT="$(cd -- "$(dirname -- "$BATS_TEST_FILENAME")/.." && pwd)/fixes/x_output_refresh.sh"
 	export T="$BATS_TEST_TMPDIR"
-	export XOR_TRIES=6 XOR_POLL=0 XOR_SETTLE=0 XOR_I3_WAIT=0
+	export XOR_I3_WAIT=0
 	cat >"$T/xrandr" <<'STUB'
 #!/bin/bash
 [[ $1 == --query ]] || { echo "$*" >>"$T/calls"; exit 0; }
-echo x >>"$T/queries"
-(($(wc -l <"$T/queries") <= FAILS)) && { echo "Can't open display :0" >&2; exit 1; }
+((NO_X)) && { echo "Can't open display :0" >&2; exit 1; }
 cat <<'OUT'
 HDMI-1 connected 2560x1440+3840+0 (normal) 597mm x 336mm
    2560x1440     59.95 + 143.98*  120.00
@@ -32,19 +31,14 @@ STUB
 }
 
 @test "X is up: every output but the skipped one goes off and back on" {
-	FAILS=0 run -0 bash "$SCRIPT" DP-1
+	NO_X=0 run -0 bash "$SCRIPT" DP-1
 	[ "$(cat "$T/calls")" = "--output HDMI-1 --off
 --output HDMI-1 --mode 2560x1440 --rate 143.98 --pos 3840x0" ]
 }
 
-@test "X refuses the first tries, as at boot: the refresh still happens" {
-	FAILS=3 run -0 bash "$SCRIPT" DP-1
-	grep -q -- "--output HDMI-1 --mode 2560x1440 --rate 143.98" "$T/calls"
-}
-
-@test "X never answers: it fails and touches no output" {
-	FAILS=99 run -1 bash "$SCRIPT" DP-1
-	[[ $output == *"not reachable after 6 tries"* ]]
+@test "X takes no login yet, as at boot: it ends well and touches no output" {
+	NO_X=1 run -0 bash "$SCRIPT" DP-1
+	[[ $output == *"nothing to re-set"* ]]
 	[ ! -e "$T/calls" ]
 }
 
@@ -54,13 +48,13 @@ STUB
  {"name": "2", "output": "HDMI-1", "visible": true, "focused": false},
  {"name": "10: web", "output": "HDMI-1", "visible": false, "focused": false}]
 JSON
-	FAILS=0 run -0 bash "$SCRIPT" DP-1
+	NO_X=0 run -0 bash "$SCRIPT" DP-1
 	[ "$(cat "$T/i3calls")" = 'workspace --no-auto-back-and-forth "10: web"; move workspace to output HDMI-1
 workspace --no-auto-back-and-forth "2"; move workspace to output HDMI-1
 workspace --no-auto-back-and-forth "1"' ]
 }
 
 @test "without i3 answering it sends i3 nothing" {
-	FAILS=0 run -0 bash "$SCRIPT" DP-1
+	NO_X=0 run -0 bash "$SCRIPT" DP-1
 	[ ! -e "$T/i3calls" ]
 }

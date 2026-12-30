@@ -11,15 +11,13 @@ set -uo pipefail
 skip="${1:-}"
 export DISPLAY="${DISPLAY:-:0}"
 
-# At boot this can start before X takes the user's login ("Can't open display :0" on 2026-12-30,
-# the refresh was lost): wait for X, then let the session's own layout script finish first.
-tries="${XOR_TRIES:-60}"
-waited=0
-until xrandr --query >/dev/null 2>&1; do
-	((++waited >= tries)) && echo "x-output-refresh: X on $DISPLAY not reachable after $tries tries" >&2 && exit 1
-	sleep "${XOR_POLL:-1}"
-done
-((waited)) && sleep "${XOR_SETTLE:-5}"
+# At boot this can start before X takes the user's login. Then there is nothing to re-set:
+# monitor_autoconfig.py sets every screen at login and asks on the HDMI one if it shows. An
+# off/on during that question would only make it miss the answer and drop to a slower rate.
+if ! xrandr --query >/dev/null 2>&1; then
+	echo "x-output-refresh: X on $DISPLAY takes no login yet, nothing to re-set"
+	exit 0
+fi
 
 # i3 moves the workspaces of a screen that goes off to another one and leaves them there.
 workspaces() { i3-msg -t get_workspaces 2>/dev/null | jq -r "$1" 2>/dev/null; }
