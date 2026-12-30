@@ -100,7 +100,23 @@ phase_again() {
 		test "$(grep 'DRIFT$' <<<"$out")" = "$(grep 'still in RAM' <<<"$out")"
 }
 
+# The images were checked, and both mounts waited for that.
+check_checked() {
+	local done_at mount at
+	journalctl -b -u tmp-images-check.service --no-pager -o cat
+	check "both images were checked at this start" test 2 = \
+		"$(journalctl -b -u tmp-images-check.service --no-pager -o cat | grep -cE '^(tmp|disktmp): (clean|recovering journal)')"
+	done_at="$(systemctl show -P InactiveEnterTimestampMonotonic tmp-images-check.service)"
+	for mount in tmp.mount var-disktmp.mount; do
+		at="$(systemctl show -P InactiveExitTimestampMonotonic "$mount")"
+		check "${mount} came after the check" test "$done_at" -gt 0 -a "$at" -ge "$done_at"
+	done
+	check "/tmp has nobarrier" grep -q nobarrier <<<"$(findmnt -no OPTIONS /tmp)"
+	check "/var/disktmp has nobarrier" grep -q nobarrier <<<"$(findmnt -no OPTIONS /var/disktmp)"
+}
+
 phase_rebooted() {
+	check_checked
 	findmnt /tmp
 	df -h /tmp
 	check "/tmp is an ext4 loop mount" \
@@ -127,6 +143,7 @@ phase_rebooted() {
 }
 
 phase_kept() {
+	check_checked
 	check "/tmp is ext4" test "$(fstype /tmp)" = ext4
 	check "the restart kept the file" grep -qx hello "$CANARY"
 	check "the restart kept the directory" test -d /tmp/vmbox-dir/sub

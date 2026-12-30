@@ -7,7 +7,9 @@
 #    the sockets of X and tmux are in it.
 # 2. /etc/tmpfiles.d/{tmp,disktmp}.conf: files stay over a restart and go after
 #    10 days (tmp_sweep.py cleans /tmp sooner).
-# 3. The old tmp.mount.d/size.conf (a size for /tmp in RAM) is removed.
+# 3. tmp-images-check.service checks both images before they are mounted: they
+#    use nobarrier, so a power cut can leave errors in them.
+# 4. The old tmp.mount.d/size.conf (a size for /tmp in RAM) is removed.
 #
 # Idempotent: a second run changes nothing and says so.
 # ============================================================================
@@ -17,7 +19,7 @@ SCRIPT_DIR="$(dirname "$(readlink -f "$0")")"
 readonly SCRIPT_DIR
 SCRIPT_NAME="$(basename "$0")"
 readonly SCRIPT_NAME
-readonly REQUIRED_TOOLS=(findmnt stat mount systemctl truncate mkfs.ext4 blkid numfmt awk)
+readonly REQUIRED_TOOLS=(findmnt stat mount systemctl truncate mkfs.ext4 e2fsck losetup blkid numfmt awk)
 
 # shellcheck source=lib/tmp_space.sh
 source "${SCRIPT_DIR}/lib/tmp_space.sh"

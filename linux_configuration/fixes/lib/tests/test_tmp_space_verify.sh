@@ -48,6 +48,8 @@ drift_after "no mount" "not mounted" rm "$(_ts_fstype_fixture "${DISKTMP_MOUNT}"
 drift_after "wrong mode" "mode 755" chmod 755 "${TMP_MOUNT_POINT}"
 drift_after "wrong size" "32G image" /usr/bin/truncate -s 32G "${DISKTMP_IMAGE_DIR}/tmp.img"
 drift_after "no fstab line" "line in" sed -i '/tmp.img/d' "${FSTAB_FILE}"
+drift_after "no check before the mount" "check.conf" rm "${DISKTMP_DROPIN_DIR}/check.conf"
+drift_after "no check unit" "check.service" rm "${TMP_IMAGES_CHECK_UNIT}"
 drift_after "no tmpfiles entry" "tmp.conf" rm "${TMPFILES_CONF_DIR}/tmp.conf"
 
 echo

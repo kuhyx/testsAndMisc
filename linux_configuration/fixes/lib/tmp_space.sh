@@ -13,6 +13,8 @@
 # tmp_sweep.py must see when a file was last read.
 
 TS_DROPIN_DIR="${TMP_MOUNT_DROPIN_DIR:-/etc/systemd/system/tmp.mount.d}"
+TS_DISK_DROPIN_DIR="${DISKTMP_DROPIN_DIR:-/etc/systemd/system/var-disktmp.mount.d}"
+TS_CHECK_UNIT="${TMP_IMAGES_CHECK_UNIT:-/etc/systemd/system/tmp-images-check.service}"
 TS_FSTAB="${FSTAB_FILE:-/etc/fstab}"
 TS_TMPFILES_DIR="${TMPFILES_CONF_DIR:-/etc/tmpfiles.d}"
 TS_IMAGE_DIR="${DISKTMP_IMAGE_DIR:-/var/lib/disktmp}"
@@ -34,8 +36,13 @@ ts_human() { numfmt --to=iec "$1"; }
 # ordering before systemd-tmpfiles-setup: in the vmbox guest tmpfiles started
 # 22 ms before the mount finished, so its mode and the first files could hit
 # the directory underneath instead of the image. x-systemd.before restores it.
+#
+# nobarrier: each commit in an image made / flush its own journal too, and
+# every program on the PC waited for that (2026-12-30: a full stall 48% of the
+# time with barriers, 30% without). The price: a power cut can leave an image
+# with errors, so the unit below checks both before they are mounted.
 ts_fstab_line() {
-	printf '%s %s ext4 loop,nosuid,nodev,%s,discard,nofail,x-systemd.before=systemd-tmpfiles-setup.service 0 0\n' "$@"
+	printf '%s %s ext4 loop,nosuid,nodev,%s,nobarrier,discard,nofail,x-systemd.before=systemd-tmpfiles-setup.service 0 0\n' "$@"
 }
 ts_disk_line() { ts_fstab_line "$TS_IMAGE" "$TS_MOUNT" noatime; }
 # lazytime keeps the access times in memory instead of writing each to the SSD.
@@ -48,6 +55,27 @@ ts_tmpfiles_body() { printf 'd %s 1777 root root 10d\n' "$TS_MOUNT"; }
 # The name tmp.conf replaces systemd's own file, so its /var/tmp line is here.
 ts_tmp_tmpfiles_body() {
 	printf 'd %s 1777 root root 10d\nq /var/tmp 1777 root root 30d\n' "$TS_TMP"
+}
+
+# Always ends well: a check that fails must not keep /tmp from being mounted.
+# "-p" repairs what is safe to repair and takes no time on a clean image; only
+# then, for files that are temporary anyway, "-fy". A mounted image is skipped.
+ts_check_unit_body() {
+	cat <<UNIT
+[Unit]
+Description=Check the temp images before they are mounted
+DefaultDependencies=no
+RequiresMountsFor=${TS_IMAGE_DIR}
+After=systemd-remount-fs.service local-fs-pre.target
+Before=tmp.mount var-disktmp.mount
+
+[Service]
+Type=oneshot
+ExecStart=/bin/sh -c 'for i in ${TS_IMAGE} ${TS_TMP_IMAGE}; do [ -e "\$\$i" ] || continue; [ -z "\$\$(losetup -j "\$\$i")" ] || continue; e2fsck -p "\$\$i"; [ \$\$? -lt 4 ] || e2fsck -fy "\$\$i"; done; exit 0'
+UNIT
+}
+ts_wants_check_body() {
+	printf '[Unit]\nWants=tmp-images-check.service\nAfter=tmp-images-check.service\n'
 }
 
 # ts_fstype MOUNTPOINT — the filesystem type mounted exactly there, or "".
@@ -63,11 +91,13 @@ ts_write() {
 	TS_CHANGED=1
 }
 
-# ts_fstab_state MOUNTPOINT LINE — "ours", "foreign" (another line owns the
-# mount point) or "absent".
+# ts_fstab_state MOUNTPOINT LINE — "ours", "old" (our line from before
+# nobarrier), "foreign" (another line owns the mount point) or "absent".
 ts_fstab_state() {
 	if grep -qxF -- "$2" "$TS_FSTAB"; then
 		echo ours
+	elif grep -qxF -- "${2/nobarrier,/}" "$TS_FSTAB"; then
+		echo old
 	elif awk -v m="$1" '$1 !~ /^#/ && $2 == m { f = 1 } END { exit !f }' \
 		"$TS_FSTAB"; then
 		echo foreign
@@ -114,7 +144,18 @@ ts_apply_image() {
 
 # ts_apply_fstab MOUNTPOINT LINE
 ts_apply_fstab() {
-	[[ "$(ts_fstab_state "$1" "$2")" == ours ]] && return 0
+	local state new
+	state="$(ts_fstab_state "$1" "$2")"
+	[[ "$state" == ours ]] && return 0
+	if [[ "$state" == old ]]; then
+		new="$(mktemp "${TS_FSTAB}.XXXXXX")" || return 1
+		awk -v old="${2/nobarrier,/}" -v new="$2" '{ print ($0 == old ? new : $0) }' \
+			"$TS_FSTAB" >"$new" && chmod --reference="$TS_FSTAB" "$new" &&
+			mv "$new" "$TS_FSTAB" || return 1
+		ts_say "changed the line of ${1} in ${TS_FSTAB}"
+		TS_CHANGED=1
+		return 0
+	fi
 	# Fail-open on purpose: nofail lets the machine boot without the image,
 	# and the 1777 directory underneath then takes the writes uncapped
 	# instead of every command that uses it failing.
@@ -136,6 +177,9 @@ ts_apply_files() {
 		ts_say "removed ${TS_DROPIN_DIR}/size.conf"
 		TS_CHANGED=1
 	fi
+	ts_write "$TS_CHECK_UNIT" "$(ts_check_unit_body)"
+	ts_write "${TS_DROPIN_DIR}/check.conf" "$(ts_wants_check_body)"
+	ts_write "${TS_DISK_DROPIN_DIR}/check.conf" "$(ts_wants_check_body)"
 	ts_apply_fstab "$TS_MOUNT" "$(ts_disk_line)" || return 1
 	ts_apply_fstab "$TS_TMP" "$(ts_tmp_line)" || return 1
 	if ((TS_CHANGED)); then
@@ -158,6 +202,15 @@ ts_apply_disk() {
 	fi
 }
 
+# ts_apply_nobarrier MOUNTPOINT — a mounted image gets the option at once.
+ts_apply_nobarrier() {
+	[[ "$(ts_fstype "$1")" == ext4 ]] || return 0
+	[[ ",$(findmnt -no OPTIONS --mountpoint "$1")," == *,nobarrier,* ]] && return 0
+	mount -o remount,nobarrier "$1" || return 1
+	ts_say "${1} no longer waits for the disk"
+	TS_CHANGED=1
+}
+
 # The images come first and fstab after them: a run that fails half-way leaves
 # the next boot as it was.
 ts_apply() {
@@ -167,6 +220,8 @@ ts_apply() {
 	ts_apply_image "$TS_TMP_IMAGE" "$TS_TMP_SIZE" tmp || return 1
 	ts_apply_files || return 1
 	ts_apply_disk || return 1
+	ts_apply_nobarrier "$TS_MOUNT" || return 1
+	ts_apply_nobarrier "$TS_TMP" || return 1
 	((TS_CHANGED == 0)) && ts_say "already applied, nothing changed"
 	# Never mount over the live /tmp: it holds the sockets of X and tmux.
 	if [[ "$(ts_fstype "$TS_TMP")" == tmpfs ]]; then

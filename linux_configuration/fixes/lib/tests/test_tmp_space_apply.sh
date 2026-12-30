@@ -14,7 +14,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 image="${DISKTMP_IMAGE_DIR}/disktmp.img"
 tmp_image="${DISKTMP_IMAGE_DIR}/tmp.img"
-tail_opts="discard,nofail,x-systemd.before=systemd-tmpfiles-setup.service 0 0"
+tail_opts="nobarrier,discard,nofail,x-systemd.before=systemd-tmpfiles-setup.service 0 0"
 
 # --- first run ---------------------------------------------------------------
 
@@ -31,7 +31,7 @@ _t_contains "$fstab" \
 _t_contains "$fstab" \
 	"${tmp_image} ${TMP_MOUNT_POINT} ext4 loop,nosuid,nodev,strictatime,lazytime,${tail_opts}" \
 	"apply: adds /tmp to fstab, with access times for tmp_sweep.py"
-if [[ -e "${TMP_MOUNT_DROPIN_DIR}" ]]; then
+if [[ -e "${TMP_MOUNT_DROPIN_DIR}/size.conf" ]]; then
 	_t_fail "apply: the tmpfs drop-in is still there, ext4 would refuse it"
 else
 	_t_pass "apply: removes the tmpfs drop-in"
@@ -42,6 +42,10 @@ q /var/tmp 1777 root root 30d" "$(cat "${TMPFILES_CONF_DIR}/tmp.conf")" \
 _t_eq "d ${DISKTMP_MOUNT} 1777 root root 10d" \
 	"$(cat "${TMPFILES_CONF_DIR}/disktmp.conf")" \
 	"apply: the disk area keeps its files at boot"
+for dropin in "${TMP_MOUNT_DROPIN_DIR}" "${DISKTMP_DROPIN_DIR}"; do
+	_t_contains "$(cat "${dropin}/check.conf")" "After=tmp-images-check.service" \
+		"apply: ${dropin##*/} waits for the check of the images"
+done
 _t_eq "1" "$(grep -c '^systemctl daemon-reload' <<<"$calls")" \
 	"apply: reloads systemd exactly once"
 _t_lacks "$calls" "systemctl restart" "apply: never restarts a unit"
@@ -70,6 +74,39 @@ _t_eq "" "$(grep -E '^(systemctl|mount|mkfs|truncate)' <<<"$calls")" \
 _t_eq "$fstab" "$(cat "${FSTAB_FILE}")" "apply again: fstab unchanged"
 ts_restart
 _t_lacks "$(ts_apply 2>&1)" "restart" "after the restart: nothing is pending"
+
+# --- a PC with the lines from before nobarrier -------------------------------
+
+sed -i 's/nobarrier,//' "${FSTAB_FILE}"
+rm -f "${DEV}"/options*
+_t_reset_calls
+out="$(ts_apply 2>&1)"
+_t_eq "0" "$?" "old lines: exits 0"
+_t_eq "$fstab" "$(cat "${FSTAB_FILE}")" "old lines: replaced where they were"
+_t_eq "mount -o remount,nobarrier ${DISKTMP_MOUNT}
+mount -o remount,nobarrier ${TMP_MOUNT_POINT}" "$(_t_calls | grep '^mount ')" \
+	"old lines: both mounts get the option at once, nothing is mounted anew"
+_t_contains "$(ts_apply 2>&1)" "nothing changed" "old lines: once is enough"
+
+# --- the check of the images -------------------------------------------------
+
+# check_images CODE — run the unit's command; e2fsck -p ends with CODE.
+check_images() {
+	_t_stub e2fsck "[ \"\$1\" != -p ] || exit $1"
+	_t_reset_calls
+	sh -c "$(ts_check_unit_body | sed -n "s/^ExecStart=[^ ]* -c '\(.*\)'\$/\1/p" | sed 's/\$\$/$/g')"
+}
+_t_stub losetup 'exit 0'
+check_images 1
+_t_eq "0" "$?" "check: ends well"
+_t_eq "e2fsck -p ${image}
+e2fsck -p ${tmp_image}" "$(_t_calls | grep '^e2fsck')" "check: the quick repair is enough"
+check_images 4
+_t_eq "0" "$?" "check: a broken image never blocks the start"
+_t_contains "$(_t_calls)" "e2fsck -fy ${tmp_image}" "check: a broken image gets the full repair"
+_t_stub losetup 'echo /dev/loop1'
+check_images 4
+_t_lacks "$(_t_calls)" "e2fsck" "check: a mounted image is left alone"
 
 # --- refusals: each fails closed and writes nothing it should not ------------
 

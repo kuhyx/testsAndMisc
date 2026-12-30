@@ -50,6 +50,9 @@ ts_verify() {
 	ts_verify_area "$TS_TMP" "$TS_TMP_IMAGE" "$TS_TMP_SIZE" "$(ts_tmp_line)"
 	ts_report_file "${TS_TMPFILES_DIR}/disktmp.conf" "$(ts_tmpfiles_body)"
 	ts_report_file "${TS_TMPFILES_DIR}/tmp.conf" "$(ts_tmp_tmpfiles_body)"
+	ts_report_file "$TS_CHECK_UNIT" "$(ts_check_unit_body)"
+	ts_report_file "${TS_DROPIN_DIR}/check.conf" "$(ts_wants_check_body)"
+	ts_report_file "${TS_DISK_DROPIN_DIR}/check.conf" "$(ts_wants_check_body)"
 	local no_dropin=1
 	[[ -e "${TS_DROPIN_DIR}/size.conf" ]] && no_dropin=0
 	ts_report "no ${TS_DROPIN_DIR}/size.conf" "$no_dropin"
