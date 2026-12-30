@@ -7,7 +7,7 @@
   "changes": [
     "New glyph play-progress: a play triangle over a progress bar with a knob",
     "New registry entry watch_app for ~/src/mpv-watch-tracker/app",
-    "Provisional launcher name Watched, until kuhy picks one"
+    "Launcher name Watched, confirmed by kuhy on 2026-12-30"
   ],
   "verification": [
     {
@@ -27,7 +27,7 @@
     }
   ],
   "risks": [
-    "kuhy may pick another name: then labels.py, its test and the app's label change together"
+    "A later rename must change labels.py, its test and the app's label together"
   ],
   "rollback": ["Revert this commit", "Run the python_pkg/app_icons tests"]
 }

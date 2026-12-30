@@ -95,8 +95,8 @@ LABELS: Final[dict[str, str]] = {
     "universal_todo": "Tasks",
     # kuhy, 2026-12-28. "Activity tracker" is too long and has a space.
     "activity_tracker": "Activity",
-    # Provisional (2026-12-30, asked kuhy): "Watched in mpv" is too long and has
-    # spaces, and "MpvWatched" is too wide.
+    # kuhy, 2026-12-30. "Watched in mpv" is too long and has spaces, and
+    # "MpvWatched" is too wide.
     "watch_app": "Watched",
     # Provisional (2026-12-24, asked kuhy): the 13 phone versions made from a
     # browser build. Each full title is too long or has a space.
