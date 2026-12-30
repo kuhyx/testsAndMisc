@@ -33,11 +33,11 @@ export function problem({ count, size, block, quality, colors }) {
   const whole = (value, low, high) =>
     Number.isInteger(value) && value >= low && value <= high;
   if (!whole(count, 1, MAX_IMAGES))
-    return `Number of images must be 1 to ${MAX_IMAGES}.`;
+    return `❌ Images: 1–${MAX_IMAGES}`;
   if (!whole(size, 1, MAX_IMAGE_SIZE) || !whole(block, 1, size) || size % block)
-    return `Size must be ${MAX_IMAGE_SIZE} pixels or less and divisible by the block size.`;
-  if (!whole(quality, 0, 100)) return "Quality must be 0 to 100.";
-  if (!colors.length) return "Pick at least one colour.";
+    return `❌ Size: n×${block || 1}, ≤${MAX_IMAGE_SIZE}`;
+  if (!whole(quality, 0, 100)) return "❌ Quality: 0–100";
+  if (!colors.length) return "❌ Colour: 0";
   return "";
 }
 

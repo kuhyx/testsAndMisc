@@ -135,7 +135,7 @@ def _collect_and_rate_tests(
             f"{sig_and_exp}\n\nStudent's tests:\n{collected}",
             backend,
             console,
-            label="Rating tests",
+            label="Rating",
         )
         verdict, gap = _parse_verdict(raw)
 
@@ -181,7 +181,7 @@ def _run_user_impl(
     console.print(
         Panel(
             Syntax(sig_block, "python", theme="monokai"),
-            title="[blue]Function signature (implement this)[/blue]",
+            title="[blue]Implement[/blue]",
             border_style="blue",
         )
     )

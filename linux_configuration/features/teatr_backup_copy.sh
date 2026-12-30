@@ -37,7 +37,7 @@ age_days() {
 alarm() {
 	echo "FAIL $1: $2" >&2
 	DISPLAY="${DISPLAY:-:0}" timeout 5 notify-send -u critical "$1" \
-		"$2. See: journalctl --user -u teatr-backup-copy" || true
+		"$2 · teatr-backup-copy" || true
 }
 
 # copy_vault: read-only here, because the next run would replace an edit. Only a
@@ -49,7 +49,7 @@ copy_vault() {
 	((rc != 255)) || return 0 # ssh: the desktop is away, copy() says so
 	if ((rc != 0)) || [[ $(od -An -tx1 -N8 "$new" | tr -d ' \n') != "$KDBX_MAGIC" ]]; then
 		rm -f "$new"
-		alarm "The KeePass vault is not reaching this laptop" "The file on the desktop is missing or damaged; the copy here was kept"
+		alarm "⚠ Vault" "Damaged"
 		return 1
 	fi
 	if cmp -s "$new" "$VAULT"; then
@@ -83,7 +83,7 @@ copy() {
 		echo "could not reach the desktop; the next run tries again" >&2
 	fi
 	if [[ -z $newest ]] || ((newest > STALE_DAYS)); then
-		alarm "teatr-pw backups are not reaching this laptop" "Newest copy: ${newest:-none}${newest:+ days old}"
+		alarm "⚠ Backups" "Newest: ${newest:-none}${newest:+ d}"
 		return 1
 	fi
 	echo "ok newest backup here is $newest days old"

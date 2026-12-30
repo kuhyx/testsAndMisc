@@ -4,12 +4,12 @@ import { COLORS, DEFAULTS, choices, fill, problem } from "./image.js";
 
 test("the command-line rules apply", () => {
   assert.equal(problem(DEFAULTS), "");
-  assert.match(problem({ ...DEFAULTS, size: 1001 }), /divisible/);
-  assert.match(problem({ ...DEFAULTS, block: 3 }), /divisible/);
-  assert.match(problem({ ...DEFAULTS, block: 0 }), /divisible/);
-  assert.match(problem({ ...DEFAULTS, count: 0 }), /Number/);
+  assert.match(problem({ ...DEFAULTS, size: 1001 }), /Size/);
+  assert.match(problem({ ...DEFAULTS, block: 3 }), /Size/);
+  assert.match(problem({ ...DEFAULTS, block: 0 }), /Size/);
+  assert.match(problem({ ...DEFAULTS, count: 0 }), /Images/);
   assert.match(problem({ ...DEFAULTS, quality: 101 }), /Quality/);
-  assert.match(problem({ ...DEFAULTS, colors: [] }), /colour/);
+  assert.match(problem({ ...DEFAULTS, colors: [] }), /Colour/);
 });
 
 test("a colour is picked by name, and an old one stays", () => {

@@ -76,7 +76,7 @@ function choose(index) {
 function refreshList() {
   const done = solved();
   const label = (d) => `${done.has(d.id) ? "✓ " : ""}${d.title}`;
-  $("progress").textContent = `${done.size} / ${drills.length} solved`;
+  $("progress").textContent = `✅ ${done.size}/${drills.length}`;
   [...$("pick").options].forEach((option, i) => {
     option.textContent = `${i + 1}. ${label(drills[i])}`;
   });
@@ -97,7 +97,10 @@ function show(index) {
   $("write").hidden = !isWrite;
   $("predict").hidden = isWrite;
   if (isWrite) {
-    $("sample").replaceChildren(table(drill.expected.slice(0, 5)));
+    const first = drill.expected.slice(0, 5);
+    $("expected").textContent =
+      `🎯 Expected ${first.length}/${drill.expected.length}`;
+    $("sample").replaceChildren(table(first));
     $("sql").value = store.get(`draft:${drill.id}`);
   } else {
     $("query").textContent = drill.query.trim();
@@ -116,11 +119,11 @@ function verdict(drill, graded, columns, rows) {
     store.set("solved", JSON.stringify([...done]));
     refreshList();
   }
-  const count = `expected ${drill.expected.length} rows, got ${rows.length}`;
+  const count = `🎯 ${drill.expected.length} ≠ ${rows.length}`;
   out.replaceChildren(
     el(
       "h3",
-      graded.match ? `PASS (${rows.length} rows)` : `FAIL: ${count}`,
+      graded.match ? `✅ PASS: ${rows.length}` : `❌ FAIL: ${count}`,
       graded.match ? "pass" : "fail",
     ),
   );
@@ -130,15 +133,14 @@ function verdict(drill, graded, columns, rows) {
     .slice(0, 8)
     .map(
       ([r, c, want, got]) =>
-        `row ${r + 1}, cell ${c + 1}: expected ${want ?? "nothing"}, ` +
-        `got ${got ?? "nothing"}`,
+        `[${r + 1},${c + 1}] 🎯 ${want ?? "∅"} ≠ ${got ?? "∅"}`,
     );
   if (lines.length) out.append(el("pre", lines.join("\n")));
 }
 
 function failure(message) {
   $("result").replaceChildren(
-    el("h3", "SQL error", "fail"),
+    el("h3", "❌ Error", "fail"),
     el("pre", message),
   );
 }
@@ -154,17 +156,17 @@ function startWorker() {
   worker.onmessage = ({ data }) => {
     if (data.type === "ready") {
       ready = true;
-      engineState("PostgreSQL ready. Ctrl+Enter runs.");
+      engineState("✅ Ctrl+Enter");
       return;
     }
     if (data.type === "broken") {
-      engineState(`PostgreSQL did not start: ${data.error}`);
+      engineState(`❌ Broken: ${data.error}`);
       return;
     }
     clearTimeout(timer);
     const drill = running;
     running = null;
-    engineState("PostgreSQL ready. Ctrl+Enter runs.");
+    engineState("✅ Ctrl+Enter");
     // The visitor moved on while the query ran.
     if (drill !== drills[current]) return;
     if (data.error) failure(data.error);
@@ -173,19 +175,19 @@ function startWorker() {
       verdict(drill, graded, data.columns, data.rows);
     }
   };
-  engineState("Loading PostgreSQL…");
+  engineState("⏳ Loading");
 }
 
 function run() {
   if (!ready || running !== null || !$("sql").value.trim()) return;
   running = drills[current];
-  engineState("Running…");
+  engineState("⏳ Running");
   $("result").replaceChildren();
   worker.postMessage({ schema: running.schema, sql: $("sql").value });
   timer = setTimeout(() => {
     worker.terminate();
     running = null;
-    failure(`Stopped after ${TIMEOUT_MS / 1000} seconds.`);
+    failure(`⏱ Timeout: ${TIMEOUT_MS / 1000} s`);
     startWorker();
   }, TIMEOUT_MS);
 }

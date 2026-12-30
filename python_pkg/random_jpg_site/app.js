@@ -76,7 +76,7 @@ function figure(blob, name) {
   link.className = "btn";
   link.href = url;
   link.download = name;
-  link.textContent = `Download ${name} (${(blob.size / 1024).toFixed(0)} KB)`;
+  link.textContent = `⬇ ${name} (${(blob.size / 1024).toFixed(0)} KB)`;
   const box = document.createElement("figure");
   box.append(image, link);
   return box;
@@ -93,7 +93,7 @@ async function generate() {
     URL.revokeObjectURL(link.href);
   results.replaceChildren();
   for (let i = 1; i <= options.count; i += 1) {
-    byId("message").textContent = `Making image ${i} of ${options.count}…`;
+    byId("message").textContent = `⏳ ${i}/${options.count}`;
     await new Promise((resolve) => setTimeout(resolve));
     const blob = await makeJpeg(options);
     results.append(figure(blob, `bloated_image_${i}.jpeg`));

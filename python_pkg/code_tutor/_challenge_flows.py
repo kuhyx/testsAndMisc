@@ -83,7 +83,7 @@ def _write_tests_first_flow(
     console.print(
         Panel(
             user_explanation,
-            title="Your explanation (your only reference)",
+            title="Explanation",
             border_style="dim",
         )
     )
@@ -91,7 +91,7 @@ def _write_tests_first_flow(
     console.print(
         Panel(
             Syntax(sig_block, "python", theme="monokai"),
-            title="[blue]Function signature + contract[/blue]",
+            title="[blue]Contract[/blue]",
             border_style="blue",
         )
     )
@@ -166,7 +166,7 @@ def _existing_tests_flow(
     console.print(
         Panel(
             user_explanation,
-            title="Your explanation (your only reference)",
+            title="Explanation",
             border_style="dim",
         )
     )

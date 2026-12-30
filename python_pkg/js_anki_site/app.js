@@ -19,13 +19,28 @@ const selected = () =>
       (byId("rare").checked || entry.tier !== "rare"),
   );
 
+/** One icon-and-number count; its word is in the tip. */
+function count(icon, word, number) {
+  const node = document.createElement("span");
+  node.textContent = `${icon} ${number}`;
+  node.ariaLabel = `${number} ${word.toLowerCase()}`;
+  node.dataset.tip = word;
+  node.tabIndex = 0;
+  return node;
+}
+
 function show() {
   const now = Date.now();
   const deck = selected();
   card = nextCard(deck, progress, now);
   const total = counts(deck, progress, now);
-  byId("counts").textContent =
-    `${total.due} due · ${total.fresh} new · ${total.learned} learned`;
+  byId("counts").replaceChildren(
+    count("⏰", "Due", total.due),
+    " · ",
+    count("✨", "New", total.fresh),
+    " · ",
+    count("✅", "Learned", total.learned),
+  );
   stopWorker();
   byId("card").hidden = !card;
   byId("done").hidden = Boolean(card);
@@ -53,17 +68,17 @@ function stopWorker() {
 function run() {
   stopWorker();
   const output = byId("output");
-  output.textContent = "Running…";
+  output.textContent = "⏳ Running";
   worker = new Worker("worker.js");
   const timer = setTimeout(() => {
     stopWorker();
-    output.textContent = "Stopped after 2 seconds.";
+    output.textContent = "⏱ Timeout: 2 s";
   }, 2000);
   worker.onmessage = ({ data }) => {
     clearTimeout(timer);
     stopWorker();
     const same = data.ok && data.value === card.expected;
-    output.textContent = `→ ${data.value}${same ? "  ✓ as on the card" : ""}`;
+    output.textContent = `→ ${data.value}${same ? "  ✓ Match" : ""}`;
   };
   worker.postMessage(byId("code").value);
 }
@@ -91,7 +106,8 @@ byId("run").addEventListener("click", run);
 for (const button of byId("grades").querySelectorAll("button"))
   button.addEventListener("click", () => answer(button.dataset.grade));
 byId("reset").addEventListener("click", () => {
-  if (!confirm("Forget all your progress on these cards?")) return;
+  const known = Object.keys(progress).length;
+  if (!confirm(`🗑 Forget: ${known} 🃏?`)) return;
   progress = {};
   localStorage.removeItem(PROGRESS);
   show();

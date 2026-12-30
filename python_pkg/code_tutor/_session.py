@@ -59,7 +59,7 @@ def _show_summary(
             ``"skipped"``) to lists of item IDs.
         console: Rich console for output.
     """
-    table = Table(title="Session summary", show_header=True, header_style="bold")
+    table = Table(title="Summary", show_header=True, header_style="bold")
     table.add_column("Outcome")
     table.add_column("Count", justify="right")
     table.add_row("[green]Learned[/green]", str(len(results.get("learned", []))))

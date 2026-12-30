@@ -25,7 +25,7 @@ readonly DAILY_LIMITS_BIN=${DAILY_LIMITS_BIN:-$HOME/.local/bin/daily-limits}
 if [[ ${BLOCK_BUTTON:-0} -eq 1 && -x $DAILY_LIMITS_BIN ]]; then
 	setsid -f "$DAILY_LIMITS_BIN" --gui >/dev/null 2>&1
 elif [[ ${BLOCK_BUTTON:-0} -eq 1 ]]; then
-	notify-send -u critical 'daily-limits' "not installed: $DAILY_LIMITS_BIN" || true
+	notify-send -u critical 'daily-limits' "Missing: $DAILY_LIMITS_BIN" || true
 fi
 
 # Function to show error state in i3blocks and exit

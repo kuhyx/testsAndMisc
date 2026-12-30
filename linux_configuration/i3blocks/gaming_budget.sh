@@ -46,7 +46,7 @@ if [[ ${BLOCK_BUTTON:-0} -eq 1 ]]; then
 	if [[ -x $DAILY_LIMITS_BIN ]]; then
 		setsid -f "$DAILY_LIMITS_BIN" --gui >/dev/null 2>&1
 	else
-		notify-send -u critical 'daily-limits' "not installed: $DAILY_LIMITS_BIN" || true
+		notify-send -u critical 'daily-limits' "Missing: $DAILY_LIMITS_BIN" || true
 	fi
 fi
 

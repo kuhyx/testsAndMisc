@@ -6,7 +6,7 @@ SINK=alsa_output.pci-0000_01_00.1.hdmi-stereo
 CARD=alsa_card.pci-0000_01_00.1
 say() {
 	echo "$1"
-	notify-send -t 6000 "VG28UQL1A audio test" "$1" 2>/dev/null
+	notify-send -t 6000 "🔊 VG28UQL1A" "$1" 2>/dev/null
 }
 tone() { timeout 6 speaker-test -D pulse -t sine -f 440 -c "${1:-2}" -l 2 >/dev/null 2>&1; }
 reset() {
@@ -23,14 +23,14 @@ pactl set-default-sink "$SINK"
 if [ "${1:-}" = 60hz ]; then
 	# some monitors drop HDMI audio at high refresh rates: try 60 Hz, then always switch back to 144 Hz
 	trap 'xrandr --output DP-1 --mode 3840x2160 --rate 120.00; reset' EXIT
-	say "60 Hz test: the VG28UQL1A screen will blink, then a beep plays for ~10 s"
+	say "⚡ 60 Hz → 🔊 10 s"
 	xrandr --output DP-1 --mode 3840x2160 --rate 60
 	sleep 4
 	pactl set-sink-mute "$SINK" 0
 	pactl set-sink-volume "$SINK" 100%
 	tone 2
 	tone 2
-	say "Done (back to 144 Hz). Tell Claude: heard / not heard."
+	say "✓ 144 Hz · 👂?"
 	exit 0
 fi
 pactl set-sink-mute "$SINK" 0
@@ -48,9 +48,9 @@ pw-metadata -n settings 0 clock.force-rate 0 >/dev/null
 say "3/4: mono, 48 kHz"
 tone 1
 sleep 1
-say "4/4: 'Pro Audio' (raw device), 48 kHz"
+say "4/4: raw, 48 kHz"
 pactl set-card-profile "$CARD" pro-audio
 sleep 1
 PRO=$(pactl list short sinks | awk '/01_00.1.pro-output-3/{print $2}')
 [ -n "$PRO" ] && pactl set-default-sink "$PRO" && tone 2
-say "Done. Tell Claude the number of the first test you heard (or 'none')."
+say "✓ Heard: 1-4?"

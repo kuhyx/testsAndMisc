@@ -120,7 +120,7 @@ assert_eq 'gui --gui' "$(cat "$TMP_DIR/clicks" 2>/dev/null)" 'left-click runs da
 rm -f "$TMP_DIR/clicks"
 # A missing launcher says so instead of a silent no-op.
 BLOCK_BUTTON=1 DAILY_LIMITS_BIN="$TMP_DIR/absent" PATH="$TMP_DIR/click-bin:/usr/bin:/bin" first_line 1200 >/dev/null
-assert_eq "notify -u critical daily-limits not installed: $TMP_DIR/absent" "$(cat "$TMP_DIR/clicks" 2>/dev/null)" \
+assert_eq "notify -u critical daily-limits Missing: $TMP_DIR/absent" "$(cat "$TMP_DIR/clicks" 2>/dev/null)" \
 	'a missing launcher raises a notification'
 rm -f "$TMP_DIR/clicks"
 

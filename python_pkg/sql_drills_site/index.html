@@ -7,7 +7,7 @@
       name="description"
       content="Interview-style SQL drills with a PostgreSQL database that runs in your browser."
     />
-    <title>SQL drills</title>
+    <title>SQL</title>
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="ui.css" />
     <link rel="stylesheet" href="base.css" />
@@ -15,31 +15,39 @@
   </head>
   <body>
     <header class="top-bar">
-      <h1>SQL drills</h1>
+      <h1>🗃 SQL</h1>
       <p id="progress"></p>
     </header>
     <nav aria-label="Drills">
-      <label for="pick">Drill</label>
+      <label for="pick">📚 Drill</label>
       <select id="pick"></select>
       <ol id="list" class="side-bar"></ol>
     </nav>
     <main>
-      <h2 id="title">Loading drills…</h2>
+      <h2 id="title">⏳ Loading</h2>
       <div id="task"></div>
       <details open>
-        <summary>Schema and data</summary>
+        <summary>🗂 Schema</summary>
         <pre id="schema"></pre>
       </details>
       <section id="write" hidden>
-        <h3>Expected output (first rows)</h3>
+        <h3 id="expected">🎯 Expected</h3>
         <div id="sample" class="scroll"></div>
         <p class="note">
-          The database here is PostgreSQL; the tasks were written for MySQL. Use
-          the PostgreSQL function for the job (<code>to_char</code>,
-          <code>to_timestamp</code>, …). Answers are compared by value, in order.
-          Where MySQL shows <code>AVG</code> with 4 decimals, round to 4.
+          <span
+            tabindex="0"
+            aria-label="The tasks were written for MySQL; this database is PostgreSQL"
+            data-tip="MySQL"
+            data-demo="toggle"
+            >🐬 → 🐘 PostgreSQL</span
+          >
         </p>
-        <label for="sql">Your query</label>
+        <p class="note">
+          <code>to_char</code> <code>to_timestamp</code>
+          <code>ROUND(AVG(x), 4)</code>
+          <span tabindex="0" data-tip="Sorted" data-demo="sort">↕ Ordered</span>
+        </p>
+        <label for="sql">⌨ Query</label>
         <textarea
           class="mono"
           id="sql"
@@ -51,19 +59,18 @@
           placeholder="SELECT …"
         ></textarea>
         <div class="actions">
-          <button id="run" type="button" class="btn-primary">Run &amp; check</button>
-          <span id="engine" role="status">Loading PostgreSQL…</span>
+          <button id="run" type="button" class="btn-primary">▶ Run</button>
+          <span id="engine" role="status">⏳ Loading</span>
         </div>
       </section>
       <section id="predict" hidden>
-        <h3>Query to predict</h3>
+        <h3>❓ Query</h3>
         <pre id="query"></pre>
         <p class="note">
-          Type what <strong>MySQL</strong> prints: one row per line, cells
-          separated by a comma or a tab. <code>NULL</code> for null,
-          <code>error</code> if the query fails.
+          <span>🐬 MySQL</span> <code>1,a</code> <code>NULL</code>
+          <span>💥 <code>error</code></span>
         </p>
-        <label for="guess">Your prediction</label>
+        <label for="guess">🔮 Prediction</label>
         <textarea
           class="mono"
           id="guess"
@@ -72,9 +79,10 @@
           autocapitalize="off"
           autocomplete="off"
           autocorrect="off"
+          placeholder="1,a&#10;2,NULL"
         ></textarea>
         <div class="actions">
-          <button id="check" type="button" class="btn-primary">Check</button>
+          <button id="check" type="button" class="btn-primary">✔ Check</button>
         </div>
       </section>
       <section id="result" aria-live="polite"></section>
@@ -83,6 +91,7 @@
         <button id="next" type="button">Next →</button>
       </div>
     </main>
+    <script type="module" src="tips.js"></script>
     <script type="module" src="app.js"></script>
   </body>
 </html>

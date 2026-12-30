@@ -47,7 +47,7 @@ for damage in junk "" gone; do
 	[[ $damage != gone ]] || rm "$T/vault.kdbx"
 	if run "2026-12-24 12:00"; then fail "must be an error: $damage"; fi
 	[[ $(tail -c 3 "$T/kp/copy.kdbx") == two && ! -e $T/kp/copy.kdbx.new ]] || fail "the good copy must stay: $damage"
-	grep -q "vault is not reaching" "$T/notified" || fail "no notification: $damage"
+	grep -q "Vault" "$T/notified" || fail "no notification: $damage"
 	rm "$T/notified"
 done
 vault two
@@ -60,5 +60,5 @@ rm -rf "$T/from"
 [[ ! -e $T/notified ]] || fail "notified without a reason"
 if run "2026-12-31 12:00"; then fail "a stale copy must be an error"; fi
 want "20261221T033000Z" "old ones go although the desktop is gone"
-grep -q "not reaching" "$T/notified" || fail "no notification"
+grep -q "Backups" "$T/notified" || fail "no notification"
 echo "ok teatr_backup_copy"

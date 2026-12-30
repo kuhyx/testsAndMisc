@@ -134,7 +134,7 @@ class FakeDialog:
     def wait(self) -> int:
         """Exit status of yad: the clicked button's number, 70 on timeout."""
         text = next(a for a in self.argv if a.startswith("--text="))
-        target = int(text.split("Click <b>")[1].split("<")[0])
+        target = int(text.split("Keep: <b>")[1].split("<")[0])
         numbers = [int(a.split(":")[-1]) for a in self.argv if a.startswith("--button")]
         if self.click == "target":
             return target

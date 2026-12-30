@@ -7,30 +7,26 @@
       name="description"
       content="Make random colourful JPEG test images with a chosen size, block size and quality."
     />
-    <title>Random JPEG maker</title>
+    <title>JPEG</title>
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="ui.css" />
     <link rel="stylesheet" href="base.css" />
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
-    <h1>Random JPEG maker</h1>
-    <p class="note">
-      Noisy colour blocks compress badly, so the files are large: handy for
-      testing uploads and size limits. Everything is made in your browser.
-    </p>
+    <h1>🎲 JPEG</h1>
     <form id="form" novalidate>
       <div class="fields">
         <label class="field"
-          >Images
+          >🖼 Images
           <input id="count" type="number" inputmode="numeric" min="1" max="20"
         /></label>
         <label class="field"
-          >Size (px)
+          >📐 Size (px)
           <input id="size" type="number" inputmode="numeric" min="1" max="1000"
         /></label>
         <label class="field"
-          >Block (px)
+          >🧱 Block (px)
           <input
             id="block"
             type="number"
@@ -39,7 +35,7 @@
             max="1000"
         /></label>
         <label class="field"
-          >Quality
+          >💎 Quality
           <input
             id="quality"
             type="number"
@@ -50,13 +46,14 @@
       </div>
       <div id="colors" class="actions"></div>
       <div class="actions">
-        <button id="add" type="button">Add colour</button>
-        <button id="defaults" type="button">Defaults</button>
-        <button id="generate" type="submit" class="btn-primary">Generate</button>
+        <button id="add" type="button">➕ Colour</button>
+        <button id="defaults" type="button">↺ Defaults</button>
+        <button id="generate" type="submit" class="btn-primary">🎲 Generate</button>
       </div>
     </form>
     <p id="message" role="status"></p>
     <div id="results"></div>
+    <script type="module" src="tips.js"></script>
     <script type="module" src="app.js"></script>
   </body>
 </html>

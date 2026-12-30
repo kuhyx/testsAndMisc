@@ -164,9 +164,9 @@ def challenge(
     target = rng.choice(numbers)
     title = f"{_TITLE} {output} #{rng.randrange(10**9)}"
     text = (
-        f"<span size='x-large'>{output} now at <b>{label}</b>\n\n"
-        f"Click <b>{target}</b> within {CHALLENGE_SECONDS}s to keep it.\n"
-        "No click: a slower rate is tried.</span>"
+        f"<span size='x-large'>{output} <b>{label}</b>\n\n"
+        f"Keep: <b>{target}</b>\n"
+        f"⏱ {CHALLENGE_SECONDS}s → 🐢</span>"
     )
     with contextlib.suppress(subprocess.CalledProcessError, OSError):
         run(["i3-msg", "-q", f"focus output {output}"])
