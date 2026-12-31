@@ -1,8 +1,8 @@
 body {
   max-width: 1100px;
 }
-header p {
-  margin: 0;
+nav p {
+  margin: 0 0 16px;
   color: var(--text-muted);
 }
 nav label {
@@ -12,7 +12,7 @@ nav label {
 nav select {
   display: block;
   max-width: 100%;
-  margin-bottom: 16px;
+  margin-bottom: 8px;
 }
 h2 {
   margin-top: 0;
