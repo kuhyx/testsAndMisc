@@ -11,10 +11,6 @@ build = "scripts/build_site_app_sql_drills.sh"
 dist = "build/site/sql-drills"
 limits = "The database is PostgreSQL (the command-line tool defaults to MySQL 8); answers are compared by value. The first load downloads about 16 MB."
 
-[site_app.android]
-label = "SqlDrills"
-icon = "python_pkg/sql_drills_site"
-
 [[site_app]]
 name = "js-cards"
 title = "JavaScript method cards"
@@ -23,10 +19,6 @@ kind = "tool"
 build = "scripts/build_site_app_js_anki.sh"
 dist = "build/site/js-cards"
 limits = "Scheduling is a simpler one than Anki's; the deck can be downloaded for Anki."
-
-[site_app.android]
-label = "JsCards"
-icon = "python_pkg/js_anki_site"
 
 [[site_app]]
 name = "random-jpg"
