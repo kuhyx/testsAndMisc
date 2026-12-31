@@ -37,10 +37,6 @@ build = "scripts/build_site_app_random_jpg.sh"
 dist = "build/site/random-jpg"
 limits = "Made by the browser's JPEG encoder, so file sizes differ from the Python tool's. At most 20 images at a time."
 
-[site_app.android]
-label = "JpgMaker"
-icon = "python_pkg/random_jpg_site"
-
 [one_word]
 content = ["python_pkg/app_icons/glyphs.py"]
 reason = "data only: what each icon drawing shows, listed for whoever picks an icon"

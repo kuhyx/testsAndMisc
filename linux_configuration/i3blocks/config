@@ -69,10 +69,6 @@ command=~/.config/i3blocks/focus_project.sh
 interval=30
 signal=11
 
-[issue_dashboard]
-command=~/.config/i3blocks/issue_dashboard.sh
-interval=30
-
 [shutdown_countdown]
 command=~/.config/i3blocks/shutdown_countdown.sh
 interval=60
