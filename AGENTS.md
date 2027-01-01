@@ -193,5 +193,5 @@ Full linting/coverage configuration lives in `meta/pyproject.toml`
 - test-changed: `scripts/test_changed.sh`
 - nightly: `scripts/nightly.sh`
 - lint: n/a: dropped (kuhy, 2026-11-27)
-- coverage: n/a: dropped (kuhy, 2026-11-27)
-- coverage-gaps: n/a: dropped (kuhy, 2026-11-27)
+- coverage: `.venv/bin/python -m pytest -q --cov=python_pkg --cov-branch --cov-report=xml`
+- coverage-gaps: `coverage-gaps coverage.xml`
