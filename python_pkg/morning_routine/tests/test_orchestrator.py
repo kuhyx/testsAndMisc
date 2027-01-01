@@ -5,9 +5,8 @@ from __future__ import annotations
 from unittest.mock import MagicMock, patch
 
 from python_pkg.morning_routine._orchestrator import (
-    WORKOUT_LOCK_MODULE,
+    WORKOUT_LOCK,
     _parse_args,
-    _run_module,
     _run_workout_lock,
     main,
 )
@@ -15,37 +14,26 @@ from python_pkg.morning_routine._orchestrator import (
 _ORCH = "python_pkg.morning_routine._orchestrator"
 
 
-class TestRunModule:
-    """Tests for _run_module."""
+class TestRunWorkoutLock:
+    """Tests for _run_workout_lock."""
 
     def test_returns_subprocess_returncode(self) -> None:
-        """Builds a `python -m <module> --production` command and returns rc."""
+        """Runs the Dart lock with --production and returns its exit code."""
         proc = MagicMock(returncode=0)
         with patch(f"{_ORCH}.subprocess.run", return_value=proc) as mock_run:
-            assert _run_module("some.module") == 0
-        cmd = mock_run.call_args.args[0]
-        assert cmd[1:] == ["-m", "some.module", "--production"]
+            assert _run_workout_lock() == 0
+        assert mock_run.call_args.args[0] == [str(WORKOUT_LOCK), "--production"]
 
     def test_nonzero_returncode_propagates(self) -> None:
         """A non-zero subprocess exit code is returned unchanged."""
         proc = MagicMock(returncode=3)
         with patch(f"{_ORCH}.subprocess.run", return_value=proc):
-            assert _run_module("m") == 3
+            assert _run_workout_lock() == 3
 
     def test_oserror_returns_one(self) -> None:
         """If the subprocess cannot start, return 1 instead of raising."""
         with patch(f"{_ORCH}.subprocess.run", side_effect=OSError("boom")):
-            assert _run_module("m") == 1
-
-
-class TestRunHelpers:
-    """Tests for _run_workout_lock."""
-
-    def test_run_workout_lock_runs_lock_module(self) -> None:
-        """_run_workout_lock delegates to _run_module with the lock module."""
-        with patch(f"{_ORCH}._run_module", return_value=0) as mock_run:
-            assert _run_workout_lock() == 0
-        mock_run.assert_called_once_with(WORKOUT_LOCK_MODULE)
+            assert _run_workout_lock() == 1
 
 
 class TestParseArgs:
