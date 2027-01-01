@@ -104,7 +104,7 @@ _t_contains "$out" "All I/O schedulers already optimal" \
 _t_contains "$(_t_udev 60-io-scheduler.rules)" "mq-deadline" \
 	"tweak_io_scheduler: writes the persistence udev rule regardless"
 
-# Case 8: an NVMe drive wants bfq, the only scheduler with cgroup weights.
+# Case 8: on a kernel without iocost an NVMe drive wants bfq, which has weights.
 arch_desktop_reset
 _t_make_block nvme0n1 0 '[none] bfq'
 _t_run tweak_io_scheduler
@@ -166,6 +166,44 @@ _t_contains "$(_t_udev 60-io-scheduler.rules)" \
 	"tweak_io_scheduler: the rule sets NVMe to bfq"
 _t_lacks "$(_t_udev 60-io-scheduler.rules)" "OLD" \
 	"tweak_io_scheduler: replaces its own old rule"
+
+# Case 16: with iocost an NVMe drive gets no scheduler, and the model and the
+# goals, now and at every boot; the bfq rule of an older version is replaced.
+arch_desktop_reset
+_t_make_iocost
+_t_make_block nvme0n1 0 'none [bfq]'
+printf '# NVMe: BFQ (the only scheduler with cgroup weights)\nOLD\n' \
+	>"${UDEV_RULES_DIR}/60-io-scheduler.rules"
+_t_run tweak_io_scheduler
+_t_eq "none" "$(_t_sched nvme0n1)" "tweak_io_scheduler: iocost: no scheduler"
+_t_contains "$(cat "${IO_COST_ROOT}/io.cost.model")" "259:0 ctrl=user model=linear" \
+	"tweak_io_scheduler: iocost: writes the model"
+_t_contains "$(cat "${IO_COST_ROOT}/io.cost.qos")" "259:0 enable=1" \
+	"tweak_io_scheduler: iocost: turns it on"
+_t_contains "$(cat "${IO_COST_ROOT}/io.cost.qos")" "max=400.00" \
+	"tweak_io_scheduler: iocost: a calm disk may go faster than the model"
+_t_contains "$(_t_udev 60-io-scheduler.rules)" "echo %M:%m enable=1" \
+	"tweak_io_scheduler: iocost: the rule turns it on at boot"
+_t_lacks "$(_t_udev 60-io-scheduler.rules)" "OLD" \
+	"tweak_io_scheduler: iocost: replaces the bfq rule"
+
+# Case 17: no scheduler yet, but iocost still has to be turned on.
+arch_desktop_reset
+_t_make_iocost
+_t_make_block nvme0n1 0 '[none] bfq'
+_t_run tweak_io_scheduler
+_t_contains "$(cat "${IO_COST_ROOT}/io.cost.qos")" "enable=1" \
+	"tweak_io_scheduler: iocost: turned on when the scheduler is right already"
+
+# Case 18: the kernel refuses iocost -> a warning, not an abort.
+arch_desktop_reset
+_t_make_iocost
+rm "${IO_COST_ROOT}/io.cost.model"
+mkdir "${IO_COST_ROOT}/io.cost.model"
+_t_make_block nvme0n1 0 '[none] bfq'
+_t_run tweak_io_scheduler
+_t_eq "0" "$?" "tweak_io_scheduler: iocost refused: returns 0"
+_t_contains "$out" "iocost did not start" "tweak_io_scheduler: iocost refused: says so"
 
 printf '\narch_cpu: %d passed, %d failed\n' "$PASS" "$FAIL"
 [[ $FAIL -eq 0 ]]

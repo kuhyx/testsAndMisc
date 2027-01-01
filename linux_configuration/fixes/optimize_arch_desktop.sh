@@ -4,7 +4,7 @@
 #
 # Tuning areas:
 #  1. CPU scheduler — performance governor on all cores
-#  2. I/O scheduler — optimal scheduler per drive type (bfq for NVMe, mq-deadline for SATA SSD)
+#  2. I/O scheduler — optimal scheduler per drive type (iocost for NVMe, mq-deadline for SATA SSD)
 #  3. Memory / swap — high swappiness for compressed-RAM swap (zram or zswap), tune dirty page writeback for responsiveness
 #  4. Kernel network — TCP BBR, fastopen, larger buffers
 #  5. Filesystem — fstrim timer, noatime advisory
@@ -59,7 +59,7 @@ Options:
 
 Optimizations applied:
    1. Set CPU governor to performance on all cores
-   2. Set optimal I/O scheduler per drive (bfq/mq-deadline)
+   2. Set optimal I/O scheduler per drive (iocost/mq-deadline/bfq)
    3. Tune vm.swappiness, dirty ratios, vfs_cache_pressure via sysctl
    4. Enable TCP BBR congestion control + fastopen + buffer tuning
    5. Enable fstrim.timer for SSD TRIM maintenance

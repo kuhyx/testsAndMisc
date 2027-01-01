@@ -43,6 +43,7 @@ export CPUPOWER_CONF_FILE="${TEST_TMPDIR}/cpupower"
 # not have (a rotational disk, a core not on the performance governor).
 export CPU_SYSFS_ROOT="${TEST_TMPDIR}/sys_cpu"
 export BLOCK_SYSFS_ROOT="${TEST_TMPDIR}/sys_block"
+export IO_COST_ROOT="${TEST_TMPDIR}/cgroup"
 # arch_hardware.sh's mitigation tweak edits the boot loader configuration;
 # these keep a test off this machine's real /boot and /etc/default/grub.
 export LOADER_ENTRIES_DIR="${TEST_TMPDIR}/loader_entries"
@@ -107,7 +108,8 @@ arch_desktop_reset() {
 	export DRY_RUN AGGRESSIVE INTERACTIVE_MODE
 	rm -rf "${SYSCTL_DROPIN_DIR}" "${UDEV_RULES_DIR}" "${SYSTEMD_UNIT_DIR}" \
 		"${SYSTEMD_USER_UNIT_DIR}" \
-		"${JOURNALD_CONF_DIR}" "${CPU_SYSFS_ROOT}" "${BLOCK_SYSFS_ROOT}"
+		"${JOURNALD_CONF_DIR}" "${CPU_SYSFS_ROOT}" "${BLOCK_SYSFS_ROOT}" \
+		"${IO_COST_ROOT}"
 	mkdir -p "${SYSCTL_DROPIN_DIR}" "${UDEV_RULES_DIR}" "${SYSTEMD_UNIT_DIR}" \
 		"${JOURNALD_CONF_DIR}" "${CPU_SYSFS_ROOT}" "${BLOCK_SYSFS_ROOT}"
 	rm -f "${CPUPOWER_CONF_FILE}" "${GRUB_DEFAULT_FILE}" "${GRUB_CFG_FILE}"
@@ -137,9 +139,16 @@ _t_make_block() {
 	mkdir -p "$dir"
 	printf '%s\n' "$rotational" >"${dir}/rotational"
 	printf '%s\n' "$scheduler" >"${dir}/scheduler"
+	printf '259:0\n' >"${BLOCK_SYSFS_ROOT}/${name}/dev"
 }
 
 # _t_sched NAME — the scheduler file's contents for a fake device.
+# _t_make_iocost — a kernel that has iocost (arch_desktop_reset removes it).
+_t_make_iocost() {
+	mkdir -p "${IO_COST_ROOT}"
+	: >"${IO_COST_ROOT}/io.cost.model"
+	: >"${IO_COST_ROOT}/io.cost.qos"
+}
 _t_sched() {
 	cat "${BLOCK_SYSFS_ROOT}/$1/queue/scheduler" 2>/dev/null || true
 }
