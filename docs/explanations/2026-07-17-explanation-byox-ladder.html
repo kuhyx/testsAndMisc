@@ -107,6 +107,7 @@
   .foot{margin-top:40px;padding-top:14px;border-top:1px solid var(--bd);color:var(--faint);
     font-size:.8rem}
 </style>
+<link rel="stylesheet" href="aaa.css">
 </head>
 <body>
 <div class="wrap">
@@ -172,12 +173,12 @@
       <label>Category<select id="cat"></select></label>
       <label>Language<select id="lang"></select></label>
     </div>
-    <div class="formula" id="formula">score = …</div>
+    <div class="formula" id="formula" tabindex="0" role="group" aria-label="Score formula">score = …</div>
     <div>Tier: <span class="badge" id="tierBadge">—</span></div>
     <div class="track" id="track" aria-hidden="true"></div>
     <p class="meta" id="pinNote"></p>
     <h3 style="margin-top:16px">Within-category order (by score, easiest first)</h3>
-    <ol class="order" id="order"></ol>
+    <ol class="order" id="order" tabindex="0" aria-label="Order of the projects"></ol>
   </div>
   <p class="note">This widget runs the <em>real</em> scoring logic from <code>parse_guides.py</code> —
   the same <code>CATEGORIES</code> and <code>LANG_EFFORT</code> tables, the same

@@ -1,3 +1,4 @@
+<html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Self-hosted dufs cloud + KeePass WebDAV sync — explained</title>
@@ -108,9 +109,10 @@
     border-radius: 999px; padding: .1em .7em; background: var(--card); }
   footer { margin-top: 3rem; color: var(--muted); font-size: .84rem; border-top: 1px solid var(--border); padding-top: 1rem; }
 </style>
+<link rel="stylesheet" href="aaa.css">
 
 <div class="wrap">
-  <span class="toggle" onclick="(function(){var r=document.documentElement;var d=(r.getAttribute('data-theme')|| (matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));r.setAttribute('data-theme', d==='dark'?'light':'dark');})()">◐ theme</span>
+  <button type="button" class="toggle" onclick="(function(){var r=document.documentElement;var d=(r.getAttribute('data-theme')|| (matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));r.setAttribute('data-theme', d==='dark'?'light':'dark');})()">◐ theme</button>
   <h1>A self-hosted “cloud drive” in one Rust binary</h1>
   <p class="sub">How commit <code class="inl">20bc1ae</code> stands up <b>dufs</b> behind the existing Caddy/DuckDNS stack, auto-syncs the KeePassXC vault over WebDAV, and wraps the one secret it needs in six layers of paranoia.</p>
 
@@ -252,16 +254,16 @@ bad="$(printf '%s\n' "$staged" | grep -E '(^|/)\.dufs_cloud\.conf$' || true)"
   <h2 id="playground">4 · Playground — the serve-dir guard</h2>
   <p>Type a candidate <code class="inl">CLOUD_ROOT</code> and see the exact verdict <code class="inl">assert_cloud_root_safe</code> would give. (Assumes <code class="inl">$HOME=/home/kuhy</code>, repo <code class="inl">/home/kuhy/testsAndMisc</code>. Paths are resolved like <code class="inl">readlink -m</code>, so <code class="inl">..</code> collapses.)</p>
   <div class="mw">
-    <input id="mwIn" value="/home/kuhy/data/cloud" spellcheck="false" oninput="mwEval()">
+    <input id="mwIn" aria-label="Candidate CLOUD_ROOT" value="/home/kuhy/data/cloud" spellcheck="false" oninput="mwEval()">
     <div id="mwOut" class="verdict"></div>
     <div class="chips">
-      <span class="chip" onclick="mwSet('/home/kuhy/data/cloud')">~/cloud</span>
-      <span class="chip" onclick="mwSet('/home/kuhy')">~ (home)</span>
-      <span class="chip" onclick="mwSet('/home/kuhy/.ssh')">~/.ssh</span>
-      <span class="chip" onclick="mwSet('/home/kuhy/.config/dufs')">~/.config/dufs</span>
-      <span class="chip" onclick="mwSet('/home/kuhy/src/testsAndMisc/x')">inside the repo</span>
-      <span class="chip" onclick="mwSet('/srv/cloud/../../home/kuhy/.gnupg')">traversal → .gnupg</span>
-      <span class="chip" onclick="mwSet('/srv/cloud')">/srv/cloud</span>
+      <button type="button" class="chip" onclick="mwSet('/home/kuhy/data/cloud')">~/cloud</button>
+      <button type="button" class="chip" onclick="mwSet('/home/kuhy')">~ (home)</button>
+      <button type="button" class="chip" onclick="mwSet('/home/kuhy/.ssh')">~/.ssh</button>
+      <button type="button" class="chip" onclick="mwSet('/home/kuhy/.config/dufs')">~/.config/dufs</button>
+      <button type="button" class="chip" onclick="mwSet('/home/kuhy/src/testsAndMisc/x')">inside the repo</button>
+      <button type="button" class="chip" onclick="mwSet('/srv/cloud/../../home/kuhy/.gnupg')">traversal → .gnupg</button>
+      <button type="button" class="chip" onclick="mwSet('/srv/cloud')">/srv/cloud</button>
     </div>
   </div>
 

@@ -126,6 +126,7 @@
   .themebtn { float:right; font-size:.75rem; padding:.25rem .6rem; }
   footer { margin-top:3rem; padding-top:1rem; border-top:1px solid var(--border); color:var(--muted); font-size:.8rem; }
 </style>
+<link rel="stylesheet" href="aaa.css">
 </head>
 <body>
 <div class="wrap">
@@ -176,10 +177,10 @@
 
   <div class="callout">
     <span class="ins">★ Why it's not <em>your</em> config:</span> nothing in your zsh, terminator, or i3 setup turns on mouse tracking or fires those probes — that's Claude Code's own startup behavior. Anthropic has this filed and closed as "not planned"
-    (<a href="https://github.com/anthropics/claude-code/issues/7807">#7807</a>,
-    <a href="https://github.com/anthropics/claude-code/issues/11898">#11898</a>,
-    <a href="https://github.com/anthropics/claude-code/issues/23581">#23581</a>,
-    <a href="https://github.com/anthropics/claude-code/issues/50032">#50032</a>), and there is no flag or env var to disable the probes. So the fix has to live <em>outside</em> the binary — in the shell that launches it.
+    (<a class="issue" href="https://github.com/anthropics/claude-code/issues/7807">#7807</a>,
+    <a class="issue" href="https://github.com/anthropics/claude-code/issues/11898">#11898</a>,
+    <a class="issue" href="https://github.com/anthropics/claude-code/issues/23581">#23581</a>,
+    <a class="issue" href="https://github.com/anthropics/claude-code/issues/50032">#50032</a>), and there is no flag or env var to disable the probes. So the fix has to live <em>outside</em> the binary — in the shell that launches it.
   </div>
 
   <!-- ============================ INTUITION ============================ -->

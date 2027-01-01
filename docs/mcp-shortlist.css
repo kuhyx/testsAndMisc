@@ -148,3 +148,18 @@ footer code{font-family:var(--mono);font-size:11.5px;background:var(--panel-2);
   .row{grid-template-columns:1fr;gap:3px;}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* WCAG 2.2 AAA: text 7:1, card edges 3:1, a ring, targets 44 px. Last, so it wins. */
+:root, :root[data-theme="light"]{ --ink:#14161a; --ink-soft:#33373f; --ink-faint:#43474f; --line:#6b7280; --signal:#0a4f4a; --signal-ink:#08443f;
+  --keep:#07493a; --keep-bg:#def2eb; --hold:#553700; --hold-bg:#f6ecd6; --skip:#363b45; --skip-bg:#eaecf0; --danger:#85170f; }
+@media (prefers-color-scheme: dark){
+  :root{ --ink:#eceef1; --ink-soft:#cdd2dc; --ink-faint:#bcc2ce; --line:#7d8594; --signal:#7fe3d7; --signal-ink:#9aeade;
+    --keep:#8ae6cc; --keep-bg:#12302a; --hold:#ffd188; --hold-bg:#33280f; --skip:#c3c9d6; --skip-bg:#222834; --danger:#ffb4ad; }
+}
+:root[data-theme="dark"]{ --ink:#eceef1; --ink-soft:#cdd2dc; --ink-faint:#bcc2ce; --line:#7d8594; --signal:#7fe3d7; --signal-ink:#9aeade;
+    --keep:#8ae6cc; --keep-bg:#12302a; --hold:#ffd188; --hold-bg:#33280f; --skip:#c3c9d6; --skip-bg:#222834; --danger:#ffb4ad; }
+a{color:var(--signal-ink);display:inline-flex;align-items:center;min-height:44px;min-width:44px;}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px;}
+body{line-height:1.6;}
+.note span, .card, .grid > *{min-width:0;overflow-wrap:anywhere;}
+@media (max-width:400px){.grid{grid-template-columns:1fr;}}

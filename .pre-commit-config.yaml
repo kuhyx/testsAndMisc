@@ -120,6 +120,24 @@ repos:
         pass_filenames: false
         files: ^(CLAUDE\.md|AGENTS\.md|scripts/test_changed\.sh)$|(^|/)(AndroidManifest\.xml|build\.gradle(\.kts)?|strings\.xml|pubspec\.yaml|repo-contract\.toml|[^/]+\.desktop|package\.json|assets/icon/[^/]+\.png)$|\.(dart|css|scss|html|astro|svelte|vue|tsx|jsx)$
 
+      # The pages hold WCAG 2.2 AAA: the shared gate opens them in a browser
+      # (~/src/utils/wcag_dart).
+      - id: agent-ready
+        name: pages (WCAG 2.2 AAA, AgentReady)
+        entry: scripts/check_agent_ready.sh
+        language: system
+        pass_filenames: false
+        files: '^(python_pkg/[^/]+_site/|scripts/build_site_app[^/]*\.sh$|repo-contract\.toml$)'
+
+      # The saved pages under docs/ are read in a browser too. A [wcag] table
+      # would replace the three site apps above, so they have a hook of their own.
+      - id: wcag-docs
+        name: docs pages (WCAG 2.2 AAA)
+        entry: scripts/check_wcag_docs.sh
+        language: system
+        pass_filenames: false
+        files: '^(docs/.*\.(html|css)|scripts/check_wcag_docs\.sh)$'
+
   # ===========================================================================
   # CHECK JSON/YAML/TOML formatting (runs on push only — slow Node.js startup)
   # ===========================================================================

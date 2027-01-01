@@ -143,6 +143,7 @@
   th { color: var(--muted); font-weight: 600; }
   .swatch { display: inline-block; width: .8em; height: .8em; border-radius: 3px; margin-right: .35em; vertical-align: -1px; }
 </style>
+<link rel="stylesheet" href="aaa.css">
 </head>
 <body>
 
@@ -382,7 +383,7 @@ theme resolve it". So the runner asks for an icon <em>by name</em>, and a small 
 script puts PNGs under that name into the user's hicolor icon theme:</p>
 
 <figure>
-  <div class="scroller">
+  <div class="scroller" tabindex="0" role="group" aria-label="Wide figure, scrolls sideways">
   <table>
     <tr><th>Piece</th><th>Role</th></tr>
     <tr><td><code>gtk_window_set_icon_name(window, "todo")</code></td>
@@ -481,7 +482,7 @@ apparent at full size; all three would have been clipped on a phone.</p>
 invented — each is the app's own theme seed, so the launcher icon matches the app's UI:</p>
 
 <figure>
-  <div class="scroller">
+  <div class="scroller" tabindex="0" role="group" aria-label="Wide figure, scrolls sideways">
   <table>
     <tr><th>App</th><th>Accent</th><th>Where it comes from</th><th>Glyph</th></tr>
     <tr><td>dufs_client</td><td><span class="swatch" style="background:#5C6BC0"></span>#5C6BC0</td><td><code>colorSchemeSeed: Colors.indigo</code></td><td>cloud + arrow</td></tr>

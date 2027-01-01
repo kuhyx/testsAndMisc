@@ -1,3 +1,4 @@
+<html lang="en">
 <title>run.sh for the KCD2 Dice Solver</title>
 <style>
   :root {
@@ -278,6 +279,7 @@
     padding-top: 1rem;
   }
 </style>
+<link rel="stylesheet" href="aaa.css">
 
 <main>
   <h1>run.sh for the KCD2 Dice Solver</h1>
@@ -345,7 +347,7 @@ pnpm dev</code></pre>
       <div class="sim-controls">
         <div class="sim-group">
           <span class="label">Node on this machine</span>
-          <select id="sim-node">
+          <select id="sim-node" aria-label="Node on this machine">
             <option value="none">not installed</option>
             <option value="old">v18 (too old)</option>
             <option value="ok" selected>v24 (current)</option>
@@ -353,7 +355,7 @@ pnpm dev</code></pre>
         </div>
         <div class="sim-group">
           <span class="label">pnpm on this machine</span>
-          <select id="sim-pnpm">
+          <select id="sim-pnpm" aria-label="pnpm on this machine">
             <option value="none">not installed</option>
             <option value="ok" selected>installed</option>
           </select>

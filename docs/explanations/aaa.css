@@ -1,0 +1,218 @@
+/* WCAG 2.2 AAA for every explanation page here: linked after the page's own
+   style, so it wins. Colours are 7:1, lines 3:1, targets 44 px. */
+:root,
+:root[data-theme="light"] {
+  --fg: #14161a !important;
+  --body: #14161a !important;
+  --ink: #14161a !important;
+  --muted: #3a3e46 !important;
+  --mut: #3a3e46 !important;
+  --faint: #3a3e46 !important;
+  --accent: #0b3a8f !important;
+  --acc: #0b3a8f !important;
+  --code-accent: #0b3a8f !important;
+  --t1: #0b3a8f !important;
+  --good: #0a4722 !important;
+  --ok: #0a4722 !important;
+  --add-fg: #0a4722 !important;
+  --t2: #0a4722 !important;
+  --bad: #7d0c17 !important;
+  --del-fg: #7d0c17 !important;
+  --burst: #7d0c17 !important;
+  --t5: #7d0c17 !important;
+  --warn: #5c3600 !important;
+  --stall: #5c3600 !important;
+  --t3: #5c3600 !important;
+  --sys: #42227c !important;
+  --chain: #42227c !important;
+  --t4: #42227c !important;
+  --bg: #ffffff !important;
+  --card: #f6f7f9 !important;
+  --panel: #f6f7f9 !important;
+  --field: #f6f7f9 !important;
+  --panel2: #eef0f3 !important;
+  --pill: #eef0f3 !important;
+  --kbd: #eef0f3 !important;
+  --line: #6b7280 !important;
+  --border: #6b7280 !important;
+  --bd: #6b7280 !important;
+  --rule: #6b7280 !important;
+  --accent-soft: #e8eefc !important;
+  --acc-soft: #e8eefc !important;
+  --accent-bg: #e8eefc !important;
+  --sysbg: #e8eefc !important;
+  --okbg: #e6f5ec !important;
+  --ok-bg: #e6f5ec !important;
+  --good-bg: #e6f5ec !important;
+  --good-soft: #e6f5ec !important;
+  --ok-soft: #e6f5ec !important;
+  --add-bg: #e6f5ec !important;
+  --badbg: #fcebec !important;
+  --bad-bg: #fcebec !important;
+  --bad-soft: #fcebec !important;
+  --del-bg: #fcebec !important;
+  --warn-bg: #fdf1dc !important;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fg: #eceef1 !important;
+    --body: #eceef1 !important;
+    --ink: #eceef1 !important;
+    --muted: #c9cdd5 !important;
+    --mut: #c9cdd5 !important;
+    --faint: #c9cdd5 !important;
+    --accent: #b3cfff !important;
+    --acc: #b3cfff !important;
+    --code-accent: #b3cfff !important;
+    --t1: #b3cfff !important;
+    --good: #9cecbe !important;
+    --ok: #9cecbe !important;
+    --add-fg: #9cecbe !important;
+    --t2: #9cecbe !important;
+    --bad: #ffc2c2 !important;
+    --del-fg: #ffc2c2 !important;
+    --burst: #ffc2c2 !important;
+    --t5: #ffc2c2 !important;
+    --warn: #ffd596 !important;
+    --stall: #ffd596 !important;
+    --t3: #ffd596 !important;
+    --sys: #dccbff !important;
+    --chain: #dccbff !important;
+    --t4: #dccbff !important;
+    --bg: #121417 !important;
+    --card: #1b1e23 !important;
+    --panel: #1b1e23 !important;
+    --field: #1b1e23 !important;
+    --panel2: #23272d !important;
+    --pill: #23272d !important;
+    --kbd: #23272d !important;
+    --line: #8b93a1 !important;
+    --border: #8b93a1 !important;
+    --bd: #8b93a1 !important;
+    --rule: #8b93a1 !important;
+    --accent-soft: #1d2740 !important;
+    --acc-soft: #1d2740 !important;
+    --accent-bg: #1d2740 !important;
+    --sysbg: #1d2740 !important;
+    --okbg: #12291c !important;
+    --ok-bg: #12291c !important;
+    --good-bg: #12291c !important;
+    --good-soft: #12291c !important;
+    --ok-soft: #12291c !important;
+    --add-bg: #12291c !important;
+    --badbg: #331a1d !important;
+    --bad-bg: #331a1d !important;
+    --bad-soft: #331a1d !important;
+    --del-bg: #331a1d !important;
+    --warn-bg: #33270f !important;
+  }
+}
+:root[data-theme="dark"] {
+  --fg: #eceef1 !important;
+  --body: #eceef1 !important;
+  --ink: #eceef1 !important;
+  --muted: #c9cdd5 !important;
+  --mut: #c9cdd5 !important;
+  --faint: #c9cdd5 !important;
+  --accent: #b3cfff !important;
+  --acc: #b3cfff !important;
+  --code-accent: #b3cfff !important;
+  --t1: #b3cfff !important;
+  --good: #9cecbe !important;
+  --ok: #9cecbe !important;
+  --add-fg: #9cecbe !important;
+  --t2: #9cecbe !important;
+  --bad: #ffc2c2 !important;
+  --del-fg: #ffc2c2 !important;
+  --burst: #ffc2c2 !important;
+  --t5: #ffc2c2 !important;
+  --warn: #ffd596 !important;
+  --stall: #ffd596 !important;
+  --t3: #ffd596 !important;
+  --sys: #dccbff !important;
+  --chain: #dccbff !important;
+  --t4: #dccbff !important;
+  --bg: #121417 !important;
+  --card: #1b1e23 !important;
+  --panel: #1b1e23 !important;
+  --field: #1b1e23 !important;
+  --panel2: #23272d !important;
+  --pill: #23272d !important;
+  --kbd: #23272d !important;
+  --line: #8b93a1 !important;
+  --border: #8b93a1 !important;
+  --bd: #8b93a1 !important;
+  --rule: #8b93a1 !important;
+  --accent-soft: #1d2740 !important;
+  --acc-soft: #1d2740 !important;
+  --accent-bg: #1d2740 !important;
+  --sysbg: #1d2740 !important;
+  --okbg: #12291c !important;
+  --ok-bg: #12291c !important;
+  --good-bg: #12291c !important;
+  --good-soft: #12291c !important;
+  --ok-soft: #12291c !important;
+  --add-bg: #12291c !important;
+  --badbg: #331a1d !important;
+  --bad-bg: #331a1d !important;
+  --bad-soft: #331a1d !important;
+  --del-bg: #331a1d !important;
+  --warn-bg: #33270f !important;
+}
+
+body { overflow-wrap: break-word; line-height: 1.6; }
+*, *::before, *::after { min-width: 0; }
+img, svg, canvas, video { max-width: 100%; height: auto; }
+pre, pre code, code { white-space: pre-wrap !important; overflow-wrap: anywhere; }
+a { color: var(--accent); }
+
+/* targets */
+button, select, summary, input, label.opt, [role="button"] {
+  min-height: 44px; min-width: 44px;
+}
+input[type="range"] { height: 44px; }
+.toc a, nav a, footer a {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 44px; min-width: 44px;
+}
+
+/* the ring */
+:focus-visible {
+  outline: 3px solid var(--fg, var(--ink)) !important;
+  outline-offset: 2px !important;
+}
+
+/* nothing is faded: a faded word is under 7:1 */
+button:disabled, button[disabled] { opacity: 1 !important; }
+button:disabled { border-style: dashed; }
+
+/* text on a filled control */
+.btn.primary, button.primary, button.sel, .seg button.on {
+  color: var(--bg) !important;
+}
+
+/* one page paints code comments itself, on its own dark block */
+pre .c { color: #b4c0cc !important; }
+/* a link inside a text is told by its line, not by colour alone */
+p a, li a, footer a { text-decoration: underline; }
+p, li { max-width: 62ch; }
+.tag { white-space: normal !important; }
+button.chip, button.toggle { font: inherit; color: var(--fg, var(--ink)); cursor: pointer; }
+/* a checkbox with an edge of its own: checked shows as a filled inner box */
+input[type="checkbox"], input[type="radio"] {
+  appearance: none; flex: none; background: var(--bg); cursor: pointer;
+  border: 2px solid var(--fg, var(--ink)); border-radius: 6px;
+}
+input[type="radio"] { border-radius: 50%; }
+input[type="checkbox"]:checked, input[type="radio"]:checked {
+  background: var(--accent); box-shadow: inset 0 0 0 10px var(--bg);
+}
+a.issue {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 44px; min-width: 44px;
+}
+/* a skipped step is marked by its dashed edge, not by fading its words */
+.tl-node.skip { opacity: 1 !important; border-style: dashed; }
+@media (max-width: 480px) {
+  td, th { overflow-wrap: anywhere; padding-inline: 4px !important; }
+}

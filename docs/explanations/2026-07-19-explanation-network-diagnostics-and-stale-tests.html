@@ -91,6 +91,7 @@
   #score{position:sticky; bottom:0; background:var(--card); border:1px solid var(--rule);
          border-radius:10px; padding:.6rem 1rem; margin-top:1.5rem; font-size:.92rem}
 </style>
+<link rel="stylesheet" href="aaa.css">
 </head>
 <body>
 <div class="wrap">
@@ -216,11 +217,11 @@
   <div class="ctrls">
     <div class="ctrl">
       <label>Burst rate: <strong id="vBurst">450</strong> Mbps <span class="tag">while transferring</span></label>
-      <input id="sBurst" type="range" min="100" max="1000" step="10" value="450">
+      <input id="sBurst" aria-label="Burst rate in Mbps" type="range" min="100" max="1000" step="10" value="450">
     </div>
     <div class="ctrl">
       <label>Duty cycle: <strong id="vDuty">38</strong>% <span class="tag">of wall-clock</span></label>
-      <input id="sDuty" type="range" min="5" max="100" step="1" value="38">
+      <input id="sDuty" aria-label="Duty cycle in percent" type="range" min="5" max="100" step="1" value="38">
     </div>
   </div>
 
