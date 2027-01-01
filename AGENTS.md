@@ -189,7 +189,7 @@ Full linting/coverage configuration lives in `meta/pyproject.toml`
 
 - run: n/a: monorepo of independent scripts and apps, no single entry point (see Repository Layout)
 - deploy: `scripts/deploy.sh` (fast-forwards the live `~/src/testsAndMisc` checkout to origin/main, keeping unrelated local edits; exits non-zero unless HEAD = origin/main and the tracked hooks are wired)
-- test: `python3 -m pytest -q -o addopts="--strict-markers --strict-config"`
+- test: `uv run --no-project --with-requirements meta/requirements-test.txt python -m pytest -n 4 -q -p no:sugar -o addopts="--strict-markers --strict-config"`
 - test-changed: `scripts/test_changed.sh`
 - nightly: `scripts/nightly.sh`
 - lint: n/a: dropped (kuhy, 2026-11-27)
