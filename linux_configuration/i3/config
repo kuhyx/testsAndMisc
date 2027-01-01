@@ -316,7 +316,7 @@ bindsym $mod+d exec "PATH=$HOME/.local/bin:$PATH dmenu_run -nf '#F8F8F2' -nb '#2
 
 # leetcode-guard status tray. Left-click TOGGLES the status window
 # (open/close); right-click gives refresh and quit.
-exec --no-startup-id /usr/bin/python3 $HOME/.config/i3/scripts/leetcode_guard_tray.py
+exec --no-startup-id $HOME/.local/lib/leetcode-guard/current/cli/bin/leetcode_guard_tray
 
 # control-panel fleet tray. Left-click opens the dashboard;
 # right-click lists every service and its own dashboards.
