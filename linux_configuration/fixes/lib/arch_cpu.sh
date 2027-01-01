@@ -73,6 +73,9 @@ CPUEOF
 # wait when a goal is missed; when all is calm the disk goes up to 4 times faster
 # than the model. Without that "max", iocost held the whole disk at 340 MB/s.
 readonly IO_COST_MODEL="ctrl=user model=linear rbps=1500000000 rseqiops=60000 rrandiops=60000 wbps=250000000 wseqiops=15000 wrandiops=12000"
+# The kernel also holds back writes of files while a read takes over 0.3 ms. It was
+# on in the measurements, and turning iocost on ends it unless it is set by hand.
+readonly IO_WRITE_LIMIT_USEC=300
 readonly IO_COST_GOALS="enable=1 ctrl=user rpct=95.00 rlat=1000 wpct=95.00 wlat=2000 min=50.00 max=400.00"
 
 tweak_io_scheduler() {
@@ -109,6 +112,8 @@ tweak_io_scheduler() {
 		fi
 
 		if [[ $dev_name == nvme* && $target == none ]]; then
+			echo none >"$sched_file" 2>/dev/null || true
+			echo "$IO_WRITE_LIMIT_USEC" >"$block_dev/queue/wbt_lat_usec" 2>/dev/null || true
 			local number
 			number=$(cat "$block_dev/dev")
 			{ echo "$number $IO_COST_MODEL" >"$cost.model" &&
@@ -132,7 +137,7 @@ tweak_io_scheduler() {
 	local nvme_set='ATTR{queue/scheduler}="bfq"'
 	if [[ -f $cost.qos ]]; then
 		nvme_why="iocost and no scheduler: the desktop goes before builds"
-		nvme_set="ATTR{queue/scheduler}=\"none\", RUN+=\"/bin/sh -c 'echo %M:%m $IO_COST_MODEL > /sys/fs/cgroup/io.cost.model; echo %M:%m $IO_COST_GOALS > /sys/fs/cgroup/io.cost.qos'\""
+		nvme_set="ATTR{queue/scheduler}=\"none\", ATTR{queue/wbt_lat_usec}=\"$IO_WRITE_LIMIT_USEC\", RUN+=\"/bin/sh -c 'echo %M:%m $IO_COST_MODEL > /sys/fs/cgroup/io.cost.model; echo %M:%m $IO_COST_GOALS > /sys/fs/cgroup/io.cost.qos'\""
 	fi
 	local udev_rule="${UDEV_RULES_DIR:-/etc/udev/rules.d}/60-io-scheduler.rules"
 	if [[ ! -f $udev_rule ]] || grep -qE '^# NVMe: (no scheduler|BFQ|iocost)' "$udev_rule"; then

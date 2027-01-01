@@ -182,6 +182,10 @@ _t_contains "$(cat "${IO_COST_ROOT}/io.cost.qos")" "259:0 enable=1" \
 	"tweak_io_scheduler: iocost: turns it on"
 _t_contains "$(cat "${IO_COST_ROOT}/io.cost.qos")" "max=400.00" \
 	"tweak_io_scheduler: iocost: a calm disk may go faster than the model"
+_t_eq "300" "$(cat "${BLOCK_SYSFS_ROOT}/nvme0n1/queue/wbt_lat_usec")" \
+	"tweak_io_scheduler: iocost: limits writes while reads are slow"
+_t_contains "$(_t_udev 60-io-scheduler.rules)" 'ATTR{queue/wbt_lat_usec}="300"' \
+	"tweak_io_scheduler: iocost: the rule limits writes at boot"
 _t_contains "$(_t_udev 60-io-scheduler.rules)" "echo %M:%m enable=1" \
 	"tweak_io_scheduler: iocost: the rule turns it on at boot"
 _t_lacks "$(_t_udev 60-io-scheduler.rules)" "OLD" \
