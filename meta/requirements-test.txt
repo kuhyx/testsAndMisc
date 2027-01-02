@@ -22,15 +22,15 @@
 
 anthropic==2.25.0
 beautifulsoup4==4.15.0
-coverage==7.18.0
+coverage==7.18.1
 defusedxml==0.7.1
-fastmcp==4.2.11
+fastmcp==4.2.12
 genanki==0.13.1
-hypothesis==6.178.0
+hypothesis==6.179.0
 jeepney==0.9.0
-kuhy-credit @ git+https://github.com/kuhyx/utils@kuhy-credit-v0.3.7#subdirectory=kuhy_credit
+kuhy-credit @ git+https://github.com/kuhyx/utils@kuhy-credit-v0.4.27#subdirectory=kuhy_credit
 markdownify==1.2.4
-numpy==2.5.5
+numpy==2.6.0
 pillow==13.0.0
 pytest==9.2.0
 pytest-cov==7.1.0
@@ -41,5 +41,5 @@ pytest-xdist==3.9.0
 requests==2.34.2
 rich==15.0.0
 sql_drills @ git+https://github.com/kuhyx/utils@sql-drills-v0.2.2#subdirectory=sql_drills
-typer==0.29.5
+typer==0.35.0
 typing_extensions==4.16.0
