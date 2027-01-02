@@ -40,12 +40,17 @@ uv pip install -q --python "$scratch/venv/bin/python" \
 # The duplicate check installs jscpd when it is not there. The sandbox has no
 # network and no real HOME, so install it now, where the sandbox can read it.
 JSCPD_PREFIX="$scratch/jscpd" meta/scripts/check_shell_duplicates.sh --install
+# The shared Dart gates likewise: dart cannot run in the sandbox. One that does
+# not compile here is run as its Python twin there.
+gates="${UTILS_GATE_CACHE:-${XDG_CACHE_HOME:-$HOME/.cache}/kuhy-utils/gates}"
+UTILS_GATE_CACHE="$gates" "$utils/scripts/dart_gate.sh" --warm || true
 
 sealed=(bwrap --ro-bind / / --dev /dev --proc /proc --tmpfs /tmp --tmpfs /run
 	--bind "$scratch" "$scratch" --bind "$hooks_home" "$hooks_home"
 	--unshare-net --unshare-pid --unshare-ipc --die-with-parent --chdir "$repo"
 	--setenv HOME /tmp --setenv TMPDIR /tmp --setenv UTILS_ROOT "$utils"
 	--setenv PRE_COMMIT_HOME "$hooks_home"
+	--setenv UTILS_GATE_CACHE "$gates"
 	--setenv PATH "$scratch/venv/bin:/usr/local/bin:/usr/bin")
 # The jail mirrors every directory under /var, and the scratch disk there holds
 # millions: hidden, one suite takes seconds instead of minutes.
