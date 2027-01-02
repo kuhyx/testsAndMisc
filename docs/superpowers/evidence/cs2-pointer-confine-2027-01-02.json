@@ -1,0 +1,36 @@
+{
+  "intent": "The mouse no longer slides off CS2's monitor and takes the focus with it while kuhy plays.",
+  "scope": [
+    "linux_configuration/gaming/cs2_pointer_confine.py (new)",
+    "linux_configuration/gaming/install_cs2_pointer_confine.sh (new)",
+    "Non-goal: other games, and i3's focus_follows_mouse, stay as they are"
+  ],
+  "changes": [
+    "A user service follows i3's focus events and puts XFixes pointer barriers around the monitor of a fullscreen, focused CS2",
+    "It lifts them when CS2 loses the focus, leaves fullscreen or closes"
+  ],
+  "verification": [
+    {
+      "command": "Pointer, XI2 raw events and i3 focus recorded for 90 s of live CS2 without the watcher",
+      "result": "fail (the bug)",
+      "evidence": "All 15470 motion events from the physical mouse, 0 from XTEST; repeated crossings to HDMI-1, each with i3 focusing Terminator and back"
+    },
+    {
+      "command": "The same recording for 75 s of live CS2 with the watcher",
+      "result": "pass",
+      "evidence": "7733 motion events, 0 crossings, 0 focus changes"
+    },
+    {
+      "command": "The watcher with real i3 on Xvfb, two fake outputs, relative XTEST motion towards the edge at 640",
+      "result": "pass",
+      "evidence": "Held: stops at 639. Not fullscreen, closed, or watcher killed: reaches 1100. A keyboard focus change logs released"
+    }
+  ],
+  "risks": [
+    "While CS2 has the focus, its menus included, the other monitor is reached by keyboard only"
+  ],
+  "rollback": [
+    "systemctl --user disable --now cs2-pointer-confine.service, then git revert this commit",
+    "Check: the mouse crosses to the other monitor with CS2 focused"
+  ]
+}
