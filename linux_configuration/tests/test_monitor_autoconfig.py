@@ -8,7 +8,7 @@ from types import SimpleNamespace
 from typing import TYPE_CHECKING
 
 import monitor_autoconfig
-from monitor_autoconfig import apply_once, main, watch
+from monitor_autoconfig import Passes, apply_once, main, watch
 import pytest
 
 if TYPE_CHECKING:
@@ -40,6 +40,28 @@ HDMI-0 connected 2560x1440+3840+0 (normal left inverted right x axis y axis)
 """
 
 
+# ``xrandr --prop``: an output's EDID is its "\tEDID:" line, then "\t\t" hex rows.
+PROPS = (
+    "Screen 0: minimum 320 x 200, current 6400 x 2160, maximum 16384 x 16384\n"
+    "DP-0 connected primary 3840x2160+0+0 (normal) 597mm x 336mm\n"
+    "\tEDID:\n"
+    "\t\t00ffffffffffff0010ac\n"
+    "\tlink-status: Good\n"
+    "\t\tsupported: Good, Bad\n"
+    "HDMI-0 connected 2560x1440+3840+0 (normal) 597mm x 336mm\n"
+    "\tEDID:\n"
+    "\t\t00ffffffffffff001c54\n"
+    "\tnon-desktop: 0\n"
+)
+
+
+@pytest.fixture(autouse=True)
+def isolated(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    """Passes go to a temp runtime dir; no output has a DP AUX channel by default."""
+    monkeypatch.setenv("XDG_RUNTIME_DIR", str(tmp_path))
+    monkeypatch.setattr(monitor_autoconfig, "aux_for", lambda _output: None)
+
+
 @pytest.fixture(autouse=True)
 def checked(monkeypatch: pytest.MonkeyPatch) -> list[str]:
     """Never open a real dialog: the default check passes and records outputs."""
@@ -56,14 +78,21 @@ def checked(monkeypatch: pytest.MonkeyPatch) -> list[str]:
 class FakeXrandr:
     """Serves queued ``xrandr --query`` texts and records apply calls."""
 
-    def __init__(self, *queries: str, fail_apply: bool = False) -> None:
+    def __init__(
+        self, *queries: str, fail_apply: bool = False, props: str | None = PROPS
+    ) -> None:
         self.queries = list(queries)
         self.applied: list[list[str]] = []
         self.fail_apply = fail_apply
+        self.props = props
 
     def __call__(self, argv: list[str]) -> str:
         if argv == ["xrandr", "--query"]:
             return self.queries.pop(0)
+        if argv == ["xrandr", "--prop"]:
+            if self.props is None:
+                raise subprocess.CalledProcessError(1, argv, stderr="no props")
+            return self.props
         self.applied.append(argv)
         if self.fail_apply:
             raise subprocess.CalledProcessError(1, argv, stderr="crtc failed")
@@ -190,7 +219,10 @@ def test_main_default_watches(monkeypatch: pytest.MonkeyPatch) -> None:
     """With no mode flag, ``main`` hands off to ``watch`` with the caps."""
     seen: list[tuple[str | None, dict[str, float] | None]] = []
 
-    def fake_watch(primary: str | None, caps: dict[str, float] | None) -> None:
+    def fake_watch(
+        primary: str | None, caps: dict[str, float] | None, passes: Passes | None
+    ) -> None:
+        assert passes is not None
         seen.append((primary, caps))
 
     monkeypatch.setattr(monitor_autoconfig, "watch", fake_watch)

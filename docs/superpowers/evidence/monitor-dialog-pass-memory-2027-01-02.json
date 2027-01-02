@@ -1,0 +1,54 @@
+{
+  "intent": "A monitor that comes back on a mode it already passed this boot is not shown the 'Monitor check' dialog again; --recheck asks every check at once.",
+  "scope": [
+    "linux_configuration/features/monitor_autoconfig.py: pass memory, --recheck flag, skip log",
+    "linux_configuration/tests/test_monitor_autoconfig.py: existing cases updated for the passes argument",
+    "linux_configuration/tests/test_monitor_passes.py: new cases for the pass memory, --recheck and the EDID key; split out so each test file stays under the 15000-byte per-file limit",
+    "Non-goals: DisplayPort checks (silent DPCD) are never skipped; the systemd unit and monitor_verify.py are unchanged"
+  ],
+  "changes": [
+    "Passes are keyed by output, EDID hash (from xrandr --prop), size and rate. They are saved in $XDG_RUNTIME_DIR/monitor-autoconfig-passes.json, which is tmpfs and empties at boot; without that variable they stay in memory.",
+    "Only dialog checks are remembered: an output with no DisplayPort AUX node (monitor_verify.aux_for). DP outputs keep their silent DPCD check on every mode set.",
+    "A remembered pass is skipped and logged as 'skipped check: ...'. A check that fails forgets its pass.",
+    "--recheck asks every dialog check again; the results are still recorded.",
+    "A monitor whose EDID cannot be read is never remembered, so it is asked every time as before."
+  ],
+  "verification": [
+    {
+      "command": "ruff format --check and ruff check on monitor_autoconfig.py, test_monitor_autoconfig.py and test_monitor_passes.py",
+      "result": "pass",
+      "evidence": "Format clean. Ruff check reports only CPY001 (missing copyright header) on all three files; HEAD reports the same on the two existing files."
+    },
+    {
+      "command": "uv run --with-requirements meta/requirements-test.txt --with pytest-cov pytest with --cov-branch on monitor_autoconfig, monitor_layout and monitor_verify; tests in test_monitor_autoconfig.py, test_monitor_passes.py, test_monitor_layout.py and test_monitor_verify.py",
+      "result": "pass",
+      "evidence": "80 passed. Branch coverage 100% for monitor_autoconfig.py (44 branches, 0 missed), monitor_layout.py and monitor_verify.py."
+    },
+    {
+      "command": "/usr/bin/python3 ast.parse on the changed files; meta/scripts/validate_evidence.py and check_ai_evidence.sh on this artifact; meta/scripts/check_repo_size.sh",
+      "result": "pass",
+      "evidence": "Both parse under Python 3.14.10. Evidence schema OK. Source files 1194 of 1200 after the new test module; evidence directory at 22 tracked files of 60 with this artifact."
+    },
+    {
+      "command": "parse the live xrandr --prop EDIDs with monitor_autoconfig._edid_hex (read-only)",
+      "result": "pass",
+      "evidence": "HDMI-1 gives a 256-byte EDID (512 hex digits), DP-1 gives 384 bytes, DP-2 and DP-3 give none (disconnected)."
+    },
+    {
+      "command": "monitor_autoconfig.py --once, five runs, against stub xrandr, xdotool, yad and i3-msg on PATH, with XDG_RUNTIME_DIR in a temp dir; the HDMI-1 EDID was copied from a read-only xrandr --prop",
+      "result": "pass",
+      "evidence": "A: verified HDMI-1 2560x1440@143.98, 1 dialog, key saved. B: 'skipped check: HDMI-1 2560x1440@143.98', 0 dialogs. C: --recheck, 1 dialog. D: --recheck with the dialog failing: not shown at 143.98, then 120.00, then stepped to 59.95; 2 dialogs; saved keys []. E: asked again, 1 dialog. These runs were made before the test split; the code under monitor_autoconfig.py has not changed since."
+    }
+  ],
+  "risks": [
+    "Within one boot a monitor that passed 143.98 is trusted when it reconnects. HDMI-1 once went black at 143.98, so the boot reset and --recheck are the backstops.",
+    "$XDG_RUNTIME_DIR is also removed when the user's last session ends, so passes lapse at logout too.",
+    "The evidence directory was pruned in its own commit (221e7536) to keep it under the 60-file cap. The removed artifacts remain in git history.",
+    "EDID is read from xrandr --prop in the layout seen on this machine. If another xrandr layout yields no EDID, the check is asked every time, which is the safe fallback."
+  ],
+  "rollback": [
+    "git revert the commit. The systemd unit needs no change.",
+    "Delete $XDG_RUNTIME_DIR/monitor-autoconfig-passes.json if it exists.",
+    "After the revert, run monitor_autoconfig.py --dry-run and confirm it prints the xrandr command without any dialog."
+  ]
+}
